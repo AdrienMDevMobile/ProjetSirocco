@@ -5,6 +5,7 @@ import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -25,36 +26,52 @@ import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 fun ReplayViewer(
     url: String,
     modifier: Modifier = Modifier,
-    androidView: @Composable (String, WebView?, Modifier) -> Unit = { url, webView, modifier ->
-        ReplayAndroidView(
-            url = url,
-            webView = webView,
-            modifier = modifier,
-        )
-    },
 ) {
-    var url by remember { mutableStateOf(url) }
-    val webView by remember {
-        mutableStateOf<WebView?>(null)
-    }
+    var currentUrl by remember { mutableStateOf(url) }
+    var webView by remember { mutableStateOf<WebView?>(null) }
 
     Scaffold(
         modifier = modifier,
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
             SearchTopBar(
-                url,
-                onSearch = {},
+                currentUrl,
+                onSearch = {
+                },
                 onEditUrl = { newVal ->
-                    url = newVal
+                    currentUrl = newVal
                 })
-            if (url.hasDBReplayUrl()) {
-                androidView(
-                    url,
-                    webView,
-                    Modifier
+
+            if (currentUrl.hasDBReplayUrl()) {
+                AndroidView(
+                    factory = { context ->
+                        WebView(context).apply {
+                            webViewClient = object : WebViewClient() {
+                                override fun onPageFinished(view: WebView?, url: String?) {
+                                    super.onPageFinished(view, url)
+                                    // Réajuste la taille après le chargement
+                                    //view?.loadUrl("javascript:document.documentElement.style.width = document.documentElement.scrollWidth + 'px';")
+                                }
+                            }
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.loadWithOverviewMode = true
+                            settings.useWideViewPort = true
+                            settings.setSupportZoom(true)
+                            settings.builtInZoomControls = false
+                            settings.displayZoomControls = false
+                            loadUrl(currentUrl)
+                            webView = this
+                        }
+                    },
+                    update = { webView ->
+                        if (currentUrl != url) {
+                            webView.loadUrl(currentUrl)
+                        }
+                    },
+                    modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
+                        .weight(1f),
                 )
 
                 ReplayControlBoard { replayActions ->
@@ -68,23 +85,6 @@ fun ReplayViewer(
     }
 }
 
-@Composable
-fun ReplayAndroidView(url: String, webView: WebView?, modifier: Modifier = Modifier) {
-    AndroidView(
-        factory = { context ->
-            WebView(context).apply {
-                settings.javaScriptEnabled = true
-                webViewClient = WebViewClient()
-                loadUrl(url)
-            }
-        },
-        update = {
-            webView?.loadUrl(url)
-        },
-        modifier = modifier,
-    )
-}
-
 private fun injectAction(webView: WebView?, replayActions: ReplayActions) {
     webView?.evaluateJavascript(
         "document.getElementById('${replayActions.elementId}').click();",
@@ -92,6 +92,7 @@ private fun injectAction(webView: WebView?, replayActions: ReplayActions) {
     )
 }
 
+/*
 @Preview
 @Composable
 fun PreviewReplayViewer() {
@@ -116,4 +117,4 @@ fun PreviewReplayViewerNoUrl() {
             }
         )
     }
-}
+}*/
