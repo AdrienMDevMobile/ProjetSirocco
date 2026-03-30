@@ -1,0 +1,62 @@
+package m.adrien.projetsirocco.replay
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
+
+@Composable
+fun SearchTopBar(
+    url: String,
+    onEditUrl: (String) -> Unit,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextField(
+            value = url,
+            onValueChange =  onEditUrl,
+            modifier = Modifier
+                .weight(1f)  // Prend tout l'espace disponible
+                .padding(end = 8.dp),
+            placeholder = { Text("Rechercher...") },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Search icon"
+                )
+            },
+            singleLine = true
+        )
+
+        Button(
+            onClick = { onSearch() },
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .height(56.dp)  // Même hauteur que TextField
+        ) {
+            Text("Valider")
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewSearchTopBar(){
+    ProjetSiroccoTheme {
+        SearchTopBar("URL",
+        {}, {},)
+    }
+}
