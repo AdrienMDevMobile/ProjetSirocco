@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ProjetSirocco</string>
+    <string name="app_name">Sirocco App</string>
     <string name="search_placeholder">Rechercher...</string>
     <string name="search_icon_description">Search icon</string>
     <string name="btn_validate">Valider</string>

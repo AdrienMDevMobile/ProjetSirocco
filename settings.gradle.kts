@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ProjetSirocco"
+rootProject.name = "Sirocco App"
 include(":app")
