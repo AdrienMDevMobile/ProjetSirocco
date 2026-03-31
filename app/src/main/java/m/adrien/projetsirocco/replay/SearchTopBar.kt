@@ -7,8 +7,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
@@ -31,11 +33,11 @@ fun SearchTopBar(
             modifier = Modifier
                 .weight(1f)  // Prend tout l'espace disponible
                 .padding(end = 8.dp),
-            placeholder = { Text("Rechercher...") },
+            placeholder = { Text(stringResource(R.string.search_placeholder)) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Search icon"
+                    contentDescription = stringResource(R.string.search_icon_description)
                 )
             },
             singleLine = true
@@ -47,7 +49,7 @@ fun SearchTopBar(
                 .padding(start = 8.dp)
                 .height(56.dp)  // Même hauteur que TextField
         ) {
-            Text("Valider")
+            Text(stringResource(R.string.btn_validate))
         }
     }
 }

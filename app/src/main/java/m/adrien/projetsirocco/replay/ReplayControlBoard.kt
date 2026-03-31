@@ -1,7 +1,5 @@
 package m.adrien.projetsirocco.replay
 
-import android.graphics.drawable.Drawable
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,7 +50,7 @@ fun ReplayControlBoard(
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
             ) {
-                Text("Hide", fontSize = 12.sp)
+                Text(stringResource(R.string.btn_hide), fontSize = 12.sp)
             }
 
             Button(
@@ -63,7 +62,7 @@ fun ReplayControlBoard(
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
             ) {
-                Text("Show", fontSize = 12.sp)
+                Text(stringResource(R.string.btn_show), fontSize = 12.sp)
             }
 
             Button(
@@ -75,7 +74,7 @@ fun ReplayControlBoard(
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
             ) {
-                Text("Both hands", fontSize = 12.sp)
+                Text(stringResource(R.string.btn_both_hands), fontSize = 12.sp)
             }
         }
 
@@ -94,7 +93,7 @@ fun ReplayControlBoard(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_play),
-                    contentDescription = "Play"
+                    contentDescription = stringResource(R.string.play_description)
                 )
             }
 
@@ -109,7 +108,7 @@ fun ReplayControlBoard(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_pause),
-                    contentDescription = "Pause"
+                    contentDescription = stringResource(R.string.pause_description)
                 )
             }
 
@@ -124,7 +123,7 @@ fun ReplayControlBoard(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_fast_forward),
-                    contentDescription = "Fast forward"
+                    contentDescription = stringResource(R.string.fast_forward_description)
                 )
             }
         }
@@ -137,7 +136,7 @@ fun ReplayControlBoard(
             shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
         ) {
-            Text("Next", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.btn_next), fontSize = 30.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
