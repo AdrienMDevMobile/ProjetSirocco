@@ -2,6 +2,7 @@ package m.adrien.projetsirocco.replay
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -49,7 +50,10 @@ fun SearchTopBar(
                 .padding(start = 8.dp)
                 .height(56.dp)  // Même hauteur que TextField
         ) {
-            Text(stringResource(R.string.btn_validate))
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = stringResource(R.string.validate_url_icon_description)
+            )
         }
     }
 }

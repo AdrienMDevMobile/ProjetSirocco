@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ProjetSiroccoTheme {
-                ReplayViewer("https://www.duelingbook.com/replay?id=94756-80480491")
+                ReplayViewer("")
             }
         }
     }

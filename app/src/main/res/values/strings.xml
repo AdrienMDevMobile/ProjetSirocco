@@ -11,4 +11,5 @@
     <string name="fast_forward_description">Fast forward</string>
     <string name="btn_next">Next</string>
     <string name="load_db_warning">Please load a DB link</string>
+    <string name="validate_url_icon_description">Validate url</string>
 </resources>

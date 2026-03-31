@@ -23,6 +23,7 @@ fun ReplayViewer(
     url: String,
     modifier: Modifier = Modifier,
 ) {
+    var writtenUrl by remember { mutableStateOf(url) }
     var currentUrl by remember { mutableStateOf(url) }
     var webView by remember { mutableStateOf<WebView?>(null) }
 
@@ -31,11 +32,14 @@ fun ReplayViewer(
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
             SearchTopBar(
-                currentUrl,
+                writtenUrl,
                 onSearch = {
+                    if (writtenUrl.hasDBReplayUrl()){
+                        currentUrl = writtenUrl
+                    }
                 },
                 onEditUrl = { newVal ->
-                    currentUrl = newVal
+                    writtenUrl = newVal
                 })
 
             if (currentUrl.hasDBReplayUrl()) {
