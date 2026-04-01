@@ -5,7 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import m.adrien.projetsirocco.replay.ReplayViewer
+import m.adrien.projetsirocco.replay.ReplayViewerScreen
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 class MainActivity : ComponentActivity() {
@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         
         setContent {
             ProjetSiroccoTheme {
-                ReplayViewer(initialUrl)
+                ReplayViewerScreen(initialUrl)
             }
         }
     }

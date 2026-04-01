@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -15,17 +17,38 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.replay.DBUrls.hasDBReplayUrl
 
+/*TODO
 @Composable
-fun ReplayViewer(
+fun ReplayViewerScreen(
+    ){
+
+}*/
+
+@Composable
+fun ReplayViewerScreen(
     url: String,
     modifier: Modifier = Modifier,
+    viewModel: ReplayViewerViewModel = viewModel()
 ) {
     var writtenUrl by remember { mutableStateOf(url) }
     var currentUrl by remember { mutableStateOf(url) }
     var webView by remember { mutableStateOf<WebView?>(null) }
+
+    val replayControlBoardUiState by viewModel.replayControlBoardUiState.collectAsState()
+
+    // Observe the injectAction StateFlow and handle new events
+    LaunchedEffect(viewModel) {
+        viewModel.injectAction.collectLatest { event ->
+            event?.getValue()?.let { action ->
+                injectAction(webView, action)
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -34,7 +57,7 @@ fun ReplayViewer(
             SearchTopBar(
                 writtenUrl,
                 onSearch = {
-                    if (writtenUrl.hasDBReplayUrl()){
+                    if (writtenUrl.hasDBReplayUrl()) {
                         currentUrl = writtenUrl
                     }
                 },
@@ -74,8 +97,12 @@ fun ReplayViewer(
                         .weight(1f),
                 )
 
-                ReplayControlBoard { replayActions ->
-                    injectAction(webView, replayActions)
+                ReplayControlBoard(replayControlBoardUiState) { replayAction ->
+                    viewModel.onUserInput(
+                        ReplayViewerViewModel.UserInput.OnReplayAction(
+                            replayAction
+                        )
+                    )
                 }
             } else {
                 Text(stringResource(R.string.load_db_warning))
@@ -85,9 +112,9 @@ fun ReplayViewer(
     }
 }
 
-private fun injectAction(webView: WebView?, replayActions: ReplayActions) {
+private fun injectAction(webView: WebView?, replayAction: String) {
     webView?.evaluateJavascript(
-        "document.getElementById('${replayActions.elementId}').click();",
+        "document.getElementById('$replayAction').click();",
         null
     )
 }

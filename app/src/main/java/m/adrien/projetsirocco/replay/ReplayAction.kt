@@ -1,0 +1,23 @@
+package m.adrien.projetsirocco.replay
+
+sealed interface ReplayAction {
+    object PLAY: ReplayAction
+    object PAUSE: ReplayAction
+    object FAST_FORWARD: ReplayAction
+    object NEXT_PLAY: ReplayAction
+    object HIDE_HAND: ReplayAction
+    object SHOW_HAND: ReplayAction
+    object SHOW_BOTH: ReplayAction
+    object AUTO_PLAY: ReplayAction
+}
+
+fun ReplayAction.toJsonButtonId(): String = when(this){
+    ReplayAction.AUTO_PLAY -> throw Error("No json button for auto play")
+    ReplayAction.FAST_FORWARD -> "fast_btn"
+    ReplayAction.HIDE_HAND -> "show_rb"
+    ReplayAction.NEXT_PLAY -> "next_btn"
+    ReplayAction.PAUSE -> "pause_replay_btn"
+    ReplayAction.PLAY -> "play_btn"
+    ReplayAction.SHOW_BOTH -> "show2_rb"
+    ReplayAction.SHOW_HAND -> "show1_rb"
+}
