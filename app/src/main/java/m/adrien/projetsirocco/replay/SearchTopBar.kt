@@ -21,7 +21,6 @@ fun SearchTopBar(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     Row(
         modifier = modifier
             .fillMaxWidth()

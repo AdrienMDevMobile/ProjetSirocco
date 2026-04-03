@@ -1,6 +1,10 @@
 package m.adrien.projetsirocco.replay
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -8,12 +12,25 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import m.adrien.projetsirocco.replay.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.shared.SingleLiveEvent
 
-class ReplayViewerViewModel : ViewModel() {
+class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+
+    @OptIn(SavedStateHandleSaveableApi::class)
+    private var defaultUrl by savedStateHandle.saveable { mutableStateOf("") }
+
     private var autoPlay = false
     private var autoPlayJob: Job? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
+
+    val writtenUrl: StateFlow<String>
+        get() = _writtenUrl
+    private val _writtenUrl = MutableStateFlow("")
+
+    val currentUrl: StateFlow<String?>
+        get() = _currentUrl
+    private val _currentUrl: MutableStateFlow<String?> = MutableStateFlow(null)
 
     val injectAction: StateFlow<SingleLiveEvent<String>?>
         get() = _injectAction
@@ -24,11 +41,29 @@ class ReplayViewerViewModel : ViewModel() {
     private val _replayControlBoardUiState: MutableStateFlow<ReplayControlBoardUiState> =
         MutableStateFlow(ReplayControlBoardUiState(isAutoPlayOn = autoPlay))
 
+    init {
+        if(defaultUrl.hasDBReplayUrl()){
+            _writtenUrl.value = defaultUrl
+            _currentUrl.value = defaultUrl
+        }
+    }
 
     fun onUserInput(input: UserInput) {
         when (input) {
             is UserInput.OnReplayAction -> onReplayAction(input.action)
+            is UserInput.OnWriteUrl -> onWriteUrl(input.newUrl)
+            UserInput.OnSearch -> onSearch()
         }
+    }
+
+    private fun onSearch() {
+        if (_writtenUrl.value.hasDBReplayUrl()) {
+            _currentUrl.value = _writtenUrl.value
+        }
+    }
+
+    private fun onWriteUrl(newUrl: String) {
+        _writtenUrl.value = newUrl
     }
 
     private fun onReplayAction(action: ReplayAction) {
@@ -68,5 +103,7 @@ class ReplayViewerViewModel : ViewModel() {
 
     sealed interface UserInput {
         class OnReplayAction(val action: ReplayAction) : UserInput
+        class OnWriteUrl(val newUrl: String): UserInput
+        object OnSearch: UserInput
     }
 }
