@@ -1,10 +1,8 @@
 package m.adrien.projetsirocco.replay
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
-import androidx.lifecycle.viewmodel.compose.saveable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,7 +16,7 @@ import m.adrien.projetsirocco.shared.SingleLiveEvent
 class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     @OptIn(SavedStateHandleSaveableApi::class)
-    private var defaultUrl by savedStateHandle.saveable { mutableStateOf("") }
+    private val defaultUrl = savedStateHandle.get<String>("replayId")
 
     private var autoPlay = false
     private var autoPlayJob: Job? = null
@@ -42,7 +40,7 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         MutableStateFlow(ReplayControlBoardUiState(isAutoPlayOn = autoPlay))
 
     init {
-        if(defaultUrl.hasDBReplayUrl()){
+        if (defaultUrl?.hasDBReplayUrl() ?: false) {
             _writtenUrl.value = defaultUrl
             _currentUrl.value = defaultUrl
         }
@@ -103,7 +101,7 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     sealed interface UserInput {
         class OnReplayAction(val action: ReplayAction) : UserInput
-        class OnWriteUrl(val newUrl: String): UserInput
-        object OnSearch: UserInput
+        class OnWriteUrl(val newUrl: String) : UserInput
+        object OnSearch : UserInput
     }
 }

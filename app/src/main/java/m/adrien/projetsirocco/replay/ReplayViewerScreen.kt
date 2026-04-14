@@ -80,8 +80,7 @@ fun ReplayViewerScreenUi(
     Scaffold(
         modifier = modifier,
     ) { paddingValues ->
-        Column(modifier = Modifier.padding(paddingValues)) {
-            SearchTopBar(
+        Column(modifier = Modifier.padding(paddingValues)) { SearchTopBar(
                 writtenUrl,
                 onEditUrl,
                 onSearch,

@@ -5,11 +5,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
+import kotlinx.serialization.Serializable
 import m.adrien.projetsirocco.replay.ReplayViewerScreen
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
@@ -35,14 +34,9 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = "$REPLAY_VIEWER_SCREEN/$REPLAY_ID"
+                    startDestination = ReplayViewer(initialUrl)
                 ) {
-                    composable(
-                        "$REPLAY_VIEWER_SCREEN/{$REPLAY_ID}",
-                        arguments = listOf(navArgument(REPLAY_ID) {
-                            type = NavType.StringType; defaultValue = "$initialUrl"
-                        }),
-                    ) {
+                    composable<ReplayViewer> {
                         ReplayViewerScreen()
                     }
                 }
@@ -52,8 +46,14 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val REPLAY_VIEWER_SCREEN = "REPLAY_VIEWER_SCREEN"
-        private const val REPLAY_ID = "REPLAY_ID"
+
+        // Define a home route that doesn't take any arguments
+        @Serializable
+        object Home
+
+        // value key used in ReplayViewerViewModel
+        @Serializable
+        data class ReplayViewer(val replayId: String)
     }
 }
 
