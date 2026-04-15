@@ -2,6 +2,8 @@ package m.adrien.projetsirocco.replay
 
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,11 +17,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.R
+import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
 fun ReplayViewerScreen(
@@ -42,7 +47,7 @@ fun ReplayViewerScreen(
         }
     }
 
-    ReplayViewerScreenUi(
+    ReplayViewerScreenUiWithWebView(
         writtenUrl = writtenUrl,
         currentUrl = currentUrl,
         replayControlBoardUiState = replayControlBoardUiState,
@@ -67,7 +72,7 @@ fun ReplayViewerScreen(
 }
 
 @Composable
-fun ReplayViewerScreenUi(
+fun ReplayViewerScreenUiWithWebView(
     writtenUrl: String,
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
@@ -77,10 +82,36 @@ fun ReplayViewerScreenUi(
     defineWebView: (WebView) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    ReplayViewerScreenUi(
+        writtenUrl = writtenUrl,
+        currentUrl = currentUrl,
+        replayControlBoardUiState = replayControlBoardUiState,
+        onEditUrl = onEditUrl,
+        onSearch = onSearch,
+        onReplayActionClick = onReplayActionClick,
+        modifier = modifier,
+        webView = { loadedUrl, modifier ->
+            DBAndroidWebView(loadedUrl, defineWebView, modifier)
+        }
+    )
+}
+
+@Composable
+fun ReplayViewerScreenUi(
+    writtenUrl: String,
+    currentUrl: String?,
+    replayControlBoardUiState: ReplayControlBoardUiState,
+    onEditUrl: (String) -> Unit,
+    onSearch: () -> Unit,
+    onReplayActionClick: (ReplayAction) -> Unit,
+    modifier: Modifier = Modifier,
+    webView: @Composable (String, Modifier) -> Unit
+) {
     Scaffold(
         modifier = modifier,
     ) { paddingValues ->
-        Column(modifier = Modifier.padding(paddingValues)) { SearchTopBar(
+        Column(modifier = Modifier.padding(paddingValues)) {
+            SearchTopBar(
                 writtenUrl,
                 onEditUrl,
                 onSearch,
@@ -89,42 +120,47 @@ fun ReplayViewerScreenUi(
                 Text(stringResource(R.string.load_db_warning))
             } else {
                 currentUrl.let { loadedUrl ->
-                    AndroidView(
-                        factory = { context ->
-                            WebView(context).apply {
-                                webViewClient = object : WebViewClient() {
-                                    override fun onPageFinished(view: WebView?, url: String?) {
-                                        super.onPageFinished(view, url)
-                                        // Réajuste la taille après le chargement
-                                        //view?.loadUrl("javascript:document.documentElement.style.width = document.documentElement.scrollWidth + 'px';")
-                                    }
-                                }
-                                settings.javaScriptEnabled = true
-                                settings.domStorageEnabled = true
-                                settings.loadWithOverviewMode = true
-                                settings.useWideViewPort = true
-                                settings.setSupportZoom(true)
-                                settings.builtInZoomControls = false
-                                settings.displayZoomControls = false
-                                loadUrl(loadedUrl)
-                                defineWebView(this)
-                            }
-                        },
-                        /*update = { webView ->
-                                        if (currentUrl != url) {
-                                            webView.loadUrl(loadedUrl)
-                                        }
-                                    },*/
-                        modifier = Modifier
+                    webView(
+                        loadedUrl, Modifier
                             .fillMaxWidth()
-                            .weight(1f),
+                            .weight(1f)
                     )
-
                     ReplayControlBoard(replayControlBoardUiState, onReplayActionClick)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DBAndroidWebView(
+    loadedUrl: String,
+    defineWebView: (WebView) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AndroidView(
+        factory = { context ->
+            WebView(context).apply {
+                webViewClient = object : WebViewClient() {
+                    override fun onPageFinished(view: WebView?, url: String?) {
+                        super.onPageFinished(view, url)
+                        // Réajuste la taille après le chargement
+                        //view?.loadUrl("javascript:document.documentElement.style.width = document.documentElement.scrollWidth + 'px';")
+                    }
+                }
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.loadWithOverviewMode = true
+                settings.useWideViewPort = true
+                settings.setSupportZoom(true)
+                settings.builtInZoomControls = false
+                settings.displayZoomControls = false
+                loadUrl(loadedUrl)
+                defineWebView(this)
+            }
+        },
+        modifier = modifier,
+    )
 }
 
 private fun injectAction(webView: WebView?, replayAction: String) {
@@ -134,16 +170,22 @@ private fun injectAction(webView: WebView?, replayAction: String) {
     )
 }
 
-/*
 @Preview
 @Composable
 fun PreviewReplayViewer() {
     ProjetSiroccoTheme {
-        ReplayViewer(
-            "https://www.duelingbook.com/replay",
-            androidView = { _, _, modifier ->
-                Box(modifier.then(Modifier.background(Color.DarkGray)))
-            }
+        ReplayViewerScreenUi(
+            writtenUrl = "https://www.duelingbook.com/replay",
+            currentUrl = "https://www.duelingbook.com/replay",
+            replayControlBoardUiState = ReplayControlBoardUiState(
+                isAutoPlayOn = true
+            ),
+            onEditUrl = {},
+            onSearch = {},
+            onReplayActionClick = {},
+            webView = { _, modifier ->
+                Box(modifier = modifier.then(Modifier.background(Color.Red)))
+            },
         )
     }
 }
@@ -152,11 +194,18 @@ fun PreviewReplayViewer() {
 @Composable
 fun PreviewReplayViewerNoUrl() {
     ProjetSiroccoTheme {
-        ReplayViewer(
-            "",
-            androidView = { _, _, modifier ->
-                Box(modifier.then(Modifier.background(Color.Red)))
-            }
+        ReplayViewerScreenUi(
+            writtenUrl = "",
+            currentUrl = "",
+            replayControlBoardUiState = ReplayControlBoardUiState(
+                isAutoPlayOn = true
+            ),
+            onEditUrl = {},
+            onSearch = {},
+            onReplayActionClick = {},
+            webView = { _, modifier ->
+                Box(modifier = modifier.then(Modifier.background(Color.Red)))
+            },
         )
     }
-}*/
+}
