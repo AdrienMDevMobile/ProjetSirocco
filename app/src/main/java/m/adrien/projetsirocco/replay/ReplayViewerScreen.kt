@@ -1,7 +1,6 @@
 package m.adrien.projetsirocco.replay
 
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.R
@@ -31,7 +29,6 @@ fun ReplayViewerScreen(
     modifier: Modifier = Modifier,
     viewModel: ReplayViewerViewModel = viewModel()
 ) {
-
     val writtenUrl by viewModel.writtenUrl.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
     var webView by remember { mutableStateOf<WebView?>(null) }
@@ -47,10 +44,13 @@ fun ReplayViewerScreen(
         }
     }
 
-    ReplayViewerScreenUiWithWebView(
+    ReplayViewerScreenUi(
         writtenUrl = writtenUrl,
         currentUrl = currentUrl,
         replayControlBoardUiState = replayControlBoardUiState,
+        defineWebView = { wv ->
+            webView = wv
+        },
         onEditUrl = { newVal ->
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnWriteUrl(newVal))
         },
@@ -58,31 +58,24 @@ fun ReplayViewerScreen(
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnSearch)
         },
         onReplayActionClick = { replayAction ->
-            viewModel.onUserInput(
-                ReplayViewerViewModel.UserInput.OnReplayAction(
-                    replayAction
-                )
-            )
-        },
-        defineWebView = { wv ->
-            webView = wv
+            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnReplayAction(replayAction))
         },
         modifier = modifier,
     )
 }
 
 @Composable
-fun ReplayViewerScreenUiWithWebView(
+fun ReplayViewerScreenUi(
     writtenUrl: String,
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
+    defineWebView: (WebView) -> Unit,
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
-    defineWebView: (WebView) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ReplayViewerScreenUi(
+    ReplayViewerScreenUiAroundWebView(
         writtenUrl = writtenUrl,
         currentUrl = currentUrl,
         replayControlBoardUiState = replayControlBoardUiState,
@@ -90,14 +83,13 @@ fun ReplayViewerScreenUiWithWebView(
         onSearch = onSearch,
         onReplayActionClick = onReplayActionClick,
         modifier = modifier,
-        webView = { loadedUrl, modifier ->
-            DBAndroidWebView(loadedUrl, defineWebView, modifier)
-        }
-    )
+    ) { loadedUrl, modifier ->
+        DBAndroidWebView(loadedUrl, defineWebView, modifier)
+    }
 }
 
 @Composable
-fun ReplayViewerScreenUi(
+fun ReplayViewerScreenUiAroundWebView(
     writtenUrl: String,
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
@@ -132,37 +124,6 @@ fun ReplayViewerScreenUi(
     }
 }
 
-@Composable
-private fun DBAndroidWebView(
-    loadedUrl: String,
-    defineWebView: (WebView) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AndroidView(
-        factory = { context ->
-            WebView(context).apply {
-                webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView?, url: String?) {
-                        super.onPageFinished(view, url)
-                        // Réajuste la taille après le chargement
-                        //view?.loadUrl("javascript:document.documentElement.style.width = document.documentElement.scrollWidth + 'px';")
-                    }
-                }
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.loadWithOverviewMode = true
-                settings.useWideViewPort = true
-                settings.setSupportZoom(true)
-                settings.builtInZoomControls = false
-                settings.displayZoomControls = false
-                loadUrl(loadedUrl)
-                defineWebView(this)
-            }
-        },
-        modifier = modifier,
-    )
-}
-
 private fun injectAction(webView: WebView?, replayAction: String) {
     webView?.evaluateJavascript(
         "document.getElementById('$replayAction').click();",
@@ -174,7 +135,7 @@ private fun injectAction(webView: WebView?, replayAction: String) {
 @Composable
 fun PreviewReplayViewer() {
     ProjetSiroccoTheme {
-        ReplayViewerScreenUi(
+        ReplayViewerScreenUiAroundWebView(
             writtenUrl = "https://www.duelingbook.com/replay",
             currentUrl = "https://www.duelingbook.com/replay",
             replayControlBoardUiState = ReplayControlBoardUiState(
@@ -183,10 +144,9 @@ fun PreviewReplayViewer() {
             onEditUrl = {},
             onSearch = {},
             onReplayActionClick = {},
-            webView = { _, modifier ->
-                Box(modifier = modifier.then(Modifier.background(Color.Red)))
-            },
-        )
+        ) { _, modifier ->
+            Box(modifier = modifier.then(Modifier.background(Color.Blue)))
+        }
     }
 }
 
@@ -194,7 +154,7 @@ fun PreviewReplayViewer() {
 @Composable
 fun PreviewReplayViewerNoUrl() {
     ProjetSiroccoTheme {
-        ReplayViewerScreenUi(
+        ReplayViewerScreenUiAroundWebView(
             writtenUrl = "",
             currentUrl = "",
             replayControlBoardUiState = ReplayControlBoardUiState(
@@ -203,9 +163,8 @@ fun PreviewReplayViewerNoUrl() {
             onEditUrl = {},
             onSearch = {},
             onReplayActionClick = {},
-            webView = { _, modifier ->
-                Box(modifier = modifier.then(Modifier.background(Color.Red)))
-            },
-        )
+        ) { _, modifier ->
+            Box(modifier = modifier.then(Modifier.background(Color.Red)))
+        }
     }
 }
