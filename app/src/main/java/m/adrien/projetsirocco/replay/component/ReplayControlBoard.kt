@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.replay
+package m.adrien.projetsirocco.replay.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +25,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
+import m.adrien.projetsirocco.replay.data.ReplayAction
+import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
@@ -183,6 +185,6 @@ private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean)
 @Composable
 fun PreviewReplayControlBoardAutoPlayOn() {
     ProjetSiroccoTheme {
-        ReplayControlBoard( ReplayControlBoardUiState(isAutoPlayOn = true)){}
+        ReplayControlBoard(ReplayControlBoardUiState(isAutoPlayOn = true)){}
     }
 }

@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.replay
+package m.adrien.projetsirocco.replay.component
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons

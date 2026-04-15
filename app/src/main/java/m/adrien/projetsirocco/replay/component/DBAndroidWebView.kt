@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.replay
+package m.adrien.projetsirocco.replay.component
 
 import android.annotation.SuppressLint
 import android.webkit.WebView

@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.replay
+package m.adrien.projetsirocco.replay.data
 
 sealed interface ReplayAction {
     object PLAY: ReplayAction

@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.replay
+package m.adrien.projetsirocco.shared
 
 object DBUrls {
     val dbReplayUrl = "www.duelingbook.com/replay"

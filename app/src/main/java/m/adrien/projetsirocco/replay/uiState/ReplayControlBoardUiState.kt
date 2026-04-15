@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.replay
+package m.adrien.projetsirocco.replay.uiState
 
 data class ReplayControlBoardUiState(
     val isAutoPlayOn: Boolean
