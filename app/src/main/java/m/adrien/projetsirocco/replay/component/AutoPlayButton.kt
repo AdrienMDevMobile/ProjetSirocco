@@ -27,11 +27,9 @@ fun AutoPlayButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Button(
+    ReplayControlBoardButton(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),

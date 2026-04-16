@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +27,8 @@ import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
+import m.adrien.projetsirocco.ui.theme.ReplayButtonColor
+import m.adrien.projetsirocco.ui.theme.ReplayControlBackground
 
 @Composable
 fun ReplayControlBoard(
@@ -37,7 +38,7 @@ fun ReplayControlBoard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFFF0F0F0))
+            .background(ReplayControlBackground)
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -55,38 +56,28 @@ private fun ShowCardRow(
         modifier = Modifier.padding(5.dp),
         horizontalArrangement = Arrangement.Center
     ) {
-        Button(
+        val buttonModifier = Modifier
+            .padding(5.dp)
+            .weight(1f)
+            .height(60.dp)
+
+        ReplayControlBoardButton(
             onClick = { onClick(ReplayAction.HIDE_HAND) },
-            modifier = Modifier
-                .padding(5.dp)
-                .weight(1f)
-                .height(60.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
+            modifier = buttonModifier,
         ) {
             Text(stringResource(R.string.btn_hide), fontSize = 12.sp)
         }
 
-        Button(
+        ReplayControlBoardButton(
             onClick = { onClick(ReplayAction.SHOW_HAND) },
-            modifier = Modifier
-                .padding(5.dp)
-                .weight(1f)
-                .height(60.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
+            modifier = buttonModifier,
         ) {
             Text(stringResource(R.string.btn_show), fontSize = 12.sp)
         }
 
-        Button(
+        ReplayControlBoardButton(
             onClick = { onClick(ReplayAction.SHOW_BOTH) },
-            modifier = Modifier
-                .padding(5.dp)
-                .weight(1f)
-                .height(60.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
+            modifier = buttonModifier,
         ) {
             Text(stringResource(R.string.btn_both_hands), fontSize = 12.sp)
         }
@@ -99,14 +90,14 @@ private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean)
         modifier = Modifier.padding(5.dp),
         horizontalArrangement = Arrangement.Center
     ) {
-        Button(
+        val firstRowButtonModifier = Modifier
+            .padding(5.dp)
+            .weight(1f)
+            .height(60.dp)
+
+        ReplayControlBoardButton(
             onClick = { onClick(ReplayAction.PLAY) },
-            modifier = Modifier
-                .padding(5.dp)
-                .weight(1f)
-                .height(60.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
+            modifier = firstRowButtonModifier,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_play),
@@ -114,14 +105,9 @@ private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean)
             )
         }
 
-        Button(
+        ReplayControlBoardButton(
             onClick = { onClick(ReplayAction.PAUSE) },
-            modifier = Modifier
-                .padding(5.dp)
-                .weight(1f)
-                .height(60.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
+            modifier = firstRowButtonModifier,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_pause),
@@ -129,14 +115,9 @@ private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean)
             )
         }
 
-        Button(
+        ReplayControlBoardButton(
             onClick = { onClick(ReplayAction.FAST_FORWARD) },
-            modifier = Modifier
-                .padding(5.dp)
-                .weight(1f)
-                .height(60.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
+            modifier = firstRowButtonModifier,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_fast_forward),
@@ -156,14 +137,12 @@ private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean)
                 .fillMaxHeight()
                 .weight(1f)
         )
-        Button(
+        ReplayControlBoardButton(
             onClick = { onClick(ReplayAction.NEXT_PLAY) },
             modifier = Modifier
                 .padding(start = 10.dp, end = 10.dp)
                 .fillMaxHeight()
                 .weight(2f),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
         ) {
             Text(
                 stringResource(R.string.btn_next),
@@ -185,6 +164,6 @@ private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean)
 @Composable
 fun PreviewReplayControlBoardAutoPlayOn() {
     ProjetSiroccoTheme {
-        ReplayControlBoard(ReplayControlBoardUiState(isAutoPlayOn = true)){}
+        ReplayControlBoard(ReplayControlBoardUiState(isAutoPlayOn = true)) {}
     }
 }
