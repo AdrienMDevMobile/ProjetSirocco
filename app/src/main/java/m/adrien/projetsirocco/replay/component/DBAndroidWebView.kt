@@ -25,6 +25,7 @@ fun DBAndroidWebView(
                 settings.loadWithOverviewMode = true
                 settings.useWideViewPort = true
 
+                //TODO Load url
                 loadUrl(loadedUrl)
                 defineWebView(this)
             }
