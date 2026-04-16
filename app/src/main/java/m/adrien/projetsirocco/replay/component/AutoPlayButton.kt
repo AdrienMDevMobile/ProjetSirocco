@@ -33,10 +33,12 @@ fun AutoPlayButton(
         shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD3D3D3))
     ) {
-        Column(modifier = Modifier.fillMaxSize(),
+        Column(
+            modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center) {
-            Text("Auto", fontSize = 20.sp)
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(stringResource(R.string.auto_play_text), fontSize = 20.sp)
             Icon(
                 painter = painterResource(
                     if (isAutoPlayOn) {
@@ -45,9 +47,14 @@ fun AutoPlayButton(
                         R.drawable.ic_play
                     }
                 ),
-                contentDescription = stringResource(R.string.fast_forward_description)
+                contentDescription = stringResource(
+                    if (isAutoPlayOn) {
+                        R.string.auto_play_on_description
+                    } else {
+                        R.string.auto_play_off_description
+                    }
+                )
             )
-
         }
     }
 }
@@ -56,7 +63,11 @@ fun AutoPlayButton(
 @Composable
 fun PreviewAutoPlayButtonOn() {
     ProjetSiroccoTheme {
-        AutoPlayButton(true, {}, modifier = Modifier.size(100.dp, 80.dp))
+        AutoPlayButton(
+            true,
+            {},
+            modifier = Modifier.size(100.dp, 80.dp)
+        )
     }
 }
 
@@ -64,6 +75,10 @@ fun PreviewAutoPlayButtonOn() {
 @Composable
 fun PreviewAutoPlayButtonOff() {
     ProjetSiroccoTheme {
-        AutoPlayButton(false, {}, modifier = Modifier.size(100.dp, 80.dp))
+        AutoPlayButton(
+            false,
+            {},
+            modifier = Modifier.size(100.dp, 80.dp)
+        )
     }
 }
