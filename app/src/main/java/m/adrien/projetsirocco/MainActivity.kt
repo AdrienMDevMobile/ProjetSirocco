@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import m.adrien.projetsirocco.replay.ReplayViewerScreen
+import m.adrien.projetsirocco.shared.getInitialUrl
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 class MainActivity : ComponentActivity() {
@@ -17,16 +18,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Extract URL from intent (deep link or shared URL)
-        val initialUrl = when {
-            intent?.action == Intent.ACTION_SEND && intent.type == "text/plain" ->
-                // Handle shared text (URL from share menu)
-                intent.getStringExtra(Intent.EXTRA_TEXT) ?: ""
-
-            else ->
-                // Handle deep links
-                intent?.data?.toString() ?: ""
-        }
+        val initialUrl = getInitialUrl(intent)
 
         setContent {
             ProjetSiroccoTheme {
