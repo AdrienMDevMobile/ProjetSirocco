@@ -50,6 +50,15 @@ fun ReplayViewerScreen(
         }
     }
 
+    // Observe the refreshPage StateFlow and reload the current page on each event
+    LaunchedEffect(viewModel) {
+        viewModel.refreshPage.collectLatest { event ->
+            event?.getValue()?.let {
+                webView?.reload()
+            }
+        }
+    }
+
     ReplayViewerScreenUi(
         writtenUrl = writtenUrl,
         currentUrl = currentUrl,
@@ -62,6 +71,9 @@ fun ReplayViewerScreen(
         },
         onSearch = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnSearch)
+        },
+        onRefresh = {
+            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnRefresh)
         },
         onReplayActionClick = { replayAction ->
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnReplayAction(replayAction))
@@ -78,6 +90,7 @@ fun ReplayViewerScreenUi(
     defineWebView: (WebView) -> Unit,
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
+    onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -87,6 +100,7 @@ fun ReplayViewerScreenUi(
         replayControlBoardUiState = replayControlBoardUiState,
         onEditUrl = onEditUrl,
         onSearch = onSearch,
+        onRefresh = onRefresh,
         onReplayActionClick = onReplayActionClick,
         modifier = modifier,
     ) { loadedUrl, modifier ->
@@ -101,6 +115,7 @@ fun ReplayViewerScreenUiAroundWebView(
     replayControlBoardUiState: ReplayControlBoardUiState,
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
+    onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     modifier: Modifier = Modifier,
     webView: @Composable (String, Modifier) -> Unit
@@ -113,6 +128,7 @@ fun ReplayViewerScreenUiAroundWebView(
                 writtenUrl,
                 onEditUrl,
                 onSearch,
+                onRefresh,
             )
             if (currentUrl.isNullOrBlank()) {
                 Text(stringResource(R.string.load_db_warning))
@@ -149,6 +165,7 @@ fun PreviewReplayViewer() {
             ),
             onEditUrl = {},
             onSearch = {},
+            onRefresh = {},
             onReplayActionClick = {},
         ) { _, modifier ->
             Box(modifier = modifier.then(Modifier.background(Color.Blue)))
@@ -168,6 +185,7 @@ fun PreviewReplayViewerNoUrl() {
             ),
             onEditUrl = {},
             onSearch = {},
+            onRefresh = {},
             onReplayActionClick = {},
         ) { _, modifier ->
             Box(modifier = modifier.then(Modifier.background(Color.Red)))

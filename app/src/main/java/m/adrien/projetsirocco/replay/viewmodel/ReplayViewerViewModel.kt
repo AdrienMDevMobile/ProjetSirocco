@@ -37,6 +37,10 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         get() = _injectAction
     private val _injectAction = MutableStateFlow<SingleLiveEvent<String>?>(null)
 
+    val refreshPage: StateFlow<SingleLiveEvent<Unit>?>
+        get() = _refreshPage
+    private val _refreshPage = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
+
     val replayControlBoardUiState: StateFlow<ReplayControlBoardUiState>
         get() = _replayControlBoardUiState
     private val _replayControlBoardUiState: MutableStateFlow<ReplayControlBoardUiState> =
@@ -54,6 +58,7 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
             is UserInput.OnReplayAction -> onReplayAction(input.action)
             is UserInput.OnWriteUrl -> onWriteUrl(input.newUrl)
             UserInput.OnSearch -> onSearch()
+            UserInput.OnRefresh -> onRefresh()
         }
     }
 
@@ -61,6 +66,10 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         if (_writtenUrl.value.hasDBReplayUrl()) {
             _currentUrl.value = _writtenUrl.value
         }
+    }
+
+    private fun onRefresh() {
+        _refreshPage.value = SingleLiveEvent(Unit)
     }
 
     private fun onWriteUrl(newUrl: String) {
@@ -106,5 +115,6 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         class OnReplayAction(val action: ReplayAction) : UserInput
         class OnWriteUrl(val newUrl: String) : UserInput
         object OnSearch : UserInput
+        object OnRefresh : UserInput
     }
 }

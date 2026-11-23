@@ -15,5 +15,6 @@
     <string name="btn_next">Next</string>
     <string name="load_db_warning">Please load a DB link</string>
     <string name="validate_url_icon_description">Validate url</string>
+    <string name="refresh_icon_description">Refresh page</string>
 
 </resources>
