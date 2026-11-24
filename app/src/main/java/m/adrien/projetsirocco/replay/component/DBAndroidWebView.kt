@@ -16,6 +16,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 fun DBAndroidWebView(
     loadedUrl: String,
     defineWebView: (WebView) -> Unit,
+    onPageFinished: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Tracks which URL is currently loaded in the WebView so `update` only calls loadUrl
@@ -25,7 +26,12 @@ fun DBAndroidWebView(
     AndroidView(
         factory = { context ->
             WebView(context).apply {
-                webViewClient = object : WebViewClient() {}
+                webViewClient = object : WebViewClient() {
+                    override fun onPageFinished(view: WebView?, url: String?) {
+                        super.onPageFinished(view, url)
+                        onPageFinished()
+                    }
+                }
                 // Cannot load replay if those two are disactivated
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true

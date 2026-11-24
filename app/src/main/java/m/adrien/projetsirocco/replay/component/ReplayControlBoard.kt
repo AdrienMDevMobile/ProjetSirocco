@@ -2,16 +2,12 @@ package m.adrien.projetsirocco.replay.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +23,6 @@ import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
-import m.adrien.projetsirocco.ui.theme.ReplayButtonColor
 import m.adrien.projetsirocco.ui.theme.ReplayControlBackground
 
 @Composable
@@ -44,7 +39,7 @@ fun ReplayControlBoard(
     ) {
         ShowCardRow(onClick)
 
-        PlaybackRows(onClick, uiState.isAutoPlayOn)
+        PlaybackRows(onClick, uiState.isAutoPlayOn, uiState.isHideOpponentStatsOn)
     }
 }
 
@@ -85,7 +80,11 @@ private fun ShowCardRow(
 }
 
 @Composable
-private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean) {
+private fun PlaybackRows(
+    onClick: (ReplayAction) -> Unit,
+    isAutoPlayOn: Boolean,
+    isHideOpponentStatsOn: Boolean,
+) {
     Row(
         modifier = Modifier.padding(5.dp),
         horizontalArrangement = Arrangement.Center
@@ -132,11 +131,18 @@ private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean)
             .height(80.dp),
         horizontalArrangement = Arrangement.Center
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .weight(1f)
-        )
+                .weight(1f),
+            verticalArrangement = Arrangement.Center
+        ) {
+            HideOpponentStatsSwitch(
+                isOn = isHideOpponentStatsOn,
+                onClick = { onClick(ReplayAction.TOGGLE_HIDE_OPPONENT_STATS) },
+                modifier = Modifier.weight(1f)
+            )
+        }
         ReplayControlBoardButton(
             onClick = { onClick(ReplayAction.NEXT_PLAY) },
             modifier = Modifier
@@ -162,8 +168,16 @@ private fun PlaybackRows(onClick: (ReplayAction) -> Unit, isAutoPlayOn: Boolean)
 
 @Preview
 @Composable
-fun PreviewReplayControlBoardAutoPlayOn() {
+fun PreviewReplayControlBoardAutoToggleOn() {
     ProjetSiroccoTheme {
-        ReplayControlBoard(ReplayControlBoardUiState(isAutoPlayOn = true)) {}
+        ReplayControlBoard(ReplayControlBoardUiState(isAutoPlayOn = true, isHideOpponentStatsOn = true)) {}
+    }
+}
+
+@Preview
+@Composable
+fun PreviewReplayControlBoardAutoToggleOff() {
+    ProjetSiroccoTheme {
+        ReplayControlBoard(ReplayControlBoardUiState(isAutoPlayOn = false, isHideOpponentStatsOn = false)) {}
     }
 }

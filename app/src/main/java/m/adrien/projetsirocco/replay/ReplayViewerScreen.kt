@@ -28,6 +28,7 @@ import m.adrien.projetsirocco.replay.component.SearchTopBar
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.viewmodel.ReplayViewerViewModel
+import m.adrien.projetsirocco.shared.HideOpponentFaceDownDefStatsScript
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
@@ -59,6 +60,22 @@ fun ReplayViewerScreen(
         }
     }
 
+    // Observe the runHideOpponentStatsScript StateFlow and (de)activate the hiding script
+    LaunchedEffect(viewModel) {
+        viewModel.runHideOpponentStatsScript.collectLatest { event ->
+            event?.getValue()?.let { enabled ->
+                webView?.evaluateJavascript(
+                    if (enabled) {
+                        HideOpponentFaceDownDefStatsScript.START
+                    } else {
+                        HideOpponentFaceDownDefStatsScript.STOP
+                    },
+                    null
+                )
+            }
+        }
+    }
+
     ReplayViewerScreenUi(
         writtenUrl = writtenUrl,
         currentUrl = currentUrl,
@@ -78,6 +95,9 @@ fun ReplayViewerScreen(
         onReplayActionClick = { replayAction ->
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnReplayAction(replayAction))
         },
+        onPageFinished = {
+            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnPageFinishedLoading)
+        },
         modifier = modifier,
     )
 }
@@ -92,6 +112,7 @@ fun ReplayViewerScreenUi(
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
+    onPageFinished: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ReplayViewerScreenUiAroundWebView(
@@ -104,7 +125,7 @@ fun ReplayViewerScreenUi(
         onReplayActionClick = onReplayActionClick,
         modifier = modifier,
     ) { loadedUrl, modifier ->
-        DBAndroidWebView(loadedUrl, defineWebView, modifier)
+        DBAndroidWebView(loadedUrl, defineWebView, onPageFinished, modifier)
     }
 }
 

@@ -9,10 +9,12 @@ sealed interface ReplayAction {
     object SHOW_HAND: ReplayAction
     object SHOW_BOTH: ReplayAction
     object AUTO_PLAY: ReplayAction
+    object TOGGLE_HIDE_OPPONENT_STATS: ReplayAction
 }
 
 fun ReplayAction.toJsonButtonId(): String = when(this){
     ReplayAction.AUTO_PLAY -> throw Error("No json button for auto play")
+    ReplayAction.TOGGLE_HIDE_OPPONENT_STATS -> throw Error("No json button for toggling hide opponent stats")
     ReplayAction.FAST_FORWARD -> "fast_btn"
     ReplayAction.HIDE_HAND -> "show_rb"
     ReplayAction.NEXT_PLAY -> "next_btn"

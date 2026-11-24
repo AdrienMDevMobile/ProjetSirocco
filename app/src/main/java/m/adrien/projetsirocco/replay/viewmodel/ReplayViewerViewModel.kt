@@ -25,6 +25,8 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private var autoPlayJob: Job? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
 
+    private var hideOpponentStatsOn = true
+
     val writtenUrl: StateFlow<String>
         get() = _writtenUrl
     private val _writtenUrl = MutableStateFlow("")
@@ -41,10 +43,16 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         get() = _refreshPage
     private val _refreshPage = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
 
+    val runHideOpponentStatsScript: StateFlow<SingleLiveEvent<Boolean>?>
+        get() = _runHideOpponentStatsScript
+    private val _runHideOpponentStatsScript = MutableStateFlow<SingleLiveEvent<Boolean>?>(null)
+
     val replayControlBoardUiState: StateFlow<ReplayControlBoardUiState>
         get() = _replayControlBoardUiState
     private val _replayControlBoardUiState: MutableStateFlow<ReplayControlBoardUiState> =
-        MutableStateFlow(ReplayControlBoardUiState(isAutoPlayOn = autoPlay))
+        MutableStateFlow(
+            ReplayControlBoardUiState(isAutoPlayOn = autoPlay, isHideOpponentStatsOn = hideOpponentStatsOn)
+        )
 
     init {
         if (defaultUrl?.hasDBReplayUrl() ?: false) {
@@ -59,6 +67,7 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
             is UserInput.OnWriteUrl -> onWriteUrl(input.newUrl)
             UserInput.OnSearch -> onSearch()
             UserInput.OnRefresh -> onRefresh()
+            UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
         }
     }
 
@@ -70,6 +79,12 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     private fun onRefresh() {
         _refreshPage.value = SingleLiveEvent(Unit)
+    }
+
+    private fun onPageFinishedLoading() {
+        // Re-assert the current state on every fresh page load (new search, refresh...) so the
+        // WebView's script state always matches what the toggle button shows.
+        _runHideOpponentStatsScript.value = SingleLiveEvent(hideOpponentStatsOn)
     }
 
     private fun onWriteUrl(newUrl: String) {
@@ -87,6 +102,13 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                 } else {
                     stopAutoPlayLoop()
                 }
+            }
+
+            ReplayAction.TOGGLE_HIDE_OPPONENT_STATS -> {
+                hideOpponentStatsOn = !hideOpponentStatsOn
+                _replayControlBoardUiState.value =
+                    _replayControlBoardUiState.value.copy(isHideOpponentStatsOn = hideOpponentStatsOn)
+                _runHideOpponentStatsScript.value = SingleLiveEvent(hideOpponentStatsOn)
             }
 
             else -> injectAction(action)
@@ -116,5 +138,6 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         class OnWriteUrl(val newUrl: String) : UserInput
         object OnSearch : UserInput
         object OnRefresh : UserInput
+        object OnPageFinishedLoading : UserInput
     }
 }
