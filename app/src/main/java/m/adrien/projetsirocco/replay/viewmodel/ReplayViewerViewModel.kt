@@ -15,6 +15,7 @@ import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.shared.SingleLiveEvent
+import kotlin.time.Duration.Companion.milliseconds
 
 class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
@@ -117,9 +118,14 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     private fun startAutoPlayLoop() {
         autoPlayJob = coroutineScope.launch {
+            // Stop duelingbook's own playback so it doesn't run alongside the loop.
+            injectAction(ReplayAction.PAUSE)
+            // Let the PAUSE injection be collected before the first NEXT_PLAY:
+            // _injectAction is a StateFlow and would otherwise conflate the two.
+            delay(AUTO_PLAY_START_DELAY_MS.milliseconds)
             while (autoPlay) {
                 injectAction(ReplayAction.NEXT_PLAY)
-                delay(1000) // Wait for 1 second
+                delay(AUTO_PLAY_CYCLE_DELAY_MS.milliseconds)
             }
         }
     }
@@ -131,6 +137,11 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     private fun injectAction(action: ReplayAction) {
         _injectAction.value = SingleLiveEvent(action.toJsonButtonId())
+    }
+
+    private companion object {
+        const val AUTO_PLAY_START_DELAY_MS = 200
+        const val AUTO_PLAY_CYCLE_DELAY_MS = 1000
     }
 
     sealed interface UserInput {
