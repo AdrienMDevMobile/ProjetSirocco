@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.R
+import m.adrien.projetsirocco.history.data.ReplayTitleScript
 import m.adrien.projetsirocco.replay.component.DBAndroidWebView
 import m.adrien.projetsirocco.replay.component.ReplayControlBoard
 import m.adrien.projetsirocco.replay.component.SearchTopBar
@@ -34,7 +35,7 @@ import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 @Composable
 fun ReplayViewerScreen(
     modifier: Modifier = Modifier,
-    viewModel: ReplayViewerViewModel = viewModel()
+    viewModel: ReplayViewerViewModel = viewModel(factory = ReplayViewerViewModel.Factory)
 ) {
     val writtenUrl by viewModel.writtenUrl.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
@@ -72,6 +73,19 @@ fun ReplayViewerScreen(
                     },
                     null
                 )
+            }
+        }
+    }
+
+    // Observe the extractReplayTitle StateFlow and send the page's players back for the history
+    LaunchedEffect(viewModel) {
+        viewModel.extractReplayTitle.collectLatest { event ->
+            event?.getValue()?.let {
+                webView?.evaluateJavascript(ReplayTitleScript.GET) { result ->
+                    viewModel.onUserInput(
+                        ReplayViewerViewModel.UserInput.OnReplayTitleExtracted(result)
+                    )
+                }
             }
         }
     }

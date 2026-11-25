@@ -2,6 +2,12 @@ package m.adrien.projetsirocco.replay.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+ import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +16,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import m.adrien.projetsirocco.SiroccoApplication
+import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
+import m.adrien.projetsirocco.history.data.ReplayTitleScript
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
@@ -17,7 +26,10 @@ import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.shared.SingleLiveEvent
 import kotlin.time.Duration.Companion.milliseconds
 
-class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+class ReplayViewerViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val historyRepository: ReplayHistoryRepository,
+) : ViewModel() {
 
     @OptIn(SavedStateHandleSaveableApi::class)
     private val defaultUrl = savedStateHandle.get<String>("replayId")
@@ -27,6 +39,9 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
 
     private var hideOpponentStatsOn = true
+
+    private var titleExtractionJob: Job? = null
+    private var titleExtractionUrl: String? = null
 
     val writtenUrl: StateFlow<String>
         get() = _writtenUrl
@@ -48,6 +63,11 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         get() = _runHideOpponentStatsScript
     private val _runHideOpponentStatsScript = MutableStateFlow<SingleLiveEvent<Boolean>?>(null)
 
+    // Asks the screen to run ReplayTitleScript and send back the result as OnReplayTitleExtracted.
+    val extractReplayTitle: StateFlow<SingleLiveEvent<Unit>?>
+        get() = _extractReplayTitle
+    private val _extractReplayTitle = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
+
     val replayControlBoardUiState: StateFlow<ReplayControlBoardUiState>
         get() = _replayControlBoardUiState
     private val _replayControlBoardUiState: MutableStateFlow<ReplayControlBoardUiState> =
@@ -59,6 +79,7 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         if (defaultUrl?.hasDBReplayUrl() ?: false) {
             _writtenUrl.value = defaultUrl
             _currentUrl.value = defaultUrl
+            recordVisit(defaultUrl)
         }
     }
 
@@ -69,12 +90,16 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
             UserInput.OnSearch -> onSearch()
             UserInput.OnRefresh -> onRefresh()
             UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
+            is UserInput.OnReplayTitleExtracted -> onReplayTitleExtracted(input.rawResult)
         }
     }
 
     private fun onSearch() {
-        if (_writtenUrl.value.hasDBReplayUrl()) {
-            _currentUrl.value = _writtenUrl.value
+        val url = _writtenUrl.value
+        if (url.hasDBReplayUrl()) {
+            // Validating the already loaded replay again isn't a new visit.
+            if (url != _currentUrl.value) recordVisit(url)
+            _currentUrl.value = url
         }
     }
 
@@ -86,6 +111,34 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         // Re-assert the current state on every fresh page load (new search, refresh...) so the
         // WebView's script state always matches what the toggle button shows.
         _runHideOpponentStatsScript.value = SingleLiveEvent(hideOpponentStatsOn)
+        startTitleExtraction()
+    }
+
+    private fun recordVisit(url: String) {
+        viewModelScope.launch { historyRepository.recordVisit(url) }
+    }
+
+    // duel.js fills the usernames only after the replay data has loaded, so poll the page a few
+    // times until ReplayTitleScript returns something.
+    private fun startTitleExtraction() {
+        titleExtractionJob?.cancel()
+        val url = _currentUrl.value ?: return
+        titleExtractionUrl = url
+        titleExtractionJob = viewModelScope.launch {
+            repeat(TITLE_EXTRACTION_ATTEMPTS) {
+                _extractReplayTitle.value = SingleLiveEvent(Unit)
+                delay(TITLE_EXTRACTION_RETRY_DELAY_MS.milliseconds)
+            }
+        }
+    }
+
+    private fun onReplayTitleExtracted(rawResult: String?) {
+        val title = ReplayTitleScript.parseResult(rawResult) ?: return
+        val url = titleExtractionUrl ?: return
+        titleExtractionJob?.cancel()
+        titleExtractionJob = null
+        titleExtractionUrl = null
+        viewModelScope.launch { historyRepository.updateTitle(url, title) }
     }
 
     private fun onWriteUrl(newUrl: String) {
@@ -139,16 +192,30 @@ class ReplayViewerViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         _injectAction.value = SingleLiveEvent(action.toJsonButtonId())
     }
 
-    private companion object {
-        const val AUTO_PLAY_START_DELAY_MS = 200
-        const val AUTO_PLAY_CYCLE_DELAY_MS = 1000
-    }
-
     sealed interface UserInput {
         class OnReplayAction(val action: ReplayAction) : UserInput
         class OnWriteUrl(val newUrl: String) : UserInput
         object OnSearch : UserInput
         object OnRefresh : UserInput
         object OnPageFinishedLoading : UserInput
+        // Raw evaluateJavascript result of ReplayTitleScript.GET (JSON-encoded string).
+        class OnReplayTitleExtracted(val rawResult: String?) : UserInput
+    }
+
+    companion object {
+        private const val AUTO_PLAY_START_DELAY_MS = 200
+        private const val AUTO_PLAY_CYCLE_DELAY_MS = 1000
+        private const val TITLE_EXTRACTION_ATTEMPTS = 10
+        private const val TITLE_EXTRACTION_RETRY_DELAY_MS = 1000
+
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                ReplayViewerViewModel(
+                    savedStateHandle = createSavedStateHandle(),
+                    historyRepository = (this[APPLICATION_KEY] as SiroccoApplication)
+                        .replayHistoryRepository,
+                )
+            }
+        }
     }
 }
