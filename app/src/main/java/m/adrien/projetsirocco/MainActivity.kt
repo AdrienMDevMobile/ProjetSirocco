@@ -1,6 +1,5 @@
 package m.adrien.projetsirocco
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,7 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import m.adrien.projetsirocco.replay.ReplayViewerScreen
-import m.adrien.projetsirocco.shared.getInitialUrl
+import m.adrien.projetsirocco.navigation.getInitialUrl
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 class MainActivity : ComponentActivity() {

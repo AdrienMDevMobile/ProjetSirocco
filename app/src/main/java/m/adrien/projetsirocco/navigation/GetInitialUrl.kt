@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.shared
+package m.adrien.projetsirocco.navigation
 
 import android.content.Intent
 

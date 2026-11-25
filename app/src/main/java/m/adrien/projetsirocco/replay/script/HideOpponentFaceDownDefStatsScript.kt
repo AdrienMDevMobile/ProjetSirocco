@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.shared
+package m.adrien.projetsirocco.replay.script
 
 // Version embarquée du script scripts/duelingbook/hide-opponent-facedown-def-stats.js
 // (à maintenir en parallèle). Masque la fuite d'ATK/DEF des monstres adverses
