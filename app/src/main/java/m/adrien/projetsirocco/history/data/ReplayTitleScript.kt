@@ -20,13 +20,20 @@ object ReplayTitleScript {
         })();
     """
 
+    // Text of .username_txt before duel.js fills in the real names.
+    private const val USERNAME_PLACEHOLDER = "username"
+
     // evaluateJavascript hands back the result JSON-encoded ("\"A vs B\"", "\"\"" or "null").
     fun parseResult(raw: String?): String? =
         try {
-            raw?.let { Json.decodeFromString<String?>(it) }?.trim()?.takeIf { it.isNotEmpty() }
+            raw?.let { Json.decodeFromString<String?>(it) }?.trim()
+                ?.takeIf { it.isNotEmpty() && !isPlaceholder(it) }
         } catch (e: SerializationException) {
             null
         } catch (e: IllegalArgumentException) {
             null
         }
+
+    fun isPlaceholder(title: String): Boolean =
+        title.split(" vs ").any { it.trim().equals(USERNAME_PLACEHOLDER, ignoreCase = true) }
 }

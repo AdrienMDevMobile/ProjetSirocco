@@ -1,6 +1,7 @@
 package m.adrien.projetsirocco.history.uiState
 
 import m.adrien.projetsirocco.history.data.ReplayHistoryEntry
+import m.adrien.projetsirocco.history.data.ReplayTitleScript
 import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
 
 data class ReplayHistoryItem(

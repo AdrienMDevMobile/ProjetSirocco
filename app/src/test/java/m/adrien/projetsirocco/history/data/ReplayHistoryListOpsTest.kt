@@ -165,5 +165,7 @@ class ReplayHistoryListOpsTest {
         assertNull(ReplayTitleScript.parseResult("null"))
         assertNull(ReplayTitleScript.parseResult(null))
         assertNull(ReplayTitleScript.parseResult("not json"))
+        assertNull(ReplayTitleScript.parseResult("\"username vs username\""))
+        assertNull(ReplayTitleScript.parseResult("\"Yugi vs Username\""))
     }
 }
