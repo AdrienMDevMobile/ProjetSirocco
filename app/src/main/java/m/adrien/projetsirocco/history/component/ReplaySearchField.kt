@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.HistoryControlBorder
-import m.adrien.projetsirocco.ui.theme.HistoryFocus
+import m.adrien.projetsirocco.ui.theme.UrlSearchFocus
 import m.adrien.projetsirocco.ui.theme.HistorySurface
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.HistoryTextSecondary
@@ -71,7 +71,7 @@ fun ReplaySearchField(
                     .background(HistorySurface, shape)
                     .border(
                         width = if (isFocused) 2.dp else 1.dp,
-                        color = if (isFocused) HistoryFocus else HistoryControlBorder,
+                        color = if (isFocused) UrlSearchFocus else HistoryControlBorder,
                         shape = shape,
                     )
                     .padding(horizontal = 14.dp, vertical = 10.dp),

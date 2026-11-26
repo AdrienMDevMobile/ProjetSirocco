@@ -18,15 +18,11 @@ import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
 fun ReplayEmptyState(
-    query: String,
+    message: String,
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text = if (query.isBlank()) {
-            stringResource(R.string.history_empty)
-        } else {
-            stringResource(R.string.history_no_results, query.trim())
-        },
+        text = message,
         fontSize = 15.sp,
         color = HistoryTextSecondary,
         textAlign = TextAlign.Center,
@@ -40,14 +36,9 @@ fun ReplayEmptyState(
 @Composable
 fun PreviewReplayEmptyState() {
     ProjetSiroccoTheme {
-        ReplayEmptyState(query = "", modifier = Modifier.background(HistorySurface))
-    }
-}
-
-@Preview(widthDp = 358)
-@Composable
-fun PreviewReplayEmptyStateNoResult() {
-    ProjetSiroccoTheme {
-        ReplayEmptyState(query = "Pegasus", modifier = Modifier.background(HistorySurface))
+        ReplayEmptyState(
+            message = stringResource(R.string.history_empty),
+            modifier = Modifier.background(HistorySurface),
+        )
     }
 }

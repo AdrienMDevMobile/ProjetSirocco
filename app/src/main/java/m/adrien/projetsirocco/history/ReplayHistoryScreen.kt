@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import m.adrien.projetsirocco.history.component.ReplayHistoryHeader
 import m.adrien.projetsirocco.history.component.ReplayHistoryTable
-import m.adrien.projetsirocco.history.uiState.ReplayHistoryItem
+import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState
 import m.adrien.projetsirocco.history.viewmodel.ReplayHistoryViewModel
 import m.adrien.projetsirocco.history.viewmodel.ReplayHistoryViewModel.UserInput
@@ -30,6 +30,7 @@ import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 @Composable
 fun ReplayHistoryScreen(
     onBack: () -> Unit,
+    onOpenReplay: (url: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReplayHistoryViewModel = viewModel(factory = ReplayHistoryViewModel.Factory),
 ) {
@@ -38,6 +39,7 @@ fun ReplayHistoryScreen(
     ReplayHistoryContent(
         state = uiState,
         onBack = onBack,
+        onOpenReplay = onOpenReplay,
         onQueryChange = { viewModel.onUserInput(UserInput.OnQueryChange(it)) },
         onToggleFavorite = { viewModel.onUserInput(UserInput.OnToggleFavorite(it)) },
         onDelete = { viewModel.onUserInput(UserInput.OnDelete(it)) },
@@ -49,6 +51,7 @@ fun ReplayHistoryScreen(
 fun ReplayHistoryContent(
     state: ReplayHistoryUiState,
     onBack: () -> Unit,
+    onOpenReplay: (url: String) -> Unit,
     onQueryChange: (String) -> Unit,
     onToggleFavorite: (id: String) -> Unit,
     onDelete: (id: String) -> Unit,
@@ -86,9 +89,8 @@ fun ReplayHistoryContent(
                         .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 ) {
                     ReplayHistoryTable(
-                        items = state.filteredItems,
-                        query = state.query,
-                        canAddFavorite = state.canAddFavorite,
+                        uiState = state,
+                        onOpen = { onOpenReplay(it.url) },
                         onToggleFavorite = onToggleFavorite,
                         onDelete = onDelete,
                     )
@@ -108,7 +110,7 @@ private val previewItems = listOf(
     "Pegasus vs Kaiba" to false,
 ).mapIndexed { index, (name, isFavorite) ->
     val id = "1205463-8463${1138 - index * 37}"
-    ReplayHistoryItem(
+    ReplayHistoryItemUiItem(
         id = id,
         name = name,
         url = "https://www.duelingbook.com/replay?id=$id",
@@ -122,8 +124,9 @@ private val previewItems = listOf(
 fun PreviewReplayHistoryFilled() {
     ProjetSiroccoTheme {
         ReplayHistoryContent(
-            state = ReplayHistoryUiState.Loaded(items = previewItems),
+            state = ReplayHistoryUiState.Loaded(items = previewItems, canAddFavorite = true),
             onBack = {},
+            onOpenReplay = {},
             onQueryChange = {},
             onToggleFavorite = {},
             onDelete = {},
@@ -136,8 +139,9 @@ fun PreviewReplayHistoryFilled() {
 fun PreviewReplayHistoryEmpty() {
     ProjetSiroccoTheme {
         ReplayHistoryContent(
-            state = ReplayHistoryUiState.Loaded(items = emptyList()),
+            state = ReplayHistoryUiState.Loaded(items = emptyList(), canAddFavorite = true),
             onBack = {},
+            onOpenReplay = {},
             onQueryChange = {},
             onToggleFavorite = {},
             onDelete = {},
@@ -152,6 +156,7 @@ fun PreviewReplayHistoryLoading() {
         ReplayHistoryContent(
             state = ReplayHistoryUiState.Loading,
             onBack = {},
+            onOpenReplay = {},
             onQueryChange = {},
             onToggleFavorite = {},
             onDelete = {},
@@ -164,8 +169,9 @@ fun PreviewReplayHistoryLoading() {
 fun PreviewReplayHistoryLargeFont() {
     ProjetSiroccoTheme {
         ReplayHistoryContent(
-            state = ReplayHistoryUiState.Loaded(items = previewItems),
+            state = ReplayHistoryUiState.Loaded(items = previewItems, canAddFavorite = true),
             onBack = {},
+            onOpenReplay = {},
             onQueryChange = {},
             onToggleFavorite = {},
             onDelete = {},

@@ -5,11 +5,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class ReplayHistoryRepository(private val dataStore: DataStore<List<ReplayHistoryEntry>>) {
 
-    // Most recently viewed first.
-    val entries: Flow<List<ReplayHistoryEntry>> = dataStore.data
+    val history: Flow<ReplayHistory> = dataStore.data.map { entries ->
+        ReplayHistory(entries, favoriteCount = entries.count { it.isFavorite })
+    }
 
     suspend fun recordVisit(url: String, now: Long = System.currentTimeMillis()) {
         dataStore.updateData { it.withVisit(url, now) }

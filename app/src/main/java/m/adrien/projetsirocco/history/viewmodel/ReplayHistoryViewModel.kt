@@ -11,11 +11,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.SiroccoApplication
+import m.adrien.projetsirocco.history.converter.toUiItem
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
-import m.adrien.projetsirocco.history.uiState.ReplayHistoryItem
+import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
+import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState.Loaded
-import m.adrien.projetsirocco.history.uiState.toHistoryItems
 
 class ReplayHistoryViewModel(
     private val historyRepository: ReplayHistoryRepository,
@@ -25,13 +26,17 @@ class ReplayHistoryViewModel(
         get() = _uiState
     private val _uiState = MutableStateFlow<ReplayHistoryUiState>(ReplayHistoryUiState.Loading)
 
+    private var temporaryFavoriteCount = 0
+
     init {
         viewModelScope.launch {
-            historyRepository.entries.collect { entries ->
+            historyRepository.history.collect { history ->
+                temporaryFavoriteCount = history.favoriteCount
                 _uiState.update { current ->
                     Loaded(
-                        items = entries.toHistoryItems(),
+                        items = history.entries.toUiItem(),
                         query = (current as? Loaded)?.query ?: "",
+                        canAddFavorite = isBelowFavoriteLimit(temporaryFavoriteCount),
                     )
                 }
             }
@@ -40,7 +45,7 @@ class ReplayHistoryViewModel(
 
     fun onUserInput(input: UserInput) {
         when (input) {
-            is UserInput.OnQueryChange -> updateLoaded { it.copy(query = input.query) }
+            is UserInput.OnQueryChange -> updateLoadedState { it.copy(query = input.query) }
             is UserInput.OnToggleFavorite -> onToggleFavorite(input.id)
             is UserInput.OnDelete -> onDelete(input.id)
         }
@@ -51,9 +56,13 @@ class ReplayHistoryViewModel(
         val item = loaded.findItem(id) ?: return
         val isFavorite = !item.isFavorite
 
-        if (isFavorite && !loaded.canAddFavorite) return
-        updateLoaded { state ->
-            state.copy(items = state.items.map { if (it.id == id) it.copy(isFavorite = isFavorite) else it })
+        if (isFavorite && !isBelowFavoriteLimit(temporaryFavoriteCount)) return
+        temporaryFavoriteCount += if (isFavorite) 1 else -1
+        updateLoadedState { state ->
+            state.copy(
+                items = state.items.map { if (it.id == id) it.copy(isFavorite = isFavorite) else it },
+                canAddFavorite = isBelowFavoriteLimit(temporaryFavoriteCount),
+            )
         }
         // Optimistic: the UI changes right away, then DataStore re-emits the same list.
         viewModelScope.launch { historyRepository.setFavorite(item.url, isFavorite) }
@@ -61,16 +70,23 @@ class ReplayHistoryViewModel(
 
     private fun onDelete(id: String) {
         val item = (_uiState.value as? Loaded)?.findItem(id) ?: return
-        updateLoaded { state -> state.copy(items = state.items.filterNot { it.id == id }) }
+        if (item.isFavorite) temporaryFavoriteCount--
+        updateLoadedState { state ->
+            state.copy(
+                items = state.items.filterNot { it.id == id },
+                canAddFavorite = isBelowFavoriteLimit(temporaryFavoriteCount),
+            )
+        }
         viewModelScope.launch { historyRepository.remove(item.url) }
     }
 
     // No-op while Loading: there is nothing on screen to act on yet.
-    private fun updateLoaded(transform: (Loaded) -> Loaded) {
+    private fun updateLoadedState(transform: (Loaded) -> Loaded) {
         _uiState.update { state -> if (state is Loaded) transform(state) else state }
     }
 
-    private fun Loaded.findItem(id: String): ReplayHistoryItem? = items.firstOrNull { it.id == id }
+    private fun Loaded.findItem(id: String): ReplayHistoryItemUiItem? =
+        items.firstOrNull { it.id == id }
 
     sealed interface UserInput {
         class OnQueryChange(val query: String) : UserInput

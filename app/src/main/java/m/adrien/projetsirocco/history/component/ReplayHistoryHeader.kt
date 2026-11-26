@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.history.data.MAX_REPLAY_HISTORY_FAVORITES
-import m.adrien.projetsirocco.history.uiState.ReplayHistoryItem
+import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState
 import m.adrien.projetsirocco.ui.theme.HistoryScreenBackground
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
@@ -133,7 +133,7 @@ private fun ReplayHistoryTitleRow(
     }
 }
 
-private fun previewItem(index: Int, isFavorite: Boolean) = ReplayHistoryItem(
+private fun previewItem(index: Int, isFavorite: Boolean) = ReplayHistoryItemUiItem(
     id = "$index",
     name = "Replay $index",
     url = "https://www.duelingbook.com/replay?id=$index",
@@ -146,7 +146,10 @@ private fun previewItem(index: Int, isFavorite: Boolean) = ReplayHistoryItem(
 fun PreviewReplayHistoryHeaderLoaded() {
     ProjetSiroccoTheme {
         ReplayHistoryHeader(
-            state = ReplayHistoryUiState.Loaded(items = List(7) { previewItem(it, it < 2) }),
+            state = ReplayHistoryUiState.Loaded(
+                items = List(7) { previewItem(it, it < 2) },
+                canAddFavorite = true,
+            ),
             onBack = {},
             onQueryChange = {},
             modifier = Modifier.background(HistoryScreenBackground),
@@ -162,6 +165,7 @@ fun PreviewReplayHistoryHeaderFavoriteLimit() {
             state = ReplayHistoryUiState.Loaded(
                 items = List(MAX_REPLAY_HISTORY_FAVORITES) { previewItem(it, isFavorite = true) },
                 query = "Kaiba",
+                canAddFavorite = false,
             ),
             onBack = {},
             onQueryChange = {},

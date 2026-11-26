@@ -1,17 +1,21 @@
 package m.adrien.projetsirocco.history.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -20,10 +24,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
-import m.adrien.projetsirocco.history.uiState.ReplayHistoryItem
+import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.ui.theme.HistoryDateText
 import m.adrien.projetsirocco.ui.theme.HistoryRowDivider
-import m.adrien.projetsirocco.ui.theme.HistorySurface
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.HistoryTextTertiary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
@@ -33,11 +36,11 @@ import java.util.Locale
 
 @Composable
 fun ReplayRow(
-    item: ReplayHistoryItem,
+    item: ReplayHistoryItemUiItem,
+    onOpen: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
-    // False once the favorites limit is reached; existing favorites can still be removed.
     canAddFavorite: Boolean = true,
 ) {
     // SimpleDateFormat: java.time needs API 26, minSdk is 25.
@@ -48,47 +51,58 @@ fun ReplayRow(
     Column(modifier = modifier.fillMaxWidth()) {
         HorizontalDivider(thickness = 1.dp, color = HistoryRowDivider)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(
-                modifier = nameColumn().padding(vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+            // Only name + date open the replay, so a missed tap on a button doesn't navigate.
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(
+                        onClickLabel = stringResource(R.string.history_open_replay),
+                        onClick = onOpen,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = item.name ?: stringResource(R.string.history_untitled),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = HistoryTextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = item.id,
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = HistoryTextTertiary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Column(
-                modifier = dateColumn().padding(vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = dayFormat.format(watchedAt),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = HistoryDateText,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-                Text(
-                    text = timeFormat.format(watchedAt),
-                    fontSize = 12.sp,
-                    color = HistoryTextTertiary,
-                    maxLines = 1,
-                    softWrap = false,
-                )
+                Column(
+                    modifier = nameColumn().padding(vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Text(
+                        text = item.name ?: stringResource(R.string.history_untitled),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = HistoryTextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = item.id,
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = HistoryTextTertiary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Column(
+                    modifier = dateColumn().padding(vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = dayFormat.format(watchedAt),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = HistoryDateText,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Text(
+                        text = timeFormat.format(watchedAt),
+                        fontSize = 12.sp,
+                        color = HistoryTextTertiary,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
             Row(
                 modifier = actionsColumn().padding(vertical = 10.dp),
@@ -112,18 +126,24 @@ fun ReplayRow(
 @Composable
 fun PreviewReplayRow() {
     ProjetSiroccoTheme {
-        ReplayRow(
-            item = ReplayHistoryItem(
-                id = "1205463-84631138",
-                name = "Yugi vs Kaiba",
-                url = "https://www.duelingbook.com/replay?id=1205463-84631138",
-                watchedAt = 1_764_064_800_000,
-                isFavorite = true,
-            ),
-            onToggleFavorite = {},
-            onDelete = {},
-            modifier = Modifier.background(HistorySurface),
-        )
+        Box(
+            modifier = Modifier
+                .wrapContentSize()
+                .background(Color.White)
+        ) {
+            ReplayRow(
+                item = ReplayHistoryItemUiItem(
+                    id = "1205463-84631138",
+                    name = "Yugi vs Kaiba",
+                    url = "https://www.duelingbook.com/replay?id=1205463-84631138",
+                    watchedAt = 1_764_064_800_000,
+                    isFavorite = true,
+                ),
+                onOpen = {},
+                onToggleFavorite = {},
+                onDelete = {},
+            )
+        }
     }
 }
 
@@ -131,17 +151,24 @@ fun PreviewReplayRow() {
 @Composable
 fun PreviewReplayRowUntitledLargeFont() {
     ProjetSiroccoTheme {
-        ReplayRow(
-            item = ReplayHistoryItem(
-                id = "1205463-84554115",
-                name = null,
-                url = "https://www.duelingbook.com/replay?id=1205463-84554115",
-                watchedAt = 1_764_064_800_000,
-                isFavorite = false,
-            ),
-            onToggleFavorite = {},
-            onDelete = {},
-            modifier = Modifier.background(HistorySurface),
-        )
+        Box(
+            modifier = Modifier
+                .wrapContentSize()
+                .background(Color.White)
+        ) {
+            ReplayRow(
+                item = ReplayHistoryItemUiItem(
+                    id = "1205463-84554115",
+                    name = null,
+                    url = "https://www.duelingbook.com/replay?id=1205463-84554115",
+                    watchedAt = 1_764_064_800_000,
+                    isFavorite = false,
+                ),
+                onOpen = {},
+                onToggleFavorite = {},
+                onDelete = {},
+            )
+        }
+
     }
 }
