@@ -9,6 +9,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import m.adrien.projetsirocco.history.ReplayHistoryScreen
+import m.adrien.projetsirocco.home.HomeScreen
+import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.ReplayViewerScreen
 import m.adrien.projetsirocco.navigation.getInitialUrl
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
@@ -26,8 +28,16 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = ReplayViewer(initialUrl)
+                    startDestination = if (initialUrl.hasDBReplayUrl()) ReplayViewer(initialUrl) else Home
                 ) {
+                    composable<Home> {
+                        HomeScreen(
+                            onOpenReplay = { navController.navigate(ReplayViewer(it)) },
+                            onOpenHistory = {
+                                navController.navigate(ReplayHistory) { launchSingleTop = true }
+                            },
+                        )
+                    }
                     composable<ReplayViewer> {
                         ReplayViewerScreen(
                             onOpenHistory = {
@@ -42,6 +52,12 @@ class MainActivity : ComponentActivity() {
                                     navController.popBackStack()
                                 }
                             },
+                            onOpenReplay = {
+                                // History leaves the stack so Back from the replay doesn't come back to it.
+                                navController.navigate(ReplayViewer(it)) {
+                                    popUpTo<ReplayHistory> { inclusive = true }
+                                }
+                            },
                         )
                     }
                 }
@@ -52,7 +68,6 @@ class MainActivity : ComponentActivity() {
 
     companion object {
 
-        // Define a home route that doesn't take any arguments
         @Serializable
         object Home
 
