@@ -4,9 +4,8 @@ package m.adrien.projetsirocco.history.data
 // unit-tested on the JVM. Lists are always ordered most recently viewed first.
 
 const val MAX_REPLAY_HISTORY_ENTRIES = 50
+const val MAX_REPLAY_HISTORY_FAVORITES = MAX_REPLAY_HISTORY_ENTRIES - 1
 
-// Moves (or adds) the replay to the top, keeping a title already extracted on a previous visit,
-// and drops the oldest entries beyond [maxEntries].
 fun List<ReplayHistoryEntry>.withVisit(
     url: String,
     now: Long,
@@ -20,8 +19,13 @@ fun List<ReplayHistoryEntry>.withVisit(
         replayId = normalizedUrl.dbReplayId(),
         title = previous?.title,
         lastViewedAt = now,
+        isFavorite = previous?.isFavorite ?: false,
     )
-    return (listOf(visited) + filterNot { it.key == key }).take(maxEntries)
+    val others = filterNot { it.key == key }
+    val overflow = others.size + 1 - maxEntries
+    if (overflow <= 0) return listOf(visited) + others
+    val droppedKeys = others.filterNot { it.isFavorite }.takeLast(overflow).map { it.key }.toSet()
+    return listOf(visited) + others.filterNot { it.key in droppedKeys }
 }
 
 fun List<ReplayHistoryEntry>.withTitle(url: String, title: String): List<ReplayHistoryEntry> {

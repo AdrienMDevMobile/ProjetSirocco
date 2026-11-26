@@ -19,6 +19,10 @@ class ReplayHistoryRepository(private val dataStore: DataStore<List<ReplayHistor
         dataStore.updateData { it.withTitle(url, title) }
     }
 
+    suspend fun setFavorite(url: String, isFavorite: Boolean) {
+        dataStore.updateData { it.withFavorite(url, isFavorite) }
+    }
+
     suspend fun remove(url: String) {
         dataStore.updateData { it.without(url) }
     }

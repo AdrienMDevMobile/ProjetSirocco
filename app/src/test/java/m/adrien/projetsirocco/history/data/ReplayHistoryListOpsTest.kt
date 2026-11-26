@@ -1,7 +1,9 @@
 package m.adrien.projetsirocco.history.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReplayHistoryListOpsTest {
@@ -56,6 +58,82 @@ class ReplayHistoryListOpsTest {
         assertEquals(MAX_REPLAY_HISTORY_ENTRIES, history.size)
         assertEquals("${MAX_REPLAY_HISTORY_ENTRIES + 4}", history.first().replayId)
         assertEquals("5", history.last().replayId)
+    }
+
+    @Test
+    fun withVisit_keepsFavoriteFlag() {
+        val history = emptyList<ReplayHistoryEntry>()
+            .withVisit(urlA, now = 1)
+            .withFavorite(urlA, true)
+            .withVisit(urlB, now = 2)
+            .withVisit(urlA, now = 3)
+
+        assertTrue(history.first { it.url == urlA }.isFavorite)
+        assertFalse(history.first { it.url == urlB }.isFavorite)
+    }
+
+    @Test
+    fun withVisit_neverDropsFavorites() {
+        val favoriteUrl = "https://www.duelingbook.com/replay?id=fav"
+        var history = emptyList<ReplayHistoryEntry>()
+            .withVisit(favoriteUrl, now = 0)
+            .withFavorite(favoriteUrl, true)
+        repeat(MAX_REPLAY_HISTORY_ENTRIES + 5) { i ->
+            history = history.withVisit("https://www.duelingbook.com/replay?id=$i", now = i + 1L)
+        }
+
+        assertEquals(MAX_REPLAY_HISTORY_ENTRIES, history.size)
+        assertEquals("fav", history.last().replayId)
+        assertTrue(history.last().isFavorite)
+    }
+
+    @Test
+    fun withVisit_keepsNewVisitWhenOnlyFavoritesRemain() {
+        var history = emptyList<ReplayHistoryEntry>()
+        repeat(3) { i ->
+            val url = "https://www.duelingbook.com/replay?id=$i"
+            history = history.withVisit(url, now = i.toLong(), maxEntries = 3).withFavorite(url, true)
+        }
+        history = history.withVisit(urlA, now = 10, maxEntries = 3)
+
+        assertEquals(4, history.size)
+        assertEquals(urlA, history.first().url)
+    }
+
+    @Test
+    fun withFavorite_ignoresAdditionBeyondLimit() {
+        val history = emptyList<ReplayHistoryEntry>()
+            .withVisit(urlA, now = 1)
+            .withVisit(urlB, now = 2)
+            .withFavorite(urlA, true, maxFavorites = 1)
+            .withFavorite(urlB, true, maxFavorites = 1)
+
+        assertTrue(history.first { it.url == urlA }.isFavorite)
+        assertFalse(history.first { it.url == urlB }.isFavorite)
+        assertFalse(history.canAddFavorite(maxFavorites = 1))
+    }
+
+    @Test
+    fun withFavorite_removalAlwaysWorksAtLimit() {
+        val history = emptyList<ReplayHistoryEntry>()
+            .withVisit(urlA, now = 1)
+            .withFavorite(urlA, true, maxFavorites = 1)
+            .withFavorite(urlA, false, maxFavorites = 1)
+
+        assertFalse(history.single().isFavorite)
+        assertTrue(history.canAddFavorite(maxFavorites = 1))
+    }
+
+    @Test
+    fun favoritesLimit_keepsHistoryWithinCap() {
+        var history = emptyList<ReplayHistoryEntry>()
+        repeat(MAX_REPLAY_HISTORY_ENTRIES + 5) { i ->
+            val url = "https://www.duelingbook.com/replay?id=$i"
+            history = history.withVisit(url, now = i.toLong()).withFavorite(url, true)
+        }
+
+        assertEquals(MAX_REPLAY_HISTORY_ENTRIES, history.size)
+        assertEquals(MAX_REPLAY_HISTORY_FAVORITES, history.count { it.isFavorite })
     }
 
     @Test

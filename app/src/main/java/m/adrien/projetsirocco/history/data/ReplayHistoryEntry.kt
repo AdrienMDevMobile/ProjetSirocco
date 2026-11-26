@@ -14,6 +14,7 @@ data class ReplayHistoryEntry(
     val title: String? = null,
     // Epoch milliseconds of the last time this replay was opened.
     val lastViewedAt: Long,
+    val isFavorite: Boolean = false,
 ) {
     val key: String
         get() = replayHistoryKey(url)
