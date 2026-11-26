@@ -34,6 +34,7 @@ import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
 fun ReplayViewerScreen(
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReplayViewerViewModel = viewModel(factory = ReplayViewerViewModel.Factory)
 ) {
@@ -112,6 +113,7 @@ fun ReplayViewerScreen(
         onPageFinished = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnPageFinishedLoading)
         },
+        onOpenHistory = onOpenHistory,
         modifier = modifier,
     )
 }
@@ -127,6 +129,7 @@ fun ReplayViewerScreenUi(
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onPageFinished: () -> Unit,
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ReplayViewerScreenUiAroundWebView(
@@ -137,6 +140,7 @@ fun ReplayViewerScreenUi(
         onSearch = onSearch,
         onRefresh = onRefresh,
         onReplayActionClick = onReplayActionClick,
+        onOpenHistory = onOpenHistory,
         modifier = modifier,
     ) { loadedUrl, modifier ->
         DBAndroidWebView(loadedUrl, defineWebView, onPageFinished, modifier)
@@ -152,6 +156,7 @@ fun ReplayViewerScreenUiAroundWebView(
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
     webView: @Composable (String, Modifier) -> Unit
 ) {
@@ -164,6 +169,7 @@ fun ReplayViewerScreenUiAroundWebView(
                 onEditUrl,
                 onSearch,
                 onRefresh,
+                onOpenHistory,
             )
             if (currentUrl.isNullOrBlank()) {
                 Text(stringResource(R.string.load_db_warning))
@@ -202,6 +208,7 @@ fun PreviewReplayViewer() {
             onSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
+            onOpenHistory = {},
         ) { _, modifier ->
             Box(modifier = modifier.then(Modifier.background(Color.Blue)))
         }
@@ -222,6 +229,7 @@ fun PreviewReplayViewerNoUrl() {
             onSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
+            onOpenHistory = {},
         ) { _, modifier ->
             Box(modifier = modifier.then(Modifier.background(Color.Red)))
         }

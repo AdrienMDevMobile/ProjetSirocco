@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
+import m.adrien.projetsirocco.history.ReplayHistoryScreen
 import m.adrien.projetsirocco.replay.ReplayViewerScreen
 import m.adrien.projetsirocco.navigation.getInitialUrl
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
@@ -28,7 +29,20 @@ class MainActivity : ComponentActivity() {
                     startDestination = ReplayViewer(initialUrl)
                 ) {
                     composable<ReplayViewer> {
-                        ReplayViewerScreen()
+                        ReplayViewerScreen(
+                            onOpenHistory = {
+                                navController.navigate(ReplayHistory) { launchSingleTop = true }
+                            },
+                        )
+                    }
+                    composable<ReplayHistory> {
+                        ReplayHistoryScreen(
+                            onBack = {
+                                if (navController.previousBackStackEntry != null) {
+                                    navController.popBackStack()
+                                }
+                            },
+                        )
                     }
                 }
 
@@ -45,6 +59,9 @@ class MainActivity : ComponentActivity() {
         // value key used in ReplayViewerViewModel
         @Serializable
         data class ReplayViewer(val replayId: String)
+
+        @Serializable
+        object ReplayHistory
     }
 }
 

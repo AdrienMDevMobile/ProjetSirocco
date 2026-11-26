@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -40,6 +42,7 @@ fun SearchTopBar(
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // While the user is editing the url, show "validate"; otherwise show "refresh".
@@ -136,6 +139,13 @@ fun SearchTopBar(
                 )
             }
         }
+
+        IconButton(onClick = onOpenHistory) {
+            Icon(
+                painter = painterResource(R.drawable.ic_history),
+                contentDescription = stringResource(R.string.history_title)
+            )
+        }
     }
 }
 
@@ -149,7 +159,7 @@ fun PreviewSearchTopBar() {
     ProjetSiroccoTheme {
         SearchTopBar(
             "URL",
-            {}, {}, {},
+            {}, {}, {}, {},
         )
     }
 }
