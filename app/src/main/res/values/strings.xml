@@ -20,4 +20,29 @@
     <string name="hide_opponent_stats_on_description">Opponent face-down stats hidden, turn it off</string>
     <string name="hide_opponent_stats_off_description">Opponent face-down stats shown, turn it on</string>
 
+    <!-- Replay history -->
+    <string name="history_title">Historique de replay</string>
+    <plurals name="history_count">
+        <item quantity="one">%d replay visionné</item>
+        <item quantity="many">%d replays visionnés</item>
+        <item quantity="other">%d replays visionnés</item>
+    </plurals>
+    <string name="history_back_description">Retour</string>
+    <string name="history_search_label">Rechercher</string>
+    <string name="history_search_placeholder">Rechercher un nom ou un ID…</string>
+    <string name="history_column_name">Nom · ID</string>
+    <string name="history_column_date">Vu le</string>
+    <string name="history_column_actions">Actions</string>
+    <string name="history_untitled">Replay sans titre</string>
+    <string name="history_favorite_add">Ajouter aux favoris</string>
+    <string name="history_favorite_remove">Retirer des favoris</string>
+    <plurals name="history_favorite_limit">
+        <item quantity="one">Limite de %d favori atteinte</item>
+        <item quantity="many">Limite de %d favoris atteinte</item>
+        <item quantity="other">Limite de %d favoris atteinte</item>
+    </plurals>
+    <string name="history_delete">Supprimer de l\'historique</string>
+    <string name="history_empty">Aucun replay dans votre historique.</string>
+    <string name="history_no_results">Aucun résultat pour « %1$s ».</string>
+
 </resources>

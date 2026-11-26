@@ -29,6 +29,24 @@ fun List<ReplayHistoryEntry>.withTitle(url: String, title: String): List<ReplayH
     return map { if (it.key == key) it.copy(title = title) else it }
 }
 
+// Single favorites rule, shared by the stored entries and the UI state.
+fun isBelowFavoriteLimit(favoriteCount: Int, maxFavorites: Int = MAX_REPLAY_HISTORY_FAVORITES): Boolean =
+    favoriteCount < maxFavorites
+
+fun List<ReplayHistoryEntry>.canAddFavorite(maxFavorites: Int = MAX_REPLAY_HISTORY_FAVORITES): Boolean =
+    isBelowFavoriteLimit(count { it.isFavorite }, maxFavorites)
+
+fun List<ReplayHistoryEntry>.withFavorite(
+    url: String,
+    isFavorite: Boolean,
+    //used only for tests
+    maxFavorites: Int = MAX_REPLAY_HISTORY_FAVORITES,
+): List<ReplayHistoryEntry> {
+    if (isFavorite && !canAddFavorite(maxFavorites)) return this
+    val key = replayHistoryKey(url)
+    return map { if (it.key == key) it.copy(isFavorite = isFavorite) else it }
+}
+
 fun List<ReplayHistoryEntry>.without(url: String): List<ReplayHistoryEntry> {
     val key = replayHistoryKey(url)
     return filterNot { it.key == key }
