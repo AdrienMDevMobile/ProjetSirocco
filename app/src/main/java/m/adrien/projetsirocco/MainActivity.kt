@@ -40,8 +40,12 @@ class MainActivity : ComponentActivity() {
                     }
                     composable<ReplayViewer> {
                         ReplayViewerScreen(
-                            onOpenHistory = {
-                                navController.navigate(ReplayHistory) { launchSingleTop = true }
+                            onHome = {
+                                // Home becomes the root: Back from it leaves the app.
+                                navController.navigate(Home) {
+                                    popUpTo(navController.graph.id) { inclusive = true }
+                                    launchSingleTop = true
+                                }
                             },
                         )
                     }

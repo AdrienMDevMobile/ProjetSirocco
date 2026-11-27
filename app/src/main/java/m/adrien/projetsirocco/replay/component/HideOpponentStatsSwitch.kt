@@ -1,5 +1,6 @@
 package m.adrien.projetsirocco.replay.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,6 +9,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
+import m.adrien.projetsirocco.ui.theme.ReplayPanel
 
 // Switch that (de)activates the hiding of the opponent's face-down defense-position monster
 // stats (see shared/HideOpponentFaceDownDefStatsScript.kt).
@@ -32,7 +34,9 @@ fun PreviewHideOpponentStatsSwitchOn() {
         HideOpponentStatsSwitch(
             isOn = true,
             onClick = {},
-            modifier = Modifier.size(100.dp, 40.dp)
+            modifier = Modifier
+                .background(ReplayPanel)
+                .size(100.dp, 40.dp)
         )
     }
 }
@@ -44,7 +48,9 @@ fun PreviewHideOpponentStatsSwitchOff() {
         HideOpponentStatsSwitch(
             isOn = false,
             onClick = {},
-            modifier = Modifier.size(100.dp, 40.dp)
+            modifier = Modifier
+                .background(ReplayPanel)
+                .size(100.dp, 40.dp)
         )
     }
 }

@@ -165,6 +165,12 @@ class ReplayViewerViewModel(
                 _runHideOpponentStatsScript.value = SingleLiveEvent(hideOpponentStatsOn)
             }
 
+            ReplayAction.HIDE_HAND, ReplayAction.SHOW_HAND, ReplayAction.SHOW_BOTH -> {
+                _replayControlBoardUiState.value =
+                    _replayControlBoardUiState.value.copy(handsMode = action)
+                injectAction(action)
+            }
+
             else -> injectAction(action)
         }
     }

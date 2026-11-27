@@ -1,24 +1,33 @@
 package m.adrien.projetsirocco.replay
 
+import android.app.Activity
 import android.webkit.WebView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.R
@@ -31,13 +40,18 @@ import m.adrien.projetsirocco.replay.script.HideOpponentFaceDownDefStatsScript
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.viewmodel.ReplayViewerViewModel
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
+import m.adrien.projetsirocco.ui.theme.ReplayBackground
+import m.adrien.projetsirocco.ui.theme.ReplayGradientTop
+import m.adrien.projetsirocco.ui.theme.ReplayText2
 
 @Composable
 fun ReplayViewerScreen(
-    onOpenHistory: () -> Unit,
+    onHome: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReplayViewerViewModel = viewModel(factory = ReplayViewerViewModel.Factory)
 ) {
+    LightSystemBarIcons()
+
     val writtenUrl by viewModel.writtenUrl.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
     var webView by remember { mutableStateOf<WebView?>(null) }
@@ -113,9 +127,29 @@ fun ReplayViewerScreen(
         onPageFinished = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnPageFinishedLoading)
         },
-        onOpenHistory = onOpenHistory,
+        onHome = onHome,
         modifier = modifier,
     )
+}
+
+// The screen is dark while the app theme is light: switch the system bar icons to light while
+// it's shown, and restore them when leaving.
+@Composable
+private fun LightSystemBarIcons() {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    DisposableEffect(view) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val wasLightStatusBars = controller?.isAppearanceLightStatusBars
+        val wasLightNavigationBars = controller?.isAppearanceLightNavigationBars
+        controller?.isAppearanceLightStatusBars = false
+        controller?.isAppearanceLightNavigationBars = false
+        onDispose {
+            if (wasLightStatusBars != null) controller.isAppearanceLightStatusBars = wasLightStatusBars
+            if (wasLightNavigationBars != null) controller.isAppearanceLightNavigationBars = wasLightNavigationBars
+        }
+    }
 }
 
 @Composable
@@ -129,7 +163,7 @@ fun ReplayViewerScreenUi(
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onPageFinished: () -> Unit,
-    onOpenHistory: () -> Unit,
+    onHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ReplayViewerScreenUiAroundWebView(
@@ -140,7 +174,7 @@ fun ReplayViewerScreenUi(
         onSearch = onSearch,
         onRefresh = onRefresh,
         onReplayActionClick = onReplayActionClick,
-        onOpenHistory = onOpenHistory,
+        onHome = onHome,
         modifier = modifier,
     ) { loadedUrl, modifier ->
         DBAndroidWebView(loadedUrl, defineWebView, onPageFinished, modifier)
@@ -156,33 +190,53 @@ fun ReplayViewerScreenUiAroundWebView(
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
-    onOpenHistory: () -> Unit,
+    onHome: () -> Unit,
     modifier: Modifier = Modifier,
     webView: @Composable (String, Modifier) -> Unit
 ) {
-    Scaffold(
-        modifier = modifier,
-    ) { paddingValues ->
-        Column(modifier = Modifier.padding(paddingValues)) {
-            SearchTopBar(
-                writtenUrl,
-                onEditUrl,
-                onSearch,
-                onRefresh,
-                onOpenHistory,
-            )
-            if (currentUrl.isNullOrBlank()) {
-                Text(stringResource(R.string.load_db_warning))
-            } else {
-                currentUrl.let { loadedUrl ->
-                    webView(
-                        loadedUrl, Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                    )
-                    ReplayControlBoard(replayControlBoardUiState, onReplayActionClick)
-                }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ReplayBackground)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+    ) {
+        SearchTopBar(
+            url = writtenUrl,
+            onEditUrl = onEditUrl,
+            onSearch = onSearch,
+            onRefresh = onRefresh,
+            onHome = onHome,
+        )
+        if (currentUrl.isNullOrBlank()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(stringResource(R.string.load_db_warning), color = ReplayText2)
             }
+        } else {
+            // Free space around the board shows the mockup's radial gradient.
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .drawBehind {
+                        drawRect(
+                            Brush.radialGradient(
+                                0f to ReplayGradientTop,
+                                0.7f to ReplayBackground,
+                                center = Offset(size.width / 2, 0f),
+                                radius = size.width * 1.2f,
+                            )
+                        )
+                    },
+            ) {
+                webView(currentUrl, Modifier.fillMaxSize())
+            }
+            ReplayControlBoard(replayControlBoardUiState, onReplayActionClick)
         }
     }
 }
@@ -194,7 +248,7 @@ private fun injectAction(webView: WebView?, replayAction: String) {
     )
 }
 
-@Preview
+@Preview(widthDp = 390, heightDp = 844)
 @Composable
 fun PreviewReplayViewer() {
     ProjetSiroccoTheme {
@@ -208,14 +262,14 @@ fun PreviewReplayViewer() {
             onSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
-            onOpenHistory = {},
+            onHome = {},
         ) { _, modifier ->
-            Box(modifier = modifier.then(Modifier.background(Color.Blue)))
+            Box(modifier = modifier.background(Color.Black))
         }
     }
 }
 
-@Preview
+@Preview(widthDp = 390, heightDp = 844)
 @Composable
 fun PreviewReplayViewerNoUrl() {
     ProjetSiroccoTheme {
@@ -229,9 +283,9 @@ fun PreviewReplayViewerNoUrl() {
             onSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
-            onOpenHistory = {},
+            onHome = {},
         ) { _, modifier ->
-            Box(modifier = modifier.then(Modifier.background(Color.Red)))
+            Box(modifier = modifier.background(Color.Black))
         }
     }
 }

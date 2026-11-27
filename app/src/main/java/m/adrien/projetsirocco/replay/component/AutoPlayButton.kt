@@ -1,25 +1,30 @@
 package m.adrien.projetsirocco.replay.component
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
+import m.adrien.projetsirocco.ui.theme.ReplayAccentBorder
+import m.adrien.projetsirocco.ui.theme.ReplayAccentText
+import m.adrien.projetsirocco.ui.theme.ReplayAutoBackground
 
 @Composable
 fun AutoPlayButton(
@@ -27,33 +32,31 @@ fun AutoPlayButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ReplayControlBoardButton(
-        onClick = onClick,
-        modifier = modifier,
+    val shape = RoundedCornerShape(18.dp)
+
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(ReplayAutoBackground)
+            .border(1.dp, ReplayAccentBorder, shape)
+            .clickable(role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(stringResource(R.string.auto_play_text), fontSize = 20.sp)
-            Icon(
-                painter = painterResource(
-                    if (isAutoPlayOn) {
-                        R.drawable.ic_pause
-                    } else {
-                        R.drawable.ic_play
-                    }
-                ),
-                contentDescription = stringResource(
-                    if (isAutoPlayOn) {
-                        R.string.auto_play_on_description
-                    } else {
-                        R.string.auto_play_off_description
-                    }
-                )
-            )
-        }
+        Text(
+            text = stringResource(R.string.auto_play_text),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = ReplayAccentText,
+        )
+        Icon(
+            painter = painterResource(if (isAutoPlayOn) R.drawable.ic_pause else R.drawable.ic_play),
+            contentDescription = stringResource(
+                if (isAutoPlayOn) R.string.auto_play_on_description else R.string.auto_play_off_description
+            ),
+            tint = ReplayAccentText,
+            modifier = Modifier.size(14.dp),
+        )
     }
 }
 
@@ -62,9 +65,9 @@ fun AutoPlayButton(
 fun PreviewAutoPlayButtonOn() {
     ProjetSiroccoTheme {
         AutoPlayButton(
-            true,
-            {},
-            modifier = Modifier.size(100.dp, 80.dp)
+            isAutoPlayOn = true,
+            onClick = {},
+            modifier = Modifier.size(96.dp, 80.dp),
         )
     }
 }
@@ -74,9 +77,9 @@ fun PreviewAutoPlayButtonOn() {
 fun PreviewAutoPlayButtonOff() {
     ProjetSiroccoTheme {
         AutoPlayButton(
-            false,
-            {},
-            modifier = Modifier.size(100.dp, 80.dp)
+            isAutoPlayOn = false,
+            onClick = {},
+            modifier = Modifier.size(96.dp, 80.dp),
         )
     }
 }

@@ -1,183 +1,324 @@
 package m.adrien.projetsirocco.replay.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
-import m.adrien.projetsirocco.ui.theme.ReplayControlBackground
+import m.adrien.projetsirocco.ui.theme.ReplayAccent
+import m.adrien.projetsirocco.ui.theme.ReplayAccentBorder
+import m.adrien.projetsirocco.ui.theme.ReplayAccentSoftBackground
+import m.adrien.projetsirocco.ui.theme.ReplayBackground
+import m.adrien.projetsirocco.ui.theme.ReplayBorder
+import m.adrien.projetsirocco.ui.theme.ReplayMuted
+import m.adrien.projetsirocco.ui.theme.ReplayPanel
+import m.adrien.projetsirocco.ui.theme.ReplaySurface2
+import m.adrien.projetsirocco.ui.theme.ReplaySurface3
+import m.adrien.projetsirocco.ui.theme.ReplayText
+import m.adrien.projetsirocco.ui.theme.ReplayText2
 
 @Composable
 fun ReplayControlBoard(
     uiState: ReplayControlBoardUiState,
     onClick: (ReplayAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ReplayControlBackground)
-            .padding(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        ShowCardRow(onClick)
+    val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 
-        PlaybackRows(onClick, uiState.isAutoPlayOn, uiState.isHideOpponentStatsOn)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(ReplayPanel)
+            .border(1.dp, ReplaySurface3, shape)
+            // 15 dp sides: the width the Next/Auto row always had, so their size doesn't change.
+            .padding(start = 15.dp, end = 15.dp, top = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Column {
+            SectionTitle(stringResource(R.string.replay_section_hands))
+            HandsSelector(selected = uiState.handsMode, onClick = onClick)
+        }
+        PlaybackRow(onClick)
+        BottomRow(
+            onClick = onClick,
+            isAutoPlayOn = uiState.isAutoPlayOn,
+            isHideOpponentStatsOn = uiState.isHideOpponentStatsOn,
+        )
     }
 }
 
 @Composable
-private fun ShowCardRow(
+private fun SectionTitle(text: String) {
+    Text(
+        text = text.uppercase(),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.08.em,
+        color = ReplayMuted,
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .semantics { heading() },
+    )
+}
+
+@Composable
+private fun HandsSelector(
+    selected: ReplayAction,
     onClick: (ReplayAction) -> Unit,
 ) {
+    val containerShape = RoundedCornerShape(14.dp)
+    val options = listOf(
+        ReplayAction.HIDE_HAND to R.string.btn_hide,
+        ReplayAction.SHOW_HAND to R.string.btn_show,
+        ReplayAction.SHOW_BOTH to R.string.btn_both_hands,
+    )
+
     Row(
-        modifier = Modifier.padding(5.dp),
-        horizontalArrangement = Arrangement.Center
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(containerShape)
+            .background(ReplayBackground)
+            .border(1.dp, ReplaySurface3, containerShape)
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        val buttonModifier = Modifier
-            .padding(5.dp)
-            .weight(1f)
-            .height(60.dp)
-
-        ReplayControlBoardButton(
-            onClick = { onClick(ReplayAction.HIDE_HAND) },
-            modifier = buttonModifier,
-        ) {
-            Text(stringResource(R.string.btn_hide), fontSize = 12.sp)
-        }
-
-        ReplayControlBoardButton(
-            onClick = { onClick(ReplayAction.SHOW_HAND) },
-            modifier = buttonModifier,
-        ) {
-            Text(stringResource(R.string.btn_show), fontSize = 12.sp)
-        }
-
-        ReplayControlBoardButton(
-            onClick = { onClick(ReplayAction.SHOW_BOTH) },
-            modifier = buttonModifier,
-        ) {
-            Text(stringResource(R.string.btn_both_hands), fontSize = 12.sp)
+        options.forEach { (action, label) ->
+            HandsOption(
+                label = stringResource(label),
+                isSelected = action == selected,
+                onClick = { onClick(action) },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
 
 @Composable
-private fun PlaybackRows(
+private fun HandsOption(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(10.dp)
+
+    Box(
+        modifier = modifier
+            // Height of the previous design's buttons.
+            .height(60.dp)
+            .clip(shape)
+            .then(
+                if (isSelected) {
+                    Modifier
+                        .background(ReplayAccentSoftBackground)
+                        .border(1.dp, ReplayAccentBorder, shape)
+                } else {
+                    Modifier
+                }
+            )
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            fontSize = 14.sp,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (isSelected) Color.White else ReplayText2,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun PlaybackRow(onClick: (ReplayAction) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        PlaybackButton(
+            iconRes = R.drawable.ic_play,
+            description = stringResource(R.string.play_description),
+            onClick = { onClick(ReplayAction.PLAY) },
+            modifier = Modifier.weight(1f),
+        )
+        PlaybackButton(
+            iconRes = R.drawable.ic_pause,
+            description = stringResource(R.string.pause_description),
+            onClick = { onClick(ReplayAction.PAUSE) },
+            modifier = Modifier.weight(1f),
+        )
+        PlaybackButton(
+            iconRes = R.drawable.ic_fast_forward,
+            description = stringResource(R.string.fast_forward_description),
+            onClick = { onClick(ReplayAction.FAST_FORWARD) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun PlaybackButton(
+    iconRes: Int,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(14.dp)
+
+    Box(
+        modifier = modifier
+            .height(52.dp)
+            .clip(shape)
+            .background(ReplaySurface2)
+            .border(1.dp, ReplayBorder, shape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = description,
+            tint = ReplayText,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+// Weights 1 / 2 / 1 and the 80 dp height are the original geometry: Next and Auto keep their size.
+@Composable
+private fun BottomRow(
     onClick: (ReplayAction) -> Unit,
     isAutoPlayOn: Boolean,
     isHideOpponentStatsOn: Boolean,
 ) {
-    Row(
-        modifier = Modifier.padding(5.dp),
-        horizontalArrangement = Arrangement.Center
-    ) {
-        val firstRowButtonModifier = Modifier
-            .padding(5.dp)
-            .weight(1f)
-            .height(60.dp)
-
-        ReplayControlBoardButton(
-            onClick = { onClick(ReplayAction.PLAY) },
-            modifier = firstRowButtonModifier,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_play),
-                contentDescription = stringResource(R.string.play_description)
-            )
-        }
-
-        ReplayControlBoardButton(
-            onClick = { onClick(ReplayAction.PAUSE) },
-            modifier = firstRowButtonModifier,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_pause),
-                contentDescription = stringResource(R.string.pause_description)
-            )
-        }
-
-        ReplayControlBoardButton(
-            onClick = { onClick(ReplayAction.FAST_FORWARD) },
-            modifier = firstRowButtonModifier,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_fast_forward),
-                contentDescription = stringResource(R.string.fast_forward_description)
-            )
-        }
-    }
-
-    Row(
-        modifier = Modifier
-            .padding(5.dp)
-            .height(80.dp),
-        horizontalArrangement = Arrangement.Center
-    ) {
+    Row(modifier = Modifier.height(80.dp)) {
         Column(
             modifier = Modifier
                 .fillMaxHeight()
                 .weight(1f),
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             HideOpponentStatsSwitch(
                 isOn = isHideOpponentStatsOn,
                 onClick = { onClick(ReplayAction.TOGGLE_HIDE_OPPONENT_STATS) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
-        ReplayControlBoardButton(
+        NextButton(
             onClick = { onClick(ReplayAction.NEXT_PLAY) },
             modifier = Modifier
                 .padding(start = 10.dp, end = 10.dp)
                 .fillMaxHeight()
                 .weight(2f),
-        ) {
-            Text(
-                stringResource(R.string.btn_next),
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        )
         AutoPlayButton(
-            isAutoPlayOn,
-            { onClick(ReplayAction.AUTO_PLAY) },
-            Modifier
+            isAutoPlayOn = isAutoPlayOn,
+            onClick = { onClick(ReplayAction.AUTO_PLAY) },
+            modifier = Modifier
                 .fillMaxHeight()
-                .weight(1f)
+                .weight(1f),
         )
     }
 }
 
-@Preview
 @Composable
-fun PreviewReplayControlBoardAutoToggleOn() {
-    ProjetSiroccoTheme {
-        ReplayControlBoard(ReplayControlBoardUiState(isAutoPlayOn = true, isHideOpponentStatsOn = true)) {}
+private fun NextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(18.dp)
+
+    Row(
+        modifier = modifier
+            .shadow(
+                elevation = 12.dp,
+                shape = shape,
+                ambientColor = ReplayAccent,
+                spotColor = ReplayAccent,
+            )
+            .clip(shape)
+            .background(ReplayAccent)
+            .clickable(role = Role.Button, onClick = onClick),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.btn_next),
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+        )
+        Spacer(Modifier.width(8.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
-@Preview
+@Preview(widthDp = 390)
+@Composable
+fun PreviewReplayControlBoardAutoToggleOn() {
+    ProjetSiroccoTheme {
+        ReplayControlBoard(
+            uiState = ReplayControlBoardUiState(isAutoPlayOn = true, isHideOpponentStatsOn = true),
+            onClick = {},
+            modifier = Modifier.background(ReplayBackground),
+        )
+    }
+}
+
+@Preview(widthDp = 390)
 @Composable
 fun PreviewReplayControlBoardAutoToggleOff() {
     ProjetSiroccoTheme {
-        ReplayControlBoard(ReplayControlBoardUiState(isAutoPlayOn = false, isHideOpponentStatsOn = false)) {}
+        ReplayControlBoard(
+            uiState = ReplayControlBoardUiState(
+                isAutoPlayOn = false,
+                isHideOpponentStatsOn = false,
+                handsMode = ReplayAction.HIDE_HAND,
+            ),
+            onClick = {},
+            modifier = Modifier.background(ReplayBackground),
+        )
     }
 }
