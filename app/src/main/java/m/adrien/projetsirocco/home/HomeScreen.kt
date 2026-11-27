@@ -28,7 +28,9 @@ import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.home.component.HomeSearchBar
 import m.adrien.projetsirocco.home.component.HomeSection
 import m.adrien.projetsirocco.home.component.HomeTitleRow
+import m.adrien.projetsirocco.home.uiState.HomeReplaysState
 import m.adrien.projetsirocco.home.uiState.HomeUiState
+import m.adrien.projetsirocco.home.uiState.UrlSearchState
 import m.adrien.projetsirocco.home.viewmodel.HomeViewModel
 import m.adrien.projetsirocco.home.viewmodel.HomeViewModel.UserInput
 import m.adrien.projetsirocco.ui.theme.HistoryScreenBackground
@@ -43,8 +45,6 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val url by viewModel.url.collectAsState()
-    val showUrlError by viewModel.showUrlError.collectAsState()
 
     LaunchedEffect(viewModel) {
         viewModel.openReplay.collect { event ->
@@ -54,8 +54,6 @@ fun HomeScreen(
 
     HomeContent(
         state = uiState,
-        url = url,
-        showUrlError = showUrlError,
         onUrlChange = { viewModel.onUserInput(UserInput.OnUrlChange(it)) },
         onSearch = { viewModel.onUserInput(UserInput.OnSearch) },
         onOpenReplay = onOpenReplay,
@@ -69,8 +67,6 @@ fun HomeScreen(
 @Composable
 fun HomeContent(
     state: HomeUiState,
-    url: String,
-    showUrlError: Boolean,
     onUrlChange: (String) -> Unit,
     onSearch: () -> Unit,
     onOpenReplay: (url: String) -> Unit,
@@ -92,14 +88,13 @@ fun HomeContent(
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             HomeTitleRow(onOpenHistory = onOpenHistory)
             HomeSearchBar(
-                url = url,
-                showError = showUrlError,
+                search = state.search,
                 onUrlChange = onUrlChange,
                 onSearch = onSearch,
             )
         }
-        when (state) {
-            HomeUiState.Loading -> Box(
+        when (val replays = state.replays) {
+            HomeReplaysState.Loading -> Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 48.dp),
@@ -108,15 +103,15 @@ fun HomeContent(
                 CircularProgressIndicator(color = HistoryTextSecondary)
             }
 
-            is HomeUiState.Loaded -> {
+            is HomeReplaysState.Loaded -> {
                 HomeSection(
                     title = stringResource(R.string.home_recent),
                     onSeeAll = onOpenHistory,
                 ) {
                     ReplayTable(
-                        items = state.recent,
+                        items = replays.recent,
                         emptyMessage = stringResource(R.string.history_empty),
-                        canAddFavorite = state.canAddFavorite,
+                        canAddFavorite = replays.canAddFavorite,
                         onOpen = { onOpenReplay(it.url) },
                         onToggleFavorite = onToggleFavorite,
                         onDelete = onDelete,
@@ -124,9 +119,9 @@ fun HomeContent(
                 }
                 HomeSection(title = stringResource(R.string.home_favorites)) {
                     ReplayTable(
-                        items = state.favorites,
+                        items = replays.favorites,
                         emptyMessage = stringResource(R.string.home_favorites_empty),
-                        canAddFavorite = state.canAddFavorite,
+                        canAddFavorite = replays.canAddFavorite,
                         onOpen = { onOpenReplay(it.url) },
                         onToggleFavorite = onToggleFavorite,
                         onDelete = onDelete,
@@ -136,10 +131,6 @@ fun HomeContent(
         }
     }
 }
-
-
-
-
 
 private val previewItems = listOf(
     "Yugi vs Kaiba" to true,
@@ -160,15 +151,12 @@ private val previewItems = listOf(
 
 @Composable
 private fun PreviewHome(
-    state: HomeUiState,
-    url: String = "",
-    showUrlError: Boolean = false,
+    replays: HomeReplaysState,
+    search: UrlSearchState = UrlSearchState(),
 ) {
     ProjetSiroccoTheme {
         HomeContent(
-            state = state,
-            url = url,
-            showUrlError = showUrlError,
+            state = HomeUiState(search = search, replays = replays),
             onUrlChange = {},
             onSearch = {},
             onOpenReplay = {},
@@ -183,7 +171,7 @@ private fun PreviewHome(
 @Composable
 fun PreviewHomeFilled() {
     PreviewHome(
-        HomeUiState.Loaded(
+        HomeReplaysState.Loaded(
             recent = previewItems,
             favorites = previewItems.filter { it.isFavorite },
             canAddFavorite = true,
@@ -194,22 +182,21 @@ fun PreviewHomeFilled() {
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
 fun PreviewHomeEmpty() {
-    PreviewHome(HomeUiState.Loaded(recent = emptyList(), favorites = emptyList(), canAddFavorite = true))
+    PreviewHome(HomeReplaysState.Loaded(recent = emptyList(), favorites = emptyList(), canAddFavorite = true))
 }
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
 fun PreviewHomeLoading() {
-    PreviewHome(HomeUiState.Loading)
+    PreviewHome(HomeReplaysState.Loading)
 }
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
 fun PreviewHomeUrlError() {
     PreviewHome(
-        state = HomeUiState.Loaded(recent = emptyList(), favorites = emptyList(), canAddFavorite = true),
-        url = "https://example.com/replay",
-        showUrlError = true,
+        replays = HomeReplaysState.Loaded(recent = emptyList(), favorites = emptyList(), canAddFavorite = true),
+        search = UrlSearchState(url = "https://example.com/replay", showError = true),
     )
 }
 
@@ -217,7 +204,7 @@ fun PreviewHomeUrlError() {
 @Composable
 fun PreviewHomeLargeFont() {
     PreviewHome(
-        HomeUiState.Loaded(
+        HomeReplaysState.Loaded(
             recent = previewItems,
             favorites = previewItems.filter { it.isFavorite },
             canAddFavorite = true,

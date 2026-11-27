@@ -22,8 +22,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.tooling.preview.Preview
 import m.adrien.projetsirocco.R
+import m.adrien.projetsirocco.ui.theme.HistoryScreenBackground
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
+import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
 fun HomeTitleRow(
@@ -60,5 +65,19 @@ fun HomeTitleRow(
                 modifier = Modifier.size(24.dp),
             )
         }
+    }
+}
+
+@Preview(widthDp = 390)
+@Composable
+fun PreviewHomeTitleRow() {
+    ProjetSiroccoTheme {
+        HomeTitleRow(
+            onOpenHistory = {},
+            // 16 dp like the screen margin, which the icon's offset relies on.
+            modifier = Modifier
+                .background(HistoryScreenBackground)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        )
     }
 }

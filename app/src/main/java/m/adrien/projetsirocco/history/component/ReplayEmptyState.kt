@@ -1,6 +1,5 @@
 package m.adrien.projetsirocco.history.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -12,7 +11,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
-import m.adrien.projetsirocco.ui.theme.HistorySurface
 import m.adrien.projetsirocco.ui.theme.HistoryTextSecondary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
@@ -36,9 +34,6 @@ fun ReplayEmptyState(
 @Composable
 fun PreviewReplayEmptyState() {
     ProjetSiroccoTheme {
-        ReplayEmptyState(
-            message = stringResource(R.string.history_empty),
-            modifier = Modifier.background(HistorySurface),
-        )
+        ReplayEmptyState(message = stringResource(R.string.history_empty))
     }
 }

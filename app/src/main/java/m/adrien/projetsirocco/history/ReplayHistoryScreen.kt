@@ -124,7 +124,11 @@ private val previewItems = listOf(
 fun PreviewReplayHistoryFilled() {
     ProjetSiroccoTheme {
         ReplayHistoryContent(
-            state = ReplayHistoryUiState.Loaded(items = previewItems, canAddFavorite = true),
+            state = ReplayHistoryUiState.Loaded(
+                items = previewItems,
+                replayCount = previewItems.size,
+                canAddFavorite = true,
+            ),
             onBack = {},
             onOpenReplay = {},
             onQueryChange = {},
@@ -139,7 +143,7 @@ fun PreviewReplayHistoryFilled() {
 fun PreviewReplayHistoryEmpty() {
     ProjetSiroccoTheme {
         ReplayHistoryContent(
-            state = ReplayHistoryUiState.Loaded(items = emptyList(), canAddFavorite = true),
+            state = ReplayHistoryUiState.Loaded(items = emptyList(), replayCount = 0, canAddFavorite = true),
             onBack = {},
             onOpenReplay = {},
             onQueryChange = {},
@@ -169,7 +173,11 @@ fun PreviewReplayHistoryLoading() {
 fun PreviewReplayHistoryLargeFont() {
     ProjetSiroccoTheme {
         ReplayHistoryContent(
-            state = ReplayHistoryUiState.Loaded(items = previewItems, canAddFavorite = true),
+            state = ReplayHistoryUiState.Loaded(
+                items = previewItems,
+                replayCount = previewItems.size,
+                canAddFavorite = true,
+            ),
             onBack = {},
             onOpenReplay = {},
             onQueryChange = {},

@@ -1,9 +1,11 @@
 package m.adrien.projetsirocco.home.uiState
 
+import m.adrien.projetsirocco.history.converter.toUiItem
 import m.adrien.projetsirocco.history.data.MAX_REPLAY_HISTORY_FAVORITES
 import m.adrien.projetsirocco.history.data.ReplayHistory
 import m.adrien.projetsirocco.history.data.ReplayHistoryEntry
-import m.adrien.projetsirocco.home.converter.toHomeUiState
+import m.adrien.projetsirocco.history.data.toReplayHistory
+import m.adrien.projetsirocco.home.converter.toHomeReplaysState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,12 +20,9 @@ class HomeUiStateTest {
         isFavorite = isFavorite,
     )
 
-    private fun List<ReplayHistoryEntry>.toHistory() =
-        ReplayHistory(this, favoriteCount = count { it.isFavorite })
-
     @Test
     fun recent_isCappedAndNewestFirst() {
-        val state = List(8) { entry(it) }.toHistory().toHomeUiState()
+        val state = List(8) { entry(it) }.toReplayHistory().toHomeReplaysState()
 
         assertEquals(listOf("7", "6", "5", "4", "3"), state.recent.map { it.id })
     }
@@ -32,7 +31,7 @@ class HomeUiStateTest {
     fun favorites_comeFromAllEntries_notOnlyTheRecentOnes() {
         val entries = List(10) { entry(it, isFavorite = it < 2) }
 
-        val state = entries.toHistory().toHomeUiState()
+        val state = entries.toReplayHistory().toHomeReplaysState()
 
         assertTrue(state.recent.none { it.isFavorite })
         assertEquals(listOf("1", "0"), state.favorites.map { it.id })
@@ -40,7 +39,7 @@ class HomeUiStateTest {
 
     @Test
     fun favorites_areCappedAndNewestFirst() {
-        val state = List(8) { entry(it, isFavorite = true) }.toHistory().toHomeUiState()
+        val state = List(8) { entry(it, isFavorite = true) }.toReplayHistory().toHomeReplaysState()
 
         assertEquals(listOf("7", "6", "5", "4", "3"), state.favorites.map { it.id })
     }
@@ -52,14 +51,44 @@ class HomeUiStateTest {
         assertFalse(
             ReplayHistory(
                 entries,
-                MAX_REPLAY_HISTORY_FAVORITES
-            ).toHomeUiState().canAddFavorite
+                entryCount = entries.size,
+                favoriteCount = MAX_REPLAY_HISTORY_FAVORITES,
+            ).toHomeReplaysState().canAddFavorite
         )
         assertTrue(
             ReplayHistory(
                 entries,
-                MAX_REPLAY_HISTORY_FAVORITES - 1
-            ).toHomeUiState().canAddFavorite
+                entryCount = entries.size,
+                favoriteCount = MAX_REPLAY_HISTORY_FAVORITES - 1,
+            ).toHomeReplaysState().canAddFavorite
         )
+    }
+
+    @Test
+    fun vanishingRecent_keepsItsSlot_untilTheFadeEnds() {
+        val before = List(8) { entry(it) }
+        val deleted = before.toUiItem().first { it.id == "6" }.copy(isVanishing = true)
+        // DataStore already re-emitted without the deleted replay.
+        val after = before.filterNot { it.replayId == "6" }.toReplayHistory()
+
+        val state = after.toHomeReplaysState(vanishingRecent = listOf(deleted))
+
+        assertEquals(listOf("7", "6", "5", "4", "3"), state.recent.map { it.id })
+        assertTrue(state.recent[1].isVanishing)
+    }
+
+    @Test
+    fun vanishingFavorite_staysInFavorites_butNotAsFavoriteInRecent() {
+        val unfavorited = entry(7, isFavorite = true)
+        val ghost = listOf(unfavorited).toUiItem().single().copy(isVanishing = true)
+        val history = listOf(unfavorited.copy(isFavorite = false), entry(6, isFavorite = true))
+            .toReplayHistory()
+
+        val state = history.toHomeReplaysState(vanishingFavorites = listOf(ghost))
+
+        assertEquals(listOf("7", "6"), state.favorites.map { it.id })
+        assertTrue(state.favorites.first().isVanishing)
+        assertFalse(state.recent.first { it.id == "7" }.isFavorite)
+        assertFalse(state.recent.first { it.id == "7" }.isVanishing)
     }
 }

@@ -62,8 +62,7 @@ fun ReplayHistoryHeader(
 
             is ReplayHistoryUiState.Loaded -> {
                 ReplayHistoryTitleRow(
-                    // Whole history, not the filtered list.
-                    replayCount = state.items.size,
+                    replayCount = state.replayCount,
                     isFavoriteLimitReached = !state.canAddFavorite,
                     onBack = onBack,
                 )
@@ -148,6 +147,7 @@ fun PreviewReplayHistoryHeaderLoaded() {
         ReplayHistoryHeader(
             state = ReplayHistoryUiState.Loaded(
                 items = List(7) { previewItem(it, it < 2) },
+                replayCount = 7,
                 canAddFavorite = true,
             ),
             onBack = {},
@@ -164,6 +164,7 @@ fun PreviewReplayHistoryHeaderFavoriteLimit() {
         ReplayHistoryHeader(
             state = ReplayHistoryUiState.Loaded(
                 items = List(MAX_REPLAY_HISTORY_FAVORITES) { previewItem(it, isFavorite = true) },
+                replayCount = MAX_REPLAY_HISTORY_FAVORITES,
                 query = "Kaiba",
                 canAddFavorite = false,
             ),

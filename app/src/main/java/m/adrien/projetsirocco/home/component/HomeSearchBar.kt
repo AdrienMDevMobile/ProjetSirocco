@@ -45,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
+import m.adrien.projetsirocco.home.uiState.UrlSearchState
 import m.adrien.projetsirocco.ui.theme.HistoryControlBorder
 import m.adrien.projetsirocco.ui.theme.UrlSearchError
 import m.adrien.projetsirocco.ui.theme.UrlSearchFocus
@@ -58,12 +59,13 @@ import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
 fun HomeSearchBar(
-    url: String,
-    showError: Boolean,
+    search: UrlSearchState,
     onUrlChange: (String) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val url = search.url
+    val showError = search.showError
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val submit = {
@@ -167,8 +169,7 @@ fun HomeSearchBar(
 fun PreviewHomeSearchBar() {
     ProjetSiroccoTheme {
         HomeSearchBar(
-            url = "",
-            showError = false,
+            search = UrlSearchState(),
             onUrlChange = {},
             onSearch = {},
             modifier = Modifier
@@ -183,8 +184,7 @@ fun PreviewHomeSearchBar() {
 fun PreviewHomeSearchBarError() {
     ProjetSiroccoTheme {
         HomeSearchBar(
-            url = "https://example.com/replay",
-            showError = true,
+            search = UrlSearchState(url = "https://example.com/replay", showError = true),
             onUrlChange = {},
             onSearch = {},
             modifier = Modifier

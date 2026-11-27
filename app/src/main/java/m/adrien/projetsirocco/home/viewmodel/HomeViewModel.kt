@@ -6,8 +6,10 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.SiroccoApplication
 import m.adrien.projetsirocco.history.data.ReplayHistory
@@ -16,7 +18,10 @@ import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
 import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
 import m.adrien.projetsirocco.history.data.withFavorite
 import m.adrien.projetsirocco.history.data.without
-import m.adrien.projetsirocco.home.converter.toHomeUiState
+import m.adrien.projetsirocco.history.uiState.ROW_VANISH_DURATION_MS
+import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
+import m.adrien.projetsirocco.home.converter.toHomeReplaysState
+import m.adrien.projetsirocco.home.uiState.HomeReplaysState
 import m.adrien.projetsirocco.home.uiState.HomeUiState
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.shared.SingleLiveEvent
@@ -27,23 +32,18 @@ class HomeViewModel(
 
     val uiState: StateFlow<HomeUiState>
         get() = _uiState
-    private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
-
-    val url: StateFlow<String>
-        get() = _url
-    private val _url = MutableStateFlow("")
-
-    val showUrlError: StateFlow<Boolean>
-        get() = _showUrlError
-    private val _showUrlError = MutableStateFlow(false)
+    private val _uiState = MutableStateFlow(HomeUiState())
 
     val openReplay: StateFlow<SingleLiveEvent<String>?>
         get() = _openReplay
     private val _openReplay = MutableStateFlow<SingleLiveEvent<String>?>(null)
 
-    // Last stored history: optimistic updates reuse the repository's list operations on it,
-    // so the tables refill to 5 before DataStore re-emits.
+    // Last stored history, with the optimistic updates applied until DataStore re-emits.
     private var history: ReplayHistory? = null
+
+    // A removed row fades out in place for ROW_VANISH_DURATION_MS, then the table refills.
+    private val vanishingRecent = mutableMapOf<String, ReplayHistoryItemUiItem>()
+    private val vanishingFavorites = mutableMapOf<String, ReplayHistoryItemUiItem>()
 
     init {
         viewModelScope.launch {
@@ -53,9 +53,8 @@ class HomeViewModel(
 
     fun onUserInput(input: UserInput) {
         when (input) {
-            is UserInput.OnUrlChange -> {
-                _url.value = input.url
-                _showUrlError.value = false
+            is UserInput.OnUrlChange -> _uiState.update {
+                it.copy(search = it.search.copy(url = input.url, showError = false))
             }
 
             UserInput.OnSearch -> onSearch()
@@ -65,11 +64,11 @@ class HomeViewModel(
     }
 
     private fun onSearch() {
-        val url = _url.value.trim()
+        val url = _uiState.value.search.url.trim()
         if (url.hasDBReplayUrl()) {
             _openReplay.value = SingleLiveEvent(url)
         } else {
-            _showUrlError.value = true
+            _uiState.update { it.copy(search = it.search.copy(showError = true)) }
         }
     }
 
@@ -79,8 +78,9 @@ class HomeViewModel(
         val isFavorite = !entry.isFavorite
 
         if (isFavorite && !isBelowFavoriteLimit(current.favoriteCount)) return
+        if (!isFavorite) vanish(id, vanishingFavorites, shownFavorites())
         setHistory(
-            ReplayHistory(
+            current.copy(
                 entries = current.entries.withFavorite(entry.url, isFavorite),
                 favoriteCount = current.favoriteCount + if (isFavorite) 1 else -1,
             )
@@ -91,18 +91,49 @@ class HomeViewModel(
     private fun onDelete(id: String) {
         val current = history ?: return
         val entry = current.entries.findEntry(id) ?: return
+        vanish(id, vanishingRecent, shownRecent())
+        vanish(id, vanishingFavorites, shownFavorites())
         setHistory(
             ReplayHistory(
                 entries = current.entries.without(entry.url),
+                entryCount = current.entryCount - 1,
                 favoriteCount = current.favoriteCount - if (entry.isFavorite) 1 else 0,
             )
         )
         viewModelScope.launch { historyRepository.remove(entry.url) }
     }
 
+    // Keeps the row shown in this table, fading, until the delay is over.
+    private fun vanish(
+        id: String,
+        vanishing: MutableMap<String, ReplayHistoryItemUiItem>,
+        shown: List<ReplayHistoryItemUiItem>,
+    ) {
+        val item = shown.firstOrNull { it.id == id } ?: return
+        vanishing[id] = item.copy(isVanishing = true)
+        viewModelScope.launch {
+            delay(ROW_VANISH_DURATION_MS)
+            vanishing.remove(id)
+            history?.let { setHistory(it) }
+        }
+    }
+
+    private fun shownRecent(): List<ReplayHistoryItemUiItem> =
+        (_uiState.value.replays as? HomeReplaysState.Loaded)?.recent.orEmpty()
+
+    private fun shownFavorites(): List<ReplayHistoryItemUiItem> =
+        (_uiState.value.replays as? HomeReplaysState.Loaded)?.favorites.orEmpty()
+
     private fun setHistory(newHistory: ReplayHistory) {
         history = newHistory
-        _uiState.value = newHistory.toHomeUiState()
+        _uiState.update {
+            it.copy(
+                replays = newHistory.toHomeReplaysState(
+                    vanishingRecent = vanishingRecent.values,
+                    vanishingFavorites = vanishingFavorites.values,
+                )
+            )
+        }
     }
 
     private fun List<ReplayHistoryEntry>.findEntry(id: String): ReplayHistoryEntry? =

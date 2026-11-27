@@ -13,3 +13,10 @@ fun List<ReplayHistoryEntry>.toUiItem(): List<ReplayHistoryItemUiItem> =
             isFavorite = entry.isFavorite,
         )
     }
+
+// Puts rows that are fading out back at their place (by date, like toUiItem).
+fun List<ReplayHistoryItemUiItem>.withVanishing(
+    vanishing: Collection<ReplayHistoryItemUiItem>,
+): List<ReplayHistoryItemUiItem> =
+    (filterNot { item -> vanishing.any { it.id == item.id } } + vanishing)
+        .sortedByDescending { it.watchedAt }

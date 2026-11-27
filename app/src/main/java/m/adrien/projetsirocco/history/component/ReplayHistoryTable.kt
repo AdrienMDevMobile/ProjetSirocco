@@ -29,10 +29,10 @@ fun ReplayHistoryTable(
 
     LazyColumn(modifier = modifier.replayTableCard()) {
         stickyHeader { ReplayTableHeader() }
-        if (uiState.filteredItems.isEmpty()) {
+        if (uiState.items.isEmpty()) {
             item { ReplayEmptyState(message = emptyMessage) }
         }
-        items(uiState.filteredItems, key = { it.id }) { item ->
+        items(uiState.items, key = { it.id }) { item ->
             ReplayRow(
                 item = item,
                 onOpen = { onOpen(item) },
@@ -67,6 +67,7 @@ fun PreviewReplayHistoryTable() {
                         isFavorite = false,
                     ),
                 ),
+                replayCount = 2,
                 query = "",
                 canAddFavorite = true,
             ),
@@ -84,6 +85,7 @@ fun PreviewReplayHistoryTableNoResult() {
         ReplayHistoryTable(
             ReplayHistoryUiState.Loaded(
                 items = emptyList(),
+                replayCount = 7,
                 query = "Pegasus",
                 canAddFavorite = true,
             ),

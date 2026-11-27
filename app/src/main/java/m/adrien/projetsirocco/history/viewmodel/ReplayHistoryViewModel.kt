@@ -6,14 +6,16 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.SiroccoApplication
 import m.adrien.projetsirocco.history.converter.toUiItem
+import m.adrien.projetsirocco.history.converter.withVanishing
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
 import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
+import m.adrien.projetsirocco.history.uiState.ROW_VANISH_DURATION_MS
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState.Loaded
@@ -26,67 +28,80 @@ class ReplayHistoryViewModel(
         get() = _uiState
     private val _uiState = MutableStateFlow<ReplayHistoryUiState>(ReplayHistoryUiState.Loading)
 
+    // Whole history; null until the repository has emitted once.
+    private var allItems: List<ReplayHistoryItemUiItem>? = null
+    private var query = ""
+    private var temporaryEntryCount = 0
     private var temporaryFavoriteCount = 0
+
+    // A deleted row fades out in place for ROW_VANISH_DURATION_MS, then the list closes up.
+    private val vanishing = mutableMapOf<String, ReplayHistoryItemUiItem>()
 
     init {
         viewModelScope.launch {
             historyRepository.history.collect { history ->
+                allItems = history.entries.toUiItem()
+                temporaryEntryCount = history.entryCount
                 temporaryFavoriteCount = history.favoriteCount
-                _uiState.update { current ->
-                    Loaded(
-                        items = history.entries.toUiItem(),
-                        query = (current as? Loaded)?.query ?: "",
-                        canAddFavorite = isBelowFavoriteLimit(temporaryFavoriteCount),
-                    )
-                }
+                publishLoaded()
             }
         }
     }
 
     fun onUserInput(input: UserInput) {
         when (input) {
-            is UserInput.OnQueryChange -> updateLoadedState { it.copy(query = input.query) }
+            is UserInput.OnQueryChange -> {
+                query = input.query
+                publishLoaded()
+            }
+
             is UserInput.OnToggleFavorite -> onToggleFavorite(input.id)
             is UserInput.OnDelete -> onDelete(input.id)
         }
     }
 
     private fun onToggleFavorite(id: String) {
-        val loaded = _uiState.value as? Loaded ?: return
-        val item = loaded.findItem(id) ?: return
+        val all = allItems ?: return
+        val item = all.findItem(id) ?: return
         val isFavorite = !item.isFavorite
 
         if (isFavorite && !isBelowFavoriteLimit(temporaryFavoriteCount)) return
         temporaryFavoriteCount += if (isFavorite) 1 else -1
-        updateLoadedState { state ->
-            state.copy(
-                items = state.items.map { if (it.id == id) it.copy(isFavorite = isFavorite) else it },
-                canAddFavorite = isBelowFavoriteLimit(temporaryFavoriteCount),
-            )
-        }
+        allItems = all.map { if (it.id == id) it.copy(isFavorite = isFavorite) else it }
+        publishLoaded()
         // Optimistic: the UI changes right away, then DataStore re-emits the same list.
         viewModelScope.launch { historyRepository.setFavorite(item.url, isFavorite) }
     }
 
     private fun onDelete(id: String) {
-        val item = (_uiState.value as? Loaded)?.findItem(id) ?: return
+        val all = allItems ?: return
+        val item = all.findItem(id) ?: return
+
+        temporaryEntryCount--
         if (item.isFavorite) temporaryFavoriteCount--
-        updateLoadedState { state ->
-            state.copy(
-                items = state.items.filterNot { it.id == id },
-                canAddFavorite = isBelowFavoriteLimit(temporaryFavoriteCount),
-            )
-        }
+        allItems = all.filterNot { it.id == id }
+        vanishing[id] = item.copy(isVanishing = true)
+        publishLoaded()
         viewModelScope.launch { historyRepository.remove(item.url) }
+        viewModelScope.launch {
+            delay(ROW_VANISH_DURATION_MS)
+            vanishing.remove(id)
+            publishLoaded()
+        }
     }
 
-    // No-op while Loading: there is nothing on screen to act on yet.
-    private fun updateLoadedState(transform: (Loaded) -> Loaded) {
-        _uiState.update { state -> if (state is Loaded) transform(state) else state }
+    private fun publishLoaded() {
+        val all = allItems ?: return
+        _uiState.value = Loaded(
+            items = all.withVanishing(vanishing.values).filteredBy(query),
+            replayCount = temporaryEntryCount,
+            query = query,
+            canAddFavorite = isBelowFavoriteLimit(temporaryFavoriteCount),
+        )
     }
 
-    private fun Loaded.findItem(id: String): ReplayHistoryItemUiItem? =
-        items.firstOrNull { it.id == id }
+    private fun List<ReplayHistoryItemUiItem>.findItem(id: String): ReplayHistoryItemUiItem? =
+        firstOrNull { it.id == id }
 
     sealed interface UserInput {
         class OnQueryChange(val query: String) : UserInput
@@ -103,5 +118,14 @@ class ReplayHistoryViewModel(
                 )
             }
         }
+    }
+}
+
+internal fun List<ReplayHistoryItemUiItem>.filteredBy(query: String): List<ReplayHistoryItemUiItem> {
+    val search = query.trim()
+    if (search.isEmpty()) return this
+    return filter {
+        it.name?.contains(search, ignoreCase = true) == true ||
+            it.id.contains(search, ignoreCase = true)
     }
 }

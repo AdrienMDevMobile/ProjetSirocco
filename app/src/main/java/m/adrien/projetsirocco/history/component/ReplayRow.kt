@@ -1,22 +1,24 @@
 package m.adrien.projetsirocco.history.component
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,9 +26,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
+import m.adrien.projetsirocco.history.uiState.ROW_VANISH_DURATION_MS
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.ui.theme.HistoryDateText
 import m.adrien.projetsirocco.ui.theme.HistoryRowDivider
+import m.adrien.projetsirocco.ui.theme.HistorySurface
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.HistoryTextTertiary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
@@ -47,8 +51,20 @@ fun ReplayRow(
     val dayFormat = remember { SimpleDateFormat("dd/MM", Locale.FRANCE) }
     val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.FRANCE) }
     val watchedAt = Date(item.watchedAt)
+    // Content fades out over the card's white surface; the ViewModel removes the row afterwards.
+    val alpha by animateFloatAsState(
+        targetValue = if (item.isVanishing) 0f else 1f,
+        animationSpec = tween(ROW_VANISH_DURATION_MS.toInt()),
+        label = "rowVanish",
+    )
+    val isActive = !item.isVanishing
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer { this.alpha = alpha }
+            .then(if (isActive) Modifier else Modifier.clearAndSetSemantics {}),
+    ) {
         HorizontalDivider(thickness = 1.dp, color = HistoryRowDivider)
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Only name + date open the replay, so a missed tap on a button doesn't navigate.
@@ -56,6 +72,7 @@ fun ReplayRow(
                 modifier = Modifier
                     .weight(1f)
                     .clickable(
+                        enabled = isActive,
                         onClickLabel = stringResource(R.string.history_open_replay),
                         onClick = onOpen,
                     ),
@@ -113,10 +130,10 @@ fun ReplayRow(
             ) {
                 FavoriteButton(
                     isFavorite = item.isFavorite,
-                    onToggle = onToggleFavorite,
+                    onToggle = { if (isActive) onToggleFavorite() },
                     enabled = item.isFavorite || canAddFavorite,
                 )
-                DeleteButton(onDelete = onDelete)
+                DeleteButton(onDelete = { if (isActive) onDelete() })
             }
         }
     }
@@ -126,24 +143,19 @@ fun ReplayRow(
 @Composable
 fun PreviewReplayRow() {
     ProjetSiroccoTheme {
-        Box(
-            modifier = Modifier
-                .wrapContentSize()
-                .background(Color.White)
-        ) {
-            ReplayRow(
-                item = ReplayHistoryItemUiItem(
-                    id = "1205463-84631138",
-                    name = "Yugi vs Kaiba",
-                    url = "https://www.duelingbook.com/replay?id=1205463-84631138",
-                    watchedAt = 1_764_064_800_000,
-                    isFavorite = true,
-                ),
-                onOpen = {},
-                onToggleFavorite = {},
-                onDelete = {},
-            )
-        }
+        ReplayRow(
+            item = ReplayHistoryItemUiItem(
+                id = "1205463-84631138",
+                name = "Yugi vs Kaiba",
+                url = "https://www.duelingbook.com/replay?id=1205463-84631138",
+                watchedAt = 1_764_064_800_000,
+                isFavorite = true,
+            ),
+            onOpen = {},
+            onToggleFavorite = {},
+            onDelete = {},
+            modifier = Modifier.background(HistorySurface),
+        )
     }
 }
 
@@ -151,24 +163,39 @@ fun PreviewReplayRow() {
 @Composable
 fun PreviewReplayRowUntitledLargeFont() {
     ProjetSiroccoTheme {
-        Box(
-            modifier = Modifier
-                .wrapContentSize()
-                .background(Color.White)
-        ) {
-            ReplayRow(
-                item = ReplayHistoryItemUiItem(
-                    id = "1205463-84554115",
-                    name = null,
-                    url = "https://www.duelingbook.com/replay?id=1205463-84554115",
-                    watchedAt = 1_764_064_800_000,
-                    isFavorite = false,
-                ),
-                onOpen = {},
-                onToggleFavorite = {},
-                onDelete = {},
-            )
-        }
+        ReplayRow(
+            item = ReplayHistoryItemUiItem(
+                id = "1205463-84554115",
+                name = null,
+                url = "https://www.duelingbook.com/replay?id=1205463-84554115",
+                watchedAt = 1_764_064_800_000,
+                isFavorite = false,
+            ),
+            onOpen = {},
+            onToggleFavorite = {},
+            onDelete = {},
+            modifier = Modifier.background(HistorySurface),
+        )
+    }
+}
 
+@Preview(widthDp = 358)
+@Composable
+fun PreviewReplayRowVanishing() {
+    ProjetSiroccoTheme {
+        ReplayRow(
+            item = ReplayHistoryItemUiItem(
+                id = "1205463-84631138",
+                name = "Yugi vs Kaiba",
+                url = "https://www.duelingbook.com/replay?id=1205463-84631138",
+                watchedAt = 1_764_064_800_000,
+                isFavorite = true,
+                isVanishing = true,
+            ),
+            onOpen = {},
+            onToggleFavorite = {},
+            onDelete = {},
+            modifier = Modifier.background(HistorySurface),
+        )
     }
 }

@@ -168,4 +168,20 @@ class ReplayHistoryListOpsTest {
         assertNull(ReplayTitleScript.parseResult("\"username vs username\""))
         assertNull(ReplayTitleScript.parseResult("\"Yugi vs Username\""))
     }
+
+    @Test
+    fun toReplayHistory_countsEntriesAndFavorites() {
+        val entries = emptyList<ReplayHistoryEntry>()
+            .withVisit(urlA, now = 1)
+            .withVisit(urlB, now = 2)
+            .withVisit("https://www.duelingbook.com/replay?id=3", now = 3)
+            .withFavorite(urlA, isFavorite = true)
+            .withFavorite(urlB, isFavorite = true)
+
+        val history = entries.toReplayHistory()
+
+        assertEquals(entries, history.entries)
+        assertEquals(3, history.entryCount)
+        assertEquals(2, history.favoriteCount)
+    }
 }
