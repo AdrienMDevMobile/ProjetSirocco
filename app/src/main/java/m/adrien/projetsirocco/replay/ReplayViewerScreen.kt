@@ -1,6 +1,5 @@
 package m.adrien.projetsirocco.replay
 
-import android.app.Activity
 import android.webkit.WebView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,10 +22,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.R
@@ -50,8 +46,6 @@ fun ReplayViewerScreen(
     modifier: Modifier = Modifier,
     viewModel: ReplayViewerViewModel = viewModel(factory = ReplayViewerViewModel.Factory)
 ) {
-    LightSystemBarIcons()
-
     val writtenUrl by viewModel.writtenUrl.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
     var webView by remember { mutableStateOf<WebView?>(null) }
@@ -130,26 +124,6 @@ fun ReplayViewerScreen(
         onHome = onHome,
         modifier = modifier,
     )
-}
-
-// The screen is dark while the app theme is light: switch the system bar icons to light while
-// it's shown, and restore them when leaving.
-@Composable
-private fun LightSystemBarIcons() {
-    val view = LocalView.current
-    if (view.isInEditMode) return
-    DisposableEffect(view) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val wasLightStatusBars = controller?.isAppearanceLightStatusBars
-        val wasLightNavigationBars = controller?.isAppearanceLightNavigationBars
-        controller?.isAppearanceLightStatusBars = false
-        controller?.isAppearanceLightNavigationBars = false
-        onDispose {
-            if (wasLightStatusBars != null) controller.isAppearanceLightStatusBars = wasLightStatusBars
-            if (wasLightNavigationBars != null) controller.isAppearanceLightNavigationBars = wasLightNavigationBars
-        }
-    }
 }
 
 @Composable

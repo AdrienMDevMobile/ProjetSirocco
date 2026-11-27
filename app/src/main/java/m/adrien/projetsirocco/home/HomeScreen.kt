@@ -121,6 +121,7 @@ fun HomeContent(
                     ReplayTable(
                         items = replays.favorites,
                         emptyMessage = stringResource(R.string.home_favorites_empty),
+                        emptyIconRes = R.drawable.ic_star_outline,
                         canAddFavorite = replays.canAddFavorite,
                         onOpen = { onOpenReplay(it.url) },
                         onToggleFavorite = onToggleFavorite,

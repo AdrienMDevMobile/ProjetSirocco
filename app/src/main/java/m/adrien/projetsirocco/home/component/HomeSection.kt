@@ -28,7 +28,7 @@ import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.ui.theme.HistoryScreenBackground
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
-import m.adrien.projetsirocco.ui.theme.UrlSearchFocus
+import m.adrien.projetsirocco.ui.theme.HistoryLink
 
 @Composable
 fun HomeSection(
@@ -58,8 +58,8 @@ fun HomeSection(
                 Text(
                     text = stringResource(R.string.home_see_all),
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = UrlSearchFocus,
+                    fontWeight = FontWeight.SemiBold,
+                    color = HistoryLink,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable(role = Role.Button, onClick = onSeeAll)

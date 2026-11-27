@@ -1,5 +1,6 @@
 package m.adrien.projetsirocco.history.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -34,11 +35,12 @@ fun ReplayTable(
     onToggleFavorite: (id: String) -> Unit,
     onDelete: (id: String) -> Unit,
     modifier: Modifier = Modifier,
+    @DrawableRes emptyIconRes: Int? = null,
 ) {
     Column(modifier = modifier.replayTableCard()) {
         ReplayTableHeader()
         if (items.isEmpty()) {
-            ReplayEmptyState(message = emptyMessage)
+            ReplayEmptyState(message = emptyMessage, iconRes = emptyIconRes)
         }
         items.forEach { item ->
             key(item.id) {

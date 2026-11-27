@@ -26,10 +26,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.history.data.MAX_REPLAY_HISTORY_FAVORITES
+import m.adrien.projetsirocco.ui.theme.HistoryControlBackground
 import m.adrien.projetsirocco.ui.theme.HistoryControlBorder
 import m.adrien.projetsirocco.ui.theme.HistoryFavoriteAccent
 import m.adrien.projetsirocco.ui.theme.HistorySurface
-import m.adrien.projetsirocco.ui.theme.HistoryTextSecondary
+import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
@@ -47,14 +48,14 @@ fun FavoriteButton(
             R.plurals.history_favorite_limit, MAX_REPLAY_HISTORY_FAVORITES, MAX_REPLAY_HISTORY_FAVORITES
         )
     }
-    val color = if (isFavorite) HistoryFavoriteAccent else HistoryTextSecondary
+    val color = if (isFavorite) HistoryFavoriteAccent else HistoryTextPrimary
 
     Box(
         modifier = modifier
             .size(ReplayTableColumns.ActionButtonSize)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clip(shape)
-            .background(HistorySurface)
+            .background(HistoryControlBackground)
             .border(1.dp, if (isFavorite) HistoryFavoriteAccent else HistoryControlBorder, shape)
             // toggleable exposes the on/off state to TalkBack.
             .toggleable(
@@ -80,7 +81,10 @@ private const val DISABLED_ALPHA = 0.38f
 @Composable
 fun PreviewFavoriteButton() {
     ProjetSiroccoTheme {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.background(HistorySurface),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             FavoriteButton(isFavorite = false, onToggle = {})
             FavoriteButton(isFavorite = true, onToggle = {})
             FavoriteButton(isFavorite = false, onToggle = {}, enabled = false)

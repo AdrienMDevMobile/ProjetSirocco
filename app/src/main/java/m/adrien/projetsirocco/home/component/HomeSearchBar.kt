@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -27,9 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -51,10 +56,8 @@ import m.adrien.projetsirocco.ui.theme.UrlSearchError
 import m.adrien.projetsirocco.ui.theme.UrlSearchFocus
 import m.adrien.projetsirocco.ui.theme.HistoryScreenBackground
 import m.adrien.projetsirocco.ui.theme.HistorySurface
-import m.adrien.projetsirocco.ui.theme.HistoryTableHeaderBackground
-import m.adrien.projetsirocco.ui.theme.HistoryTableHeaderText
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
-import m.adrien.projetsirocco.ui.theme.HistoryTextSecondary
+import m.adrien.projetsirocco.ui.theme.HistoryTextTertiary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 @Composable
@@ -78,7 +81,7 @@ fun HomeSearchBar(
     val semanticLabel = stringResource(R.string.home_url_label)
     val errorText = stringResource(R.string.home_url_error)
     val shape = RoundedCornerShape(12.dp)
-    val textStyle = TextStyle(fontSize = 16.sp, color = HistoryTextPrimary)
+    val textStyle = TextStyle(fontSize = 15.sp, color = HistoryTextPrimary)
     val borderColor = when {
         showError -> UrlSearchError
         isFocused -> UrlSearchFocus
@@ -91,7 +94,7 @@ fun HomeSearchBar(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             BasicTextField(
                 value = url,
@@ -113,9 +116,10 @@ fun HomeSearchBar(
                 keyboardActions = KeyboardActions(onGo = { submit() }),
                 interactionSource = interactionSource,
                 decorationBox = { innerTextField ->
-                    Box(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 52.dp)
                             .background(HistorySurface, shape)
                             .border(
                                 width = if (isFocused || showError) 2.dp else 1.dp,
@@ -123,32 +127,47 @@ fun HomeSearchBar(
                                 shape = shape,
                             )
                             .padding(horizontal = 14.dp, vertical = 10.dp),
-                        contentAlignment = Alignment.CenterStart,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (url.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.home_url_placeholder),
-                                style = textStyle.copy(color = HistoryTextSecondary),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_link),
+                            contentDescription = null,
+                            tint = HistoryTextTertiary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (url.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.home_url_placeholder),
+                                    style = textStyle.copy(color = HistoryTextTertiary),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            innerTextField()
                         }
-                        innerTextField()
                     }
                 },
             )
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(52.dp)
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = shape,
+                        ambientColor = UrlSearchFocus,
+                        spotColor = UrlSearchFocus,
+                    )
                     .clip(shape)
-                    .background(HistoryTableHeaderBackground)
+                    .background(UrlSearchFocus)
                     .clickable(role = Role.Button, onClick = submit),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = stringResource(R.string.home_open_replay),
-                    tint = HistoryTableHeaderText,
+                    tint = Color.White,
                     modifier = Modifier.size(22.dp),
                 )
             }

@@ -4,9 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.tooling.preview.Preview
 import m.adrien.projetsirocco.R
+import m.adrien.projetsirocco.ui.theme.HistoryControlBackground
 import m.adrien.projetsirocco.ui.theme.HistoryScreenBackground
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
@@ -42,7 +42,7 @@ fun HomeTitleRow(
         Text(
             text = stringResource(R.string.home_title),
             fontSize = 26.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             letterSpacing = (-0.01).em,
             color = HistoryTextPrimary,
             modifier = Modifier
@@ -50,11 +50,10 @@ fun HomeTitleRow(
                 .semantics { heading() },
         )
         Box(
-            // Lines the icon up with the 16 dp margin, like the History back button.
             modifier = Modifier
-                .offset(x = 10.dp)
                 .size(44.dp)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(12.dp))
+                .background(HistoryControlBackground)
                 .clickable(role = Role.Button, onClick = onOpenHistory),
             contentAlignment = Alignment.Center,
         ) {
@@ -62,7 +61,7 @@ fun HomeTitleRow(
                 painter = painterResource(R.drawable.ic_history),
                 contentDescription = stringResource(R.string.history_title),
                 tint = HistoryTextPrimary,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(22.dp),
             )
         }
     }
@@ -74,7 +73,6 @@ fun PreviewHomeTitleRow() {
     ProjetSiroccoTheme {
         HomeTitleRow(
             onOpenHistory = {},
-            // 16 dp like the screen margin, which the icon's offset relies on.
             modifier = Modifier
                 .background(HistoryScreenBackground)
                 .padding(horizontal = 16.dp, vertical = 12.dp),

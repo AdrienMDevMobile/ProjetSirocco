@@ -23,11 +23,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import m.adrien.projetsirocco.R
+import m.adrien.projetsirocco.ui.theme.HistoryControlBackground
 import m.adrien.projetsirocco.ui.theme.HistoryControlBorder
 import m.adrien.projetsirocco.ui.theme.HistoryDeletePressedBackground
 import m.adrien.projetsirocco.ui.theme.HistoryDeletePressedBorder
 import m.adrien.projetsirocco.ui.theme.HistoryDeletePressedIcon
-import m.adrien.projetsirocco.ui.theme.HistorySurface
 import m.adrien.projetsirocco.ui.theme.HistoryTextSecondary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
@@ -44,7 +44,7 @@ fun DeleteButton(
         modifier = modifier
             .size(ReplayTableColumns.ActionButtonSize)
             .clip(shape)
-            .background(if (isPressed) HistoryDeletePressedBackground else HistorySurface)
+            .background(if (isPressed) HistoryDeletePressedBackground else HistoryControlBackground)
             .border(1.dp, if (isPressed) HistoryDeletePressedBorder else HistoryControlBorder, shape)
             .clickable(
                 interactionSource = interactionSource,
