@@ -98,12 +98,16 @@ class ReplayViewerViewModel(
         val url = _writtenUrl.value
         if (url.hasDBReplayUrl()) {
             // Validating the already loaded replay again isn't a new visit.
-            if (url != _currentUrl.value) recordVisit(url)
+            if (url != _currentUrl.value) {
+                setAutoPlay(false)
+                recordVisit(url)
+            }
             _currentUrl.value = url
         }
     }
 
     private fun onRefresh() {
+        setAutoPlay(false)
         _refreshPage.value = SingleLiveEvent(Unit)
     }
 
@@ -147,16 +151,7 @@ class ReplayViewerViewModel(
 
     private fun onReplayAction(action: ReplayAction) {
         when (action) {
-            ReplayAction.AUTO_PLAY -> {
-                autoPlay = !autoPlay
-                _replayControlBoardUiState.value =
-                    _replayControlBoardUiState.value.copy(isAutoPlayOn = autoPlay)
-                if (autoPlay) {
-                    startAutoPlayLoop()
-                } else {
-                    stopAutoPlayLoop()
-                }
-            }
+            ReplayAction.AUTO_PLAY -> setAutoPlay(!autoPlay)
 
             ReplayAction.TOGGLE_HIDE_OPPONENT_STATS -> {
                 hideOpponentStatsOn = !hideOpponentStatsOn
@@ -172,6 +167,20 @@ class ReplayViewerViewModel(
             }
 
             else -> injectAction(action)
+        }
+    }
+
+    // Turned off on every page load: Next clicks sent while duel.js is still loading the replay
+    // leave its Next button stuck.
+    private fun setAutoPlay(on: Boolean) {
+        if (on == autoPlay) return
+        autoPlay = on
+        _replayControlBoardUiState.value =
+            _replayControlBoardUiState.value.copy(isAutoPlayOn = autoPlay)
+        if (autoPlay) {
+            startAutoPlayLoop()
+        } else {
+            stopAutoPlayLoop()
         }
     }
 

@@ -1,6 +1,7 @@
 package m.adrien.projetsirocco.replay.component
 
 import android.annotation.SuppressLint
+import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -38,6 +39,11 @@ fun DBAndroidWebView(
                 //The two are needed to see the full board
                 settings.loadWithOverviewMode = true
                 settings.useWideViewPort = true
+
+                // Card images flickered between a sharp and a dull version (not in Chrome):
+                // own GPU layer, isolated from Compose redraws, and full-resolution tiles.
+                setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                settings.offscreenPreRaster = true
 
                 loadUrl(loadedUrl)
                 lastLoadedUrl = loadedUrl
