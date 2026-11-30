@@ -41,7 +41,7 @@ fun ReplayControlSwitch(
         Text(
             label,
             fontSize = 12.sp,
-            maxLines = 2,
+            maxLines = 1,
             lineHeight = 15.sp,
             color = ReplayText2,
             modifier = Modifier.weight(1f, fill = false)

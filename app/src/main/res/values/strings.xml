@@ -18,7 +18,7 @@
     <string name="refresh_icon_description">Reload</string>
     <string name="replay_home_description">Home</string>
     <string name="replay_section_hands">Hands</string>
-    <string name="hide_opponent_stats_text">Hide\nstats</string>
+    <string name="hide_opponent_stats_text">Hide stats</string>
     <string name="hide_opponent_stats_on_description">Opponent face-down stats hidden, turn it off</string>
     <string name="hide_opponent_stats_off_description">Opponent face-down stats shown, turn it on</string>
 

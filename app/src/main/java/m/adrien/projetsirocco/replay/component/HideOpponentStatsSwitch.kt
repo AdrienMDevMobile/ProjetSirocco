@@ -36,7 +36,7 @@ fun PreviewHideOpponentStatsSwitchOn() {
             onClick = {},
             modifier = Modifier
                 .background(ReplayPanel)
-                .size(100.dp, 40.dp)
+                .size(150.dp, 40.dp)
         )
     }
 }
@@ -50,7 +50,7 @@ fun PreviewHideOpponentStatsSwitchOff() {
             onClick = {},
             modifier = Modifier
                 .background(ReplayPanel)
-                .size(100.dp, 40.dp)
+                .size(150.dp, 40.dp)
         )
     }
 }

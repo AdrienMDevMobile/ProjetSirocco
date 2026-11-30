@@ -93,14 +93,28 @@ fun ReplayControlBoard(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Column {
-            SectionTitle(stringResource(R.string.replay_section_hands))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SectionTitle(
+                    text = stringResource(R.string.replay_section_hands),
+                    modifier = Modifier.weight(1f),
+                )
+                HideOpponentStatsSwitch(
+                    isOn = uiState.isHideOpponentStatsOn,
+                    onClick = { onBoardClick(ReplayAction.TOGGLE_HIDE_OPPONENT_STATS) },
+                    modifier = Modifier.width(140.dp),
+                )
+            }
             HandsSelector(selected = uiState.handsMode, onClick = onBoardClick)
         }
         PlaybackRow(onBoardClick)
         BottomRow(
             onClick = onBoardClick,
             isAutoPlayOn = uiState.isAutoPlayOn,
-            isHideOpponentStatsOn = uiState.isHideOpponentStatsOn,
         )
     }
 }
@@ -108,16 +122,17 @@ fun ReplayControlBoard(
 private const val BOARD_SLIDE_IN_MS = 350
 
 @Composable
-private fun SectionTitle(text: String) {
+private fun SectionTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text = text.uppercase(),
         fontSize = 11.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 0.08.em,
         color = ReplayMuted,
-        modifier = Modifier
-            .padding(bottom = 8.dp)
-            .semantics { heading() },
+        modifier = modifier.semantics { heading() },
     )
 }
 
@@ -249,21 +264,10 @@ private fun PlaybackButton(
 private fun BottomRow(
     onClick: (ReplayAction) -> Unit,
     isAutoPlayOn: Boolean,
-    isHideOpponentStatsOn: Boolean,
 ) {
     Row(modifier = Modifier.height(80.dp)) {
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .weight(1f),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            HideOpponentStatsSwitch(
-                isOn = isHideOpponentStatsOn,
-                onClick = { onClick(ReplayAction.TOGGLE_HIDE_OPPONENT_STATS) },
-                modifier = Modifier.weight(1f),
-            )
-        }
+        // Former Hide stats slot, kept empty so Next and Auto keep their size.
+        Spacer(Modifier.weight(1f))
         NextButton(
             onClick = { onClick(ReplayAction.NEXT_PLAY) },
             modifier = Modifier
