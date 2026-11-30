@@ -100,6 +100,7 @@ class ReplayViewerViewModel(
             // Validating the already loaded replay again isn't a new visit.
             if (url != _currentUrl.value) {
                 setAutoPlay(false)
+                setReplayLoaded(false)
                 recordVisit(url)
             }
             _currentUrl.value = url
@@ -108,6 +109,7 @@ class ReplayViewerViewModel(
 
     private fun onRefresh() {
         setAutoPlay(false)
+        setReplayLoaded(false)
         _refreshPage.value = SingleLiveEvent(Unit)
     }
 
@@ -133,11 +135,15 @@ class ReplayViewerViewModel(
                 _extractReplayTitle.value = SingleLiveEvent(Unit)
                 delay(TITLE_EXTRACTION_RETRY_DELAY_MS.milliseconds)
             }
+            // No title found: don't leave the commands locked forever.
+            setReplayLoaded(true)
         }
     }
 
     private fun onReplayTitleExtracted(rawResult: String?) {
         val title = ReplayTitleScript.parseResult(rawResult) ?: return
+        // The players' names are only filled once duel.js has loaded the replay.
+        setReplayLoaded(true)
         val url = titleExtractionUrl ?: return
         titleExtractionJob?.cancel()
         titleExtractionJob = null
@@ -150,6 +156,7 @@ class ReplayViewerViewModel(
     }
 
     private fun onReplayAction(action: ReplayAction) {
+        if (!_replayControlBoardUiState.value.isReplayLoaded) return
         when (action) {
             ReplayAction.AUTO_PLAY -> setAutoPlay(!autoPlay)
 
@@ -168,6 +175,11 @@ class ReplayViewerViewModel(
 
             else -> injectAction(action)
         }
+    }
+
+    private fun setReplayLoaded(loaded: Boolean) {
+        _replayControlBoardUiState.value =
+            _replayControlBoardUiState.value.copy(isReplayLoaded = loaded)
     }
 
     // Turned off on every page load: Next clicks sent while duel.js is still loading the replay

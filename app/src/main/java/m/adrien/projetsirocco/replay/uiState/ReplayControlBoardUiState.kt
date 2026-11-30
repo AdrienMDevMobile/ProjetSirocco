@@ -7,4 +7,6 @@ data class ReplayControlBoardUiState(
     val isHideOpponentStatsOn: Boolean = true,
     // Last of HIDE_HAND / SHOW_HAND / SHOW_BOTH pressed, highlighted in the Hands selector.
     val handsMode: ReplayAction = ReplayAction.SHOW_BOTH,
+    // False while duel.js is still loading the replay: the board is hidden and inactive.
+    val isReplayLoaded: Boolean = false,
 )

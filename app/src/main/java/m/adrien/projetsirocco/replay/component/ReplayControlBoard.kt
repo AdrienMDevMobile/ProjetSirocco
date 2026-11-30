@@ -1,5 +1,9 @@
 package m.adrien.projetsirocco.replay.component
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,14 +26,17 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -60,10 +67,24 @@ fun ReplayControlBoard(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    val isLoaded = uiState.isReplayLoaded
+    // Hidden at once when a load starts, slides in from the bottom once the replay is loaded.
+    val revealProgress by animateFloatAsState(
+        targetValue = if (isLoaded) 1f else 0f,
+        animationSpec = if (isLoaded) tween(BOARD_SLIDE_IN_MS, easing = FastOutSlowInEasing) else snap(),
+        label = "boardReveal",
+    )
+    val onBoardClick: (ReplayAction) -> Unit = { if (isLoaded) onClick(it) }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
+            // Still takes its room while hidden, so the WebView doesn't resize when it appears.
+            .graphicsLayer {
+                translationY = (1f - revealProgress) * size.height
+                alpha = revealProgress
+            }
+            .then(if (isLoaded) Modifier else Modifier.clearAndSetSemantics {})
             .clip(shape)
             .background(ReplayPanel)
             .border(1.dp, ReplaySurface3, shape)
@@ -73,16 +94,18 @@ fun ReplayControlBoard(
     ) {
         Column {
             SectionTitle(stringResource(R.string.replay_section_hands))
-            HandsSelector(selected = uiState.handsMode, onClick = onClick)
+            HandsSelector(selected = uiState.handsMode, onClick = onBoardClick)
         }
-        PlaybackRow(onClick)
+        PlaybackRow(onBoardClick)
         BottomRow(
-            onClick = onClick,
+            onClick = onBoardClick,
             isAutoPlayOn = uiState.isAutoPlayOn,
             isHideOpponentStatsOn = uiState.isHideOpponentStatsOn,
         )
     }
 }
+
+private const val BOARD_SLIDE_IN_MS = 350
 
 @Composable
 private fun SectionTitle(text: String) {
@@ -300,7 +323,11 @@ private fun NextButton(
 fun PreviewReplayControlBoardAutoToggleOn() {
     ProjetSiroccoTheme {
         ReplayControlBoard(
-            uiState = ReplayControlBoardUiState(isAutoPlayOn = true, isHideOpponentStatsOn = true),
+            uiState = ReplayControlBoardUiState(
+                isAutoPlayOn = true,
+                isHideOpponentStatsOn = true,
+                isReplayLoaded = true,
+            ),
             onClick = {},
             modifier = Modifier.background(ReplayBackground),
         )
@@ -316,6 +343,7 @@ fun PreviewReplayControlBoardAutoToggleOff() {
                 isAutoPlayOn = false,
                 isHideOpponentStatsOn = false,
                 handsMode = ReplayAction.HIDE_HAND,
+                isReplayLoaded = true,
             ),
             onClick = {},
             modifier = Modifier.background(ReplayBackground),

@@ -230,8 +230,28 @@ fun PreviewReplayViewer() {
             writtenUrl = "https://www.duelingbook.com/replay",
             currentUrl = "https://www.duelingbook.com/replay",
             replayControlBoardUiState = ReplayControlBoardUiState(
-                isAutoPlayOn = true
+                isAutoPlayOn = true,
+                isReplayLoaded = true,
             ),
+            onEditUrl = {},
+            onSearch = {},
+            onRefresh = {},
+            onReplayActionClick = {},
+            onHome = {},
+        ) { _, modifier ->
+            Box(modifier = modifier.background(Color.Black))
+        }
+    }
+}
+
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+fun PreviewReplayViewerLoading() {
+    ProjetSiroccoTheme {
+        ReplayViewerScreenUiAroundWebView(
+            writtenUrl = "https://www.duelingbook.com/replay",
+            currentUrl = "https://www.duelingbook.com/replay",
+            replayControlBoardUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
             onEditUrl = {},
             onSearch = {},
             onRefresh = {},
