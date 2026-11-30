@@ -38,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -92,7 +94,7 @@ fun ReplayControlBoard(
             .padding(start = 15.dp, end = 15.dp, top = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Column {
+        Column(modifier = Modifier.semantics { isTraversalGroup = true }) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -101,15 +103,26 @@ fun ReplayControlBoard(
             ) {
                 SectionTitle(
                     text = stringResource(R.string.replay_section_hands),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { traversalIndex = 0f },
                 )
                 HideOpponentStatsSwitch(
                     isOn = uiState.isHideOpponentStatsOn,
                     onClick = { onBoardClick(ReplayAction.TOGGLE_HIDE_OPPONENT_STATS) },
-                    modifier = Modifier.width(140.dp),
+                    modifier = Modifier
+                        .width(140.dp)
+                        .semantics {
+                            isTraversalGroup = true
+                            traversalIndex = 1f
+                        },
                 )
             }
-            HandsSelector(selected = uiState.handsMode, onClick = onBoardClick)
+            HandsSelector(
+                selected = uiState.handsMode,
+                onClick = onBoardClick,
+                modifier = Modifier.semantics { traversalIndex = 0f },
+            )
         }
         PlaybackRow(onBoardClick)
         BottomRow(
@@ -140,6 +153,7 @@ private fun SectionTitle(
 private fun HandsSelector(
     selected: ReplayAction,
     onClick: (ReplayAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val containerShape = RoundedCornerShape(14.dp)
     val options = listOf(
@@ -149,7 +163,7 @@ private fun HandsSelector(
     )
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(containerShape)
             .background(ReplayBackground)
