@@ -26,6 +26,11 @@ val ReplayAccentBorder = Color(0xFF3A5A99)
 val ReplayAccentText = Color(0xFF8AB4FF)
 val ReplayAutoBackground = Color(0xFF151D2C)
 val ReplayGradientTop = Color(0xFF121826)
+// Gold is reserved for the favorite state.
+val ReplayFavoriteGold = Color(0xFFF5B83D)
+val ReplayFavoriteBackground = Color(0xFF2A2414)
+val ReplayFavoriteBorder = Color(0xFF5A4A1E)
+val ReplayToastBackground = Color(0xF0121620)
 
 // Home and History colors: dark design, built on the replay palette above.
 val HistoryScreenBackground = ReplayBackground

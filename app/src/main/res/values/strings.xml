@@ -19,6 +19,9 @@
     <string name="validate_url_icon_description">Validate url</string>
     <string name="refresh_icon_description">Reload</string>
     <string name="replay_home_description">Home</string>
+    <string name="replay_favorite_add">Add to favorites</string>
+    <string name="replay_favorite_remove">Remove from favorites</string>
+    <string name="replay_favorite_added">Added to favorites</string>
     <string name="replay_section_hands">Hands</string>
     <string name="hide_opponent_stats_text">Hide stats</string>
     <string name="hide_opponent_stats_on_description">Opponent face-down stats hidden, turn it off</string>

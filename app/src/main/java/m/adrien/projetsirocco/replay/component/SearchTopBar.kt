@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
@@ -41,6 +42,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +74,9 @@ fun SearchTopBar(
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
     onHome: () -> Unit,
+    isFavorite: Boolean,
+    isFavoriteEnabled: Boolean,
+    onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // While the user is editing the url, show "validate"; otherwise show "refresh".
@@ -112,17 +117,20 @@ fun SearchTopBar(
                 drawLine(ReplaySurface3, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
             }
             .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TopBarButton(
-            icon = Icons.Outlined.Home,
-            iconSize = 22.dp,
-            contentDescription = stringResource(R.string.replay_home_description),
-            background = ReplaySurface3,
-            tint = ReplayText,
-            onClick = onHome,
-        )
+        // Home and the star make room for the url while it is being edited.
+        if (!isEditingUrl) {
+            TopBarButton(
+                icon = Icons.Outlined.Home,
+                iconSize = 22.dp,
+                contentDescription = stringResource(R.string.replay_home_description),
+                background = ReplaySurface3,
+                tint = ReplayText,
+                onClick = onHome,
+            )
+        }
 
         // BasicTextField rather than TextField: Material's TextField can't go below 56 dp.
         BasicTextField(
@@ -175,7 +183,13 @@ fun SearchTopBar(
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Box(contentAlignment = Alignment.CenterStart) {
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        // A text field scrolls instead of ellipsizing: outside editing, an
+                        // ellipsized copy is drawn over the hidden field.
+                        val showEllipsized = !isEditingUrl && fieldValue.text.isNotEmpty()
                         if (fieldValue.text.isEmpty()) {
                             Text(
                                 text = stringResource(R.string.search_placeholder),
@@ -184,11 +198,30 @@ fun SearchTopBar(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        innerTextField()
+                        Box(Modifier.alpha(if (showEllipsized) 0f else 1f)) {
+                            innerTextField()
+                        }
+                        if (showEllipsized) {
+                            Text(
+                                text = fieldValue.text,
+                                style = textStyle,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.clearAndSetSemantics {},
+                            )
+                        }
                     }
                 }
             },
         )
+
+        if (!isEditingUrl) {
+            ReplayFavoriteButton(
+                isFavorite = isFavorite,
+                isEnabled = isFavoriteEnabled,
+                onToggle = onToggleFavorite,
+            )
+        }
 
         if (isEditingUrl) {
             TopBarButton(
@@ -248,6 +281,26 @@ fun PreviewSearchTopBar() {
             onSearch = {},
             onRefresh = {},
             onHome = {},
+            isFavorite = false,
+            isFavoriteEnabled = true,
+            onToggleFavorite = {},
+        )
+    }
+}
+
+@Preview(widthDp = 390)
+@Composable
+fun PreviewSearchTopBarFavorite() {
+    ProjetSiroccoTheme {
+        SearchTopBar(
+            url = "https://www.duelingbook.com/replay?id=1205463-84631138",
+            onEditUrl = {},
+            onSearch = {},
+            onRefresh = {},
+            onHome = {},
+            isFavorite = true,
+            isFavoriteEnabled = true,
+            onToggleFavorite = {},
         )
     }
 }
@@ -262,6 +315,9 @@ fun PreviewSearchTopBarEmpty() {
             onSearch = {},
             onRefresh = {},
             onHome = {},
+            isFavorite = false,
+            isFavoriteEnabled = false,
+            onToggleFavorite = {},
         )
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,16 +25,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.history.data.ReplayTitleScript
 import m.adrien.projetsirocco.replay.component.DBAndroidWebView
+import m.adrien.projetsirocco.replay.component.FavoriteAddedMessageOverlay
 import m.adrien.projetsirocco.replay.component.ReplayControlBoard
 import m.adrien.projetsirocco.replay.component.SearchTopBar
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.script.HideOpponentFaceDownDefStatsScript
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
+import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
 import m.adrien.projetsirocco.replay.viewmodel.ReplayViewerViewModel
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayBackground
@@ -51,6 +55,7 @@ fun ReplayViewerScreen(
     var webView by remember { mutableStateOf<WebView?>(null) }
 
     val replayControlBoardUiState by viewModel.replayControlBoardUiState.collectAsState()
+    val favoriteUiState by viewModel.favoriteUiState.collectAsState()
 
     // Observe the injectAction StateFlow and handle new events
     LaunchedEffect(viewModel) {
@@ -103,6 +108,7 @@ fun ReplayViewerScreen(
         writtenUrl = writtenUrl,
         currentUrl = currentUrl,
         replayControlBoardUiState = replayControlBoardUiState,
+        favoriteUiState = favoriteUiState,
         defineWebView = { wv ->
             webView = wv
         },
@@ -121,6 +127,9 @@ fun ReplayViewerScreen(
         onPageFinished = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnPageFinishedLoading)
         },
+        onToggleFavorite = {
+            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnToggleFavorite)
+        },
         onHome = onHome,
         modifier = modifier,
     )
@@ -131,12 +140,14 @@ fun ReplayViewerScreenUi(
     writtenUrl: String,
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
+    favoriteUiState: ReplayFavoriteUiState,
     defineWebView: (WebView) -> Unit,
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onPageFinished: () -> Unit,
+    onToggleFavorite: () -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -144,6 +155,8 @@ fun ReplayViewerScreenUi(
         writtenUrl = writtenUrl,
         currentUrl = currentUrl,
         replayControlBoardUiState = replayControlBoardUiState,
+        favoriteUiState = favoriteUiState,
+        onToggleFavorite = onToggleFavorite,
         onEditUrl = onEditUrl,
         onSearch = onSearch,
         onRefresh = onRefresh,
@@ -160,6 +173,8 @@ fun ReplayViewerScreenUiAroundWebView(
     writtenUrl: String,
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
+    favoriteUiState: ReplayFavoriteUiState,
+    onToggleFavorite: () -> Unit,
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
@@ -181,6 +196,9 @@ fun ReplayViewerScreenUiAroundWebView(
             onSearch = onSearch,
             onRefresh = onRefresh,
             onHome = onHome,
+            isFavorite = favoriteUiState.isFavorite,
+            isFavoriteEnabled = favoriteUiState.isEnabled,
+            onToggleFavorite = onToggleFavorite,
         )
         if (currentUrl.isNullOrBlank()) {
             Box(
@@ -209,6 +227,12 @@ fun ReplayViewerScreenUiAroundWebView(
                     },
             ) {
                 webView(currentUrl, Modifier.fillMaxSize())
+                FavoriteAddedMessageOverlay(
+                    isVisible = favoriteUiState.isAddedMessageVisible,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 12.dp),
+                )
             }
             ReplayControlBoard(replayControlBoardUiState, onReplayActionClick)
         }
@@ -233,6 +257,12 @@ fun PreviewReplayViewer() {
                 isAutoPlayOn = true,
                 isReplayLoaded = true,
             ),
+            favoriteUiState = ReplayFavoriteUiState(
+                isEnabled = true,
+                isFavorite = true,
+                isAddedMessageVisible = true,
+            ),
+            onToggleFavorite = {},
             onEditUrl = {},
             onSearch = {},
             onRefresh = {},
@@ -252,6 +282,8 @@ fun PreviewReplayViewerLoading() {
             writtenUrl = "https://www.duelingbook.com/replay",
             currentUrl = "https://www.duelingbook.com/replay",
             replayControlBoardUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
+            favoriteUiState = ReplayFavoriteUiState(isEnabled = true),
+            onToggleFavorite = {},
             onEditUrl = {},
             onSearch = {},
             onRefresh = {},
@@ -273,6 +305,8 @@ fun PreviewReplayViewerNoUrl() {
             replayControlBoardUiState = ReplayControlBoardUiState(
                 isAutoPlayOn = true
             ),
+            favoriteUiState = ReplayFavoriteUiState(),
+            onToggleFavorite = {},
             onEditUrl = {},
             onSearch = {},
             onRefresh = {},

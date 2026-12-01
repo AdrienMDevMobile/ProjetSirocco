@@ -14,15 +14,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.SiroccoApplication
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
 import m.adrien.projetsirocco.history.data.ReplayTitleScript
+import m.adrien.projetsirocco.history.data.dbReplayId
+import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
+import m.adrien.projetsirocco.history.data.replayHistoryKey
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
+import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
 import m.adrien.projetsirocco.shared.SingleLiveEvent
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -41,6 +48,7 @@ class ReplayViewerViewModel(
     private var hideOpponentStatsOn = true
 
     private var nextGameHintJob: Job? = null
+    private var favoriteAddedMessageJob: Job? = null
 
     private var titleExtractionJob: Job? = null
     private var titleExtractionUrl: String? = null
@@ -77,6 +85,25 @@ class ReplayViewerViewModel(
             ReplayControlBoardUiState(isAutoPlayOn = autoPlay, isHideOpponentStatsOn = hideOpponentStatsOn)
         )
 
+    private val isFavoriteAddedMessageVisible = MutableStateFlow(false)
+
+    // Read from the history store, so it stays in sync with the Home and History screens.
+    val favoriteUiState: StateFlow<ReplayFavoriteUiState> = combine(
+        historyRepository.history,
+        _currentUrl,
+        isFavoriteAddedMessageVisible,
+    ) { history, url, isMessageVisible ->
+        val replayUrl = url?.takeIf { it.dbReplayId() != null }
+        val entry = replayUrl?.let { replayHistoryKey(it) }
+            ?.let { key -> history.entries.firstOrNull { it.key == key } }
+        val isFavorite = entry?.isFavorite == true
+        ReplayFavoriteUiState(
+            isEnabled = entry != null && (isFavorite || isBelowFavoriteLimit(history.favoriteCount)),
+            isFavorite = isFavorite,
+            isAddedMessageVisible = isMessageVisible,
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ReplayFavoriteUiState())
+
     init {
         if (defaultUrl?.hasDBReplayUrl() ?: false) {
             _writtenUrl.value = defaultUrl
@@ -93,7 +120,32 @@ class ReplayViewerViewModel(
             UserInput.OnRefresh -> onRefresh()
             UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
             is UserInput.OnReplayTitleExtracted -> onReplayTitleExtracted(input.rawResult)
+            UserInput.OnToggleFavorite -> onToggleFavorite()
         }
+    }
+
+    private fun onToggleFavorite() {
+        val state = favoriteUiState.value
+        val url = _currentUrl.value ?: return
+        if (!state.isEnabled) return
+        val isFavorite = !state.isFavorite
+        viewModelScope.launch { historyRepository.setFavorite(url, isFavorite) }
+        if (isFavorite) showFavoriteAddedMessage() else hideFavoriteAddedMessage()
+    }
+
+    private fun showFavoriteAddedMessage() {
+        favoriteAddedMessageJob?.cancel()
+        isFavoriteAddedMessageVisible.value = true
+        favoriteAddedMessageJob = viewModelScope.launch {
+            delay(FAVORITE_ADDED_MESSAGE_MS.milliseconds)
+            isFavoriteAddedMessageVisible.value = false
+        }
+    }
+
+    private fun hideFavoriteAddedMessage() {
+        favoriteAddedMessageJob?.cancel()
+        favoriteAddedMessageJob = null
+        isFavoriteAddedMessageVisible.value = false
     }
 
     private fun onSearch() {
@@ -187,7 +239,10 @@ class ReplayViewerViewModel(
     }
 
     private fun setReplayLoaded(loaded: Boolean) {
-        if (!loaded) hideNextGameHint()
+        if (!loaded) {
+            hideNextGameHint()
+            hideFavoriteAddedMessage()
+        }
         _replayControlBoardUiState.value =
             _replayControlBoardUiState.value.copy(isReplayLoaded = loaded)
     }
@@ -257,12 +312,14 @@ class ReplayViewerViewModel(
         object OnPageFinishedLoading : UserInput
         // Raw evaluateJavascript result of ReplayTitleScript.GET (JSON-encoded string).
         class OnReplayTitleExtracted(val rawResult: String?) : UserInput
+        object OnToggleFavorite : UserInput
     }
 
     companion object {
         private const val AUTO_PLAY_START_DELAY_MS = 200
         private const val AUTO_PLAY_CYCLE_DELAY_MS = 1000
         private const val NEXT_GAME_HINT_MS = 2000
+        private const val FAVORITE_ADDED_MESSAGE_MS = 2000
         private const val TITLE_EXTRACTION_ATTEMPTS = 10
         private const val TITLE_EXTRACTION_RETRY_DELAY_MS = 1000
 
