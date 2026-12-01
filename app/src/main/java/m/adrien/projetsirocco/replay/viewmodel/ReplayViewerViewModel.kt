@@ -40,6 +40,8 @@ class ReplayViewerViewModel(
 
     private var hideOpponentStatsOn = true
 
+    private var nextGameHintJob: Job? = null
+
     private var titleExtractionJob: Job? = null
     private var titleExtractionUrl: String? = null
 
@@ -173,13 +175,41 @@ class ReplayViewerViewModel(
                 injectAction(action)
             }
 
+            ReplayAction.SHOW_NEXT_GAME_HINT -> showNextGameHint()
+
+            ReplayAction.NEXT_GAME -> {
+                hideNextGameHint()
+                injectAction(action)
+            }
+
             else -> injectAction(action)
         }
     }
 
     private fun setReplayLoaded(loaded: Boolean) {
+        if (!loaded) hideNextGameHint()
         _replayControlBoardUiState.value =
             _replayControlBoardUiState.value.copy(isReplayLoaded = loaded)
+    }
+
+    private fun showNextGameHint() {
+        nextGameHintJob?.cancel()
+        setNextGameHintVisible(true)
+        nextGameHintJob = viewModelScope.launch {
+            delay(NEXT_GAME_HINT_MS.milliseconds)
+            setNextGameHintVisible(false)
+        }
+    }
+
+    private fun hideNextGameHint() {
+        nextGameHintJob?.cancel()
+        nextGameHintJob = null
+        setNextGameHintVisible(false)
+    }
+
+    private fun setNextGameHintVisible(visible: Boolean) {
+        _replayControlBoardUiState.value =
+            _replayControlBoardUiState.value.copy(isNextGameHintVisible = visible)
     }
 
     // Turned off on every page load: Next clicks sent while duel.js is still loading the replay
@@ -232,6 +262,7 @@ class ReplayViewerViewModel(
     companion object {
         private const val AUTO_PLAY_START_DELAY_MS = 200
         private const val AUTO_PLAY_CYCLE_DELAY_MS = 1000
+        private const val NEXT_GAME_HINT_MS = 2000
         private const val TITLE_EXTRACTION_ATTEMPTS = 10
         private const val TITLE_EXTRACTION_RETRY_DELAY_MS = 1000
 

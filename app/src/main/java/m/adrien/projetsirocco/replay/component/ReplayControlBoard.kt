@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -128,6 +129,8 @@ fun ReplayControlBoard(
         BottomRow(
             onClick = onBoardClick,
             isAutoPlayOn = uiState.isAutoPlayOn,
+            isEnabled = isLoaded,
+            isNextGameHintVisible = uiState.isNextGameHintVisible,
         )
     }
 }
@@ -278,10 +281,23 @@ private fun PlaybackButton(
 private fun BottomRow(
     onClick: (ReplayAction) -> Unit,
     isAutoPlayOn: Boolean,
+    isEnabled: Boolean,
+    isNextGameHintVisible: Boolean,
 ) {
     Row(modifier = Modifier.height(80.dp)) {
-        // Former Hide stats slot, kept empty so Next and Auto keep their size.
-        Spacer(Modifier.weight(1f))
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .weight(1f),
+        ) {
+            NextGameButton(
+                isEnabled = isEnabled,
+                onLongTap = { onClick(ReplayAction.NEXT_GAME) },
+                onShortTap = { onClick(ReplayAction.SHOW_NEXT_GAME_HINT) },
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (isNextGameHintVisible) NextGameHintPopup()
+        }
         NextButton(
             onClick = { onClick(ReplayAction.NEXT_PLAY) },
             modifier = Modifier

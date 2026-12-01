@@ -13,6 +13,8 @@
     <string name="auto_play_on_description">Auto play turn it off</string>
     <string name="auto_play_off_description">Auto play turn it on</string>
     <string name="btn_next">Next</string>
+    <string name="btn_next_game">Next\ngame</string>
+    <string name="next_game_hold_hint">Maintenez enfoncé pour passer à la partie suivante</string>
     <string name="load_db_warning">Please load a DB link</string>
     <string name="validate_url_icon_description">Validate url</string>
     <string name="refresh_icon_description">Reload</string>
