@@ -2,9 +2,24 @@ package m.adrien.projetsirocco.replay
 
 import android.webkit.WebView
 import androidx.compose.foundation.background
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
+import m.adrien.projetsirocco.replay.component.ReplayLeftRail
+import m.adrien.projetsirocco.replay.component.ReplayRightRail
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -183,6 +198,59 @@ fun ReplayViewerScreenUiAroundWebView(
     modifier: Modifier = Modifier,
     webView: @Composable (String, Modifier) -> Unit
 ) {
+    // Movable: rotating moves the same WebView to the other layout instead of recreating it,
+    // so the replay is neither reloaded nor rewound.
+    val currentWebView by rememberUpdatedState(webView)
+    val board = remember {
+        movableContentOf { url: String, boardModifier: Modifier -> currentWebView(url, boardModifier) }
+    }
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    if (isLandscape) {
+        ReplayViewerLandscapeLayout(
+            currentUrl = currentUrl,
+            replayControlBoardUiState = replayControlBoardUiState,
+            favoriteUiState = favoriteUiState,
+            onToggleFavorite = onToggleFavorite,
+            onRefresh = onRefresh,
+            onReplayActionClick = onReplayActionClick,
+            onHome = onHome,
+            board = board,
+            modifier = modifier,
+        )
+    } else {
+        ReplayViewerPortraitLayout(
+            writtenUrl = writtenUrl,
+            currentUrl = currentUrl,
+            replayControlBoardUiState = replayControlBoardUiState,
+            favoriteUiState = favoriteUiState,
+            onToggleFavorite = onToggleFavorite,
+            onEditUrl = onEditUrl,
+            onSearch = onSearch,
+            onRefresh = onRefresh,
+            onReplayActionClick = onReplayActionClick,
+            onHome = onHome,
+            board = board,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun ReplayViewerPortraitLayout(
+    writtenUrl: String,
+    currentUrl: String?,
+    replayControlBoardUiState: ReplayControlBoardUiState,
+    favoriteUiState: ReplayFavoriteUiState,
+    onToggleFavorite: () -> Unit,
+    onEditUrl: (String) -> Unit,
+    onSearch: () -> Unit,
+    onRefresh: () -> Unit,
+    onReplayActionClick: (ReplayAction) -> Unit,
+    onHome: () -> Unit,
+    board: @Composable (String, Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -226,7 +294,7 @@ fun ReplayViewerScreenUiAroundWebView(
                         )
                     },
             ) {
-                webView(currentUrl, Modifier.fillMaxSize())
+                board(currentUrl, Modifier.fillMaxSize())
                 FavoriteAddedMessageOverlay(
                     isVisible = favoriteUiState.isAddedMessageVisible,
                     modifier = Modifier
@@ -238,6 +306,71 @@ fun ReplayViewerScreenUiAroundWebView(
         }
     }
 }
+
+@Composable
+private fun ReplayViewerLandscapeLayout(
+    currentUrl: String?,
+    replayControlBoardUiState: ReplayControlBoardUiState,
+    favoriteUiState: ReplayFavoriteUiState,
+    onToggleFavorite: () -> Unit,
+    onRefresh: () -> Unit,
+    onReplayActionClick: (ReplayAction) -> Unit,
+    onHome: () -> Unit,
+    board: @Composable (String, Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val hasUrl = !currentUrl.isNullOrBlank()
+
+    Row(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ReplayBackground),
+    ) {
+        ReplayLeftRail(
+            favoriteUiState = favoriteUiState,
+            controlUiState = replayControlBoardUiState,
+            onHome = onHome,
+            onToggleFavorite = onToggleFavorite,
+            onRefresh = onRefresh,
+            onClick = onReplayActionClick,
+            showControls = hasUrl,
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(Color.Black)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (currentUrl.isNullOrBlank()) {
+                Text(
+                    text = stringResource(R.string.load_db_warning),
+                    color = ReplayText2,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            } else {
+                board(currentUrl, Modifier.aspectRatio(LANDSCAPE_BOARD_ASPECT_RATIO))
+                FavoriteAddedMessageOverlay(
+                    isVisible = favoriteUiState.isAddedMessageVisible,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 14.dp),
+                )
+            }
+        }
+        if (hasUrl) {
+            ReplayRightRail(
+                uiState = replayControlBoardUiState,
+                onClick = onReplayActionClick,
+            )
+        }
+    }
+}
+
+// Board area of the reference screen (572 x 368 dp): to be checked on a real replay.
+private const val LANDSCAPE_BOARD_ASPECT_RATIO = 572f / 368f
 
 private fun injectAction(webView: WebView?, replayAction: String) {
     webView?.evaluateJavascript(
@@ -314,6 +447,80 @@ fun PreviewReplayViewerNoUrl() {
             onHome = {},
         ) { _, modifier ->
             Box(modifier = modifier.background(Color.Black))
+        }
+    }
+}
+
+private const val LANDSCAPE_DEVICE = "spec:width=844dp,height=390dp,orientation=landscape"
+private val PreviewBoardColor = Color(0xFF1F3B2C)
+
+@Preview(device = LANDSCAPE_DEVICE)
+@Composable
+fun PreviewReplayViewerLandscape() {
+    ProjetSiroccoTheme {
+        ReplayViewerScreenUiAroundWebView(
+            writtenUrl = "https://www.duelingbook.com/replay",
+            currentUrl = "https://www.duelingbook.com/replay",
+            replayControlBoardUiState = ReplayControlBoardUiState(
+                isAutoPlayOn = true,
+                isHideOpponentStatsOn = true,
+                isReplayLoaded = true,
+            ),
+            favoriteUiState = ReplayFavoriteUiState(
+                isEnabled = true,
+                isFavorite = true,
+                isAddedMessageVisible = true,
+            ),
+            onToggleFavorite = {},
+            onEditUrl = {},
+            onSearch = {},
+            onRefresh = {},
+            onReplayActionClick = {},
+            onHome = {},
+        ) { _, modifier ->
+            Box(modifier = modifier.background(PreviewBoardColor))
+        }
+    }
+}
+
+@Preview(device = LANDSCAPE_DEVICE)
+@Composable
+fun PreviewReplayViewerLandscapeLoading() {
+    ProjetSiroccoTheme {
+        ReplayViewerScreenUiAroundWebView(
+            writtenUrl = "https://www.duelingbook.com/replay",
+            currentUrl = "https://www.duelingbook.com/replay",
+            replayControlBoardUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
+            favoriteUiState = ReplayFavoriteUiState(isEnabled = true),
+            onToggleFavorite = {},
+            onEditUrl = {},
+            onSearch = {},
+            onRefresh = {},
+            onReplayActionClick = {},
+            onHome = {},
+        ) { _, modifier ->
+            Box(modifier = modifier.background(PreviewBoardColor))
+        }
+    }
+}
+
+@Preview(device = LANDSCAPE_DEVICE)
+@Composable
+fun PreviewReplayViewerLandscapeNoUrl() {
+    ProjetSiroccoTheme {
+        ReplayViewerScreenUiAroundWebView(
+            writtenUrl = "",
+            currentUrl = "",
+            replayControlBoardUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
+            favoriteUiState = ReplayFavoriteUiState(),
+            onToggleFavorite = {},
+            onEditUrl = {},
+            onSearch = {},
+            onRefresh = {},
+            onReplayActionClick = {},
+            onHome = {},
+        ) { _, modifier ->
+            Box(modifier = modifier.background(PreviewBoardColor))
         }
     }
 }

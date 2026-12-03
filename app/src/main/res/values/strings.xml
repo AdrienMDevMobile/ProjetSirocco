@@ -6,6 +6,7 @@
     <string name="btn_hide">Hide</string>
     <string name="btn_show">Show</string>
     <string name="btn_both_hands">Both hands</string>
+    <string name="btn_both_short">Both</string>
     <string name="play_description">Play</string>
     <string name="pause_description">Pause</string>
     <string name="fast_forward_description">Fast forward</string>

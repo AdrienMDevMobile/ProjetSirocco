@@ -16,6 +16,7 @@
         android:theme="@style/Theme.ProjetSirocco">
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"
             android:theme="@style/Theme.ProjetSirocco">
             <intent-filter>

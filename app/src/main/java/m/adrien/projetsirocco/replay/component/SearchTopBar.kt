@@ -64,9 +64,6 @@ import m.adrien.projetsirocco.ui.theme.ReplaySurface
 import m.adrien.projetsirocco.ui.theme.ReplaySurface3
 import m.adrien.projetsirocco.ui.theme.ReplayText
 
-private val TopBarButtonSize = 44.dp
-private val TopBarShape = RoundedCornerShape(14.dp)
-
 @Composable
 fun SearchTopBar(
     url: String,
@@ -235,32 +232,6 @@ fun SearchTopBar(
                 onClick = onRefresh,
             )
         }
-    }
-}
-
-@Composable
-private fun TopBarButton(
-    icon: ImageVector,
-    iconSize: Dp,
-    contentDescription: String,
-    background: Color,
-    tint: Color,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .size(TopBarButtonSize)
-            .clip(TopBarShape)
-            .background(background)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier.size(iconSize),
-        )
     }
 }
 

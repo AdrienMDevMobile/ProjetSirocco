@@ -18,6 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
@@ -31,8 +33,10 @@ fun AutoPlayButton(
     isAutoPlayOn: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    cornerRadius: Dp = 18.dp,
+    fontSize: TextUnit = 15.sp,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(cornerRadius)
 
     Column(
         modifier = modifier
@@ -45,7 +49,7 @@ fun AutoPlayButton(
     ) {
         Text(
             text = stringResource(R.string.auto_play_text),
-            fontSize = 15.sp,
+            fontSize = fontSize,
             fontWeight = FontWeight.SemiBold,
             color = ReplayAccentText,
         )

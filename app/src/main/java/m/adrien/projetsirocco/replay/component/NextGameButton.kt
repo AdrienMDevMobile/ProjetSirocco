@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -49,8 +51,10 @@ fun NextGameButton(
     onLongTap: () -> Unit,
     onShortTap: () -> Unit,
     modifier: Modifier = Modifier,
+    cornerRadius: Dp = 18.dp,
+    fontSize: TextUnit = 14.sp,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(cornerRadius)
     val scope = rememberCoroutineScope()
     val holdProgress = remember { Animatable(0f) }
     val currentIsEnabled by rememberUpdatedState(isEnabled)
@@ -100,7 +104,7 @@ fun NextGameButton(
     ) {
         Text(
             text = label,
-            fontSize = 14.sp,
+            fontSize = fontSize,
             fontWeight = FontWeight.SemiBold,
             color = ReplayText,
             textAlign = TextAlign.Center,
