@@ -55,7 +55,7 @@ fun ReplayRightRail(
             .revealWhenLoaded(isLoaded, { revealProgress }),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        PlaybackRow(onClick = onRailClick, spacing = 6.dp, buttonHeight = 48.dp, iconSize = 18.dp)
+        PlaybackGrid(onClick = onRailClick)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.height(60.dp),

@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,11 +53,7 @@ internal fun PlaybackRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(spacing),
     ) {
-        listOf(
-            Triple(ReplayAction.PLAY, R.drawable.ic_play, R.string.play_description),
-            Triple(ReplayAction.PAUSE, R.drawable.ic_pause, R.string.pause_description),
-            Triple(ReplayAction.FAST_FORWARD, R.drawable.ic_fast_forward, R.string.fast_forward_description),
-        ).forEach { (action, iconRes, description) ->
+        PlaybackActions.forEach { (action, iconRes, description) ->
             PlaybackButton(
                 iconRes = iconRes,
                 description = stringResource(description),
@@ -69,6 +66,52 @@ internal fun PlaybackRow(
     }
 }
 
+// Landscape: same size as Next game / Auto, two per line, fast forward centered on the second.
+@Composable
+internal fun PlaybackGrid(
+    onClick: (ReplayAction) -> Unit,
+    modifier: Modifier = Modifier,
+    spacing: Dp = 4.dp,
+    buttonHeight: Dp = 60.dp,
+    iconSize: Dp = 18.dp,
+    cornerRadius: Dp = 16.dp,
+) {
+    val (first, second, third) = PlaybackActions
+    val button: @Composable (Triple<ReplayAction, Int, Int>, Modifier) -> Unit = { (action, iconRes, description), buttonModifier ->
+        PlaybackButton(
+            iconRes = iconRes,
+            description = stringResource(description),
+            onClick = { onClick(action) },
+            height = buttonHeight,
+            iconSize = iconSize,
+            cornerRadius = cornerRadius,
+            modifier = buttonModifier,
+        )
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
+            button(first, Modifier.weight(1f))
+            button(second, Modifier.weight(1f))
+        }
+        // Half a gap on each side: the centered button is exactly as wide as the ones above.
+        Row(modifier = Modifier.padding(horizontal = spacing / 2)) {
+            Spacer(Modifier.weight(1f))
+            button(third, Modifier.weight(2f))
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+private val PlaybackActions = listOf(
+    Triple(ReplayAction.PLAY, R.drawable.ic_play, R.string.play_description),
+    Triple(ReplayAction.PAUSE, R.drawable.ic_pause, R.string.pause_description),
+    Triple(ReplayAction.FAST_FORWARD, R.drawable.ic_fast_forward, R.string.fast_forward_description),
+)
+
 @Composable
 private fun PlaybackButton(
     iconRes: Int,
@@ -77,8 +120,9 @@ private fun PlaybackButton(
     height: Dp,
     iconSize: Dp,
     modifier: Modifier = Modifier,
+    cornerRadius: Dp = 14.dp,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(cornerRadius)
 
     Box(
         modifier = modifier
@@ -150,13 +194,10 @@ fun PreviewPlaybackRow() {
 
 @Preview(widthDp = 200)
 @Composable
-fun PreviewPlaybackRowLandscape() {
+fun PreviewPlaybackGrid() {
     ProjetSiroccoTheme {
-        PlaybackRow(
+        PlaybackGrid(
             onClick = {},
-            spacing = 6.dp,
-            buttonHeight = 48.dp,
-            iconSize = 18.dp,
             modifier = Modifier
                 .background(ReplayPanel)
                 .padding(10.dp),
