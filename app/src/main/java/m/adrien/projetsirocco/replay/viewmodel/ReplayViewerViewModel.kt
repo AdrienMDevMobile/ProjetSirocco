@@ -31,6 +31,8 @@ import m.adrien.projetsirocco.replay.data.toJsonButtonId
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
+import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
+import m.adrien.projetsirocco.replay.uiState.afterExtractionGaveUp
 import m.adrien.projetsirocco.shared.SingleLiveEvent
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -57,14 +59,6 @@ class ReplayViewerViewModel(
     private var viewPanelScanJob: Job? = null
     private var isViewPanelScanWanted = false
     private var isInBackground = false
-
-    val writtenUrl: StateFlow<String>
-        get() = _writtenUrl
-    private val _writtenUrl = MutableStateFlow("")
-
-    val isSearchOpen: StateFlow<Boolean>
-        get() = _isSearchOpen
-    private val _isSearchOpen = MutableStateFlow(false)
 
     val currentUrl: StateFlow<String?>
         get() = _currentUrl
@@ -113,6 +107,10 @@ class ReplayViewerViewModel(
             ReplayControlBoardUiState(isAutoPlayOn = autoPlay, isHideOpponentStatsOn = hideOpponentStatsOn)
         )
 
+    val replayTitle: StateFlow<ReplayTitleUiState>
+        get() = _replayTitle
+    private val _replayTitle = MutableStateFlow<ReplayTitleUiState>(ReplayTitleUiState.Loading)
+
     private val isFavoriteAddedMessageVisible = MutableStateFlow(false)
 
     // Read from the history store, so it stays in sync with the Home and History screens.
@@ -134,7 +132,6 @@ class ReplayViewerViewModel(
 
     init {
         if (defaultUrl?.hasDBReplayUrl() ?: false) {
-            _writtenUrl.value = defaultUrl
             _currentUrl.value = defaultUrl
             recordVisit(defaultUrl)
         }
@@ -143,10 +140,6 @@ class ReplayViewerViewModel(
     fun onUserInput(input: UserInput) {
         when (input) {
             is UserInput.OnReplayAction -> onReplayAction(input.action)
-            is UserInput.OnWriteUrl -> onWriteUrl(input.newUrl)
-            UserInput.OnSearch -> onSearch()
-            UserInput.OnOpenSearch -> onOpenSearch()
-            UserInput.OnCloseSearch -> onCloseSearch()
             UserInput.OnRefresh -> onRefresh()
             UserInput.OnAppInBackground -> onAppInBackground()
             UserInput.OnAppInForeground -> onAppInForeground()
@@ -181,36 +174,13 @@ class ReplayViewerViewModel(
         isFavoriteAddedMessageVisible.value = false
     }
 
-    private fun onOpenSearch() {
-        _writtenUrl.value = _currentUrl.value.orEmpty()
-        _isSearchOpen.value = true
-    }
-
-    // Cancelling leaves the loaded url untouched.
-    private fun onCloseSearch() {
-        _writtenUrl.value = _currentUrl.value.orEmpty()
-        _isSearchOpen.value = false
-    }
-
-    private fun onSearch() {
-        _isSearchOpen.value = false
-        val url = _writtenUrl.value
-        if (url.hasDBReplayUrl()) {
-            // Validating the already loaded replay again isn't a new visit.
-            if (url != _currentUrl.value) {
-                setAutoPlay(false)
-                setReplayLoaded(false)
-                recordVisit(url)
-            }
-            _currentUrl.value = url
-        }
-    }
-
     private fun onAppInBackground() {
         isInBackground = true
         setAutoPlay(false)
         viewPanelScanJob?.cancel()
         viewPanelScanJob = null
+        titleExtractionJob?.cancel()
+        titleExtractionJob = null
         _pauseWebView.value = SingleLiveEvent(_replayControlBoardUiState.value.isReplayLoaded)
     }
 
@@ -218,6 +188,9 @@ class ReplayViewerViewModel(
         isInBackground = false
         _resumeWebView.value = SingleLiveEvent(Unit)
         if (isViewPanelScanWanted) launchViewPanelScan()
+        if (titleExtractionUrl != null && _replayTitle.value !is ReplayTitleUiState.Found) {
+            startTitleExtraction()
+        }
     }
 
     private fun onRefresh() {
@@ -227,7 +200,7 @@ class ReplayViewerViewModel(
     }
 
     private fun onPageFinishedLoading() {
-        // Re-assert the current state on every fresh page load (new search, refresh...) so the
+        // Re-assert the current state on every fresh page load (first load, refresh...) so the
         // WebView's script state always matches what the toggle button shows.
         _runHideOpponentStatsScript.value = SingleLiveEvent(hideOpponentStatsOn)
         startTitleExtraction()
@@ -273,6 +246,7 @@ class ReplayViewerViewModel(
             }
             // No title found: don't leave the commands locked forever.
             setReplayLoaded(true)
+            _replayTitle.value = _replayTitle.value.afterExtractionGaveUp(_currentUrl.value)
         }
     }
 
@@ -280,15 +254,12 @@ class ReplayViewerViewModel(
         val title = ReplayTitleScript.parseResult(rawResult) ?: return
         // The players' names are only filled once duel.js has loaded the replay.
         setReplayLoaded(true)
+        _replayTitle.value = ReplayTitleUiState.Found(title)
         val url = titleExtractionUrl ?: return
         titleExtractionJob?.cancel()
         titleExtractionJob = null
         titleExtractionUrl = null
         viewModelScope.launch { historyRepository.updateTitle(url, title) }
-    }
-
-    private fun onWriteUrl(newUrl: String) {
-        _writtenUrl.value = newUrl
     }
 
     private fun onReplayAction(action: ReplayAction) {
@@ -395,10 +366,6 @@ class ReplayViewerViewModel(
 
     sealed interface UserInput {
         class OnReplayAction(val action: ReplayAction) : UserInput
-        class OnWriteUrl(val newUrl: String) : UserInput
-        object OnSearch : UserInput
-        object OnOpenSearch : UserInput
-        object OnCloseSearch : UserInput
         object OnRefresh : UserInput
         object OnAppInBackground : UserInput
         object OnAppInForeground : UserInput

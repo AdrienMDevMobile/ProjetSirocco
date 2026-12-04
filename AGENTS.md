@@ -12,7 +12,7 @@ Android app (`m.adrien.projetsirocco`, single `:app` module) that shows duelingb
 ## Where things are
 
 - Routes are `@Serializable` classes in `MainActivity`'s companion object; the URL from a deep link or a `text/plain` share is read by `navigation/GetInitialUrl.kt`.
-- Only URLs passing `hasDBReplayUrl()` in `navigation/DBUrls.kt` load, from the intent and from the search bar; anything else shows `load_db_warning`.
+- Only URLs passing `hasDBReplayUrl()` in `navigation/DBUrls.kt` load, from the intent and from Home's URL field; the Replay screen has no URL entry and shows `ReplayNoUrlContent` (back to Home) when it has no valid URL.
 - Replay history and favorites: `history/data/ReplayHistoryRepository.kt` (DataStore JSON), built once in `SiroccoApplication`; each ViewModel `Factory` reads it from there.
 - Scripts injected into the page: `replay/script/` and `history/data/ReplayTitleScript.kt`. One-shot WebView commands run in `replay/ReplayViewerWebViewEffects.kt`.
 

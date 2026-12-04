@@ -2,7 +2,6 @@ package m.adrien.projetsirocco.replay
 
 import android.content.res.Configuration
 import android.webkit.WebView
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,29 +33,26 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.replay.component.DBAndroidWebView
 import m.adrien.projetsirocco.replay.component.FavoriteAddedMessageOverlay
-import m.adrien.projetsirocco.replay.component.FloatingUrlBar
 import m.adrien.projetsirocco.replay.component.ReplayControlBoard
 import m.adrien.projetsirocco.replay.component.ReplayLeftRail
+import m.adrien.projetsirocco.replay.component.ReplayNoUrlContent
 import m.adrien.projetsirocco.replay.component.ReplayRightRail
-import m.adrien.projetsirocco.replay.component.SearchTopBar
+import m.adrien.projetsirocco.replay.component.ReplayTopBar
 import m.adrien.projetsirocco.replay.component.ViewPanelCloseButtonOverlay
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
+import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
+import m.adrien.projetsirocco.replay.uiState.headerTitle
 import m.adrien.projetsirocco.replay.viewmodel.ReplayViewerViewModel
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayBackground
 import m.adrien.projetsirocco.ui.theme.ReplayGradientTop
-import m.adrien.projetsirocco.ui.theme.ReplayText2
 
 @Composable
 fun ReplayViewerScreen(
@@ -65,36 +60,22 @@ fun ReplayViewerScreen(
     modifier: Modifier = Modifier,
     viewModel: ReplayViewerViewModel = viewModel(factory = ReplayViewerViewModel.Factory)
 ) {
-    val writtenUrl by viewModel.writtenUrl.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
-    val isSearchOpen by viewModel.isSearchOpen.collectAsState()
     var webView by remember { mutableStateOf<WebView?>(null) }
 
     val replayControlBoardUiState by viewModel.replayControlBoardUiState.collectAsState()
     val favoriteUiState by viewModel.favoriteUiState.collectAsState()
+    val replayTitle by viewModel.replayTitle.collectAsState()
 
     ReplayViewerWebViewEffects(viewModel) { webView }
 
     ReplayViewerScreenUi(
-        writtenUrl = writtenUrl,
         currentUrl = currentUrl,
+        replayTitle = replayTitle,
         replayControlBoardUiState = replayControlBoardUiState,
         favoriteUiState = favoriteUiState,
-        isSearchOpen = isSearchOpen,
         defineWebView = { wv ->
             webView = wv
-        },
-        onEditUrl = { newVal ->
-            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnWriteUrl(newVal))
-        },
-        onSearch = {
-            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnSearch)
-        },
-        onOpenSearch = {
-            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnOpenSearch)
-        },
-        onCloseSearch = {
-            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnCloseSearch)
         },
         onRefresh = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnRefresh)
@@ -115,16 +96,11 @@ fun ReplayViewerScreen(
 
 @Composable
 fun ReplayViewerScreenUi(
-    writtenUrl: String,
     currentUrl: String?,
+    replayTitle: ReplayTitleUiState,
     replayControlBoardUiState: ReplayControlBoardUiState,
     favoriteUiState: ReplayFavoriteUiState,
-    isSearchOpen: Boolean,
     defineWebView: (WebView) -> Unit,
-    onEditUrl: (String) -> Unit,
-    onSearch: () -> Unit,
-    onOpenSearch: () -> Unit,
-    onCloseSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onPageFinished: () -> Unit,
@@ -133,16 +109,11 @@ fun ReplayViewerScreenUi(
     modifier: Modifier = Modifier,
 ) {
     ReplayViewerScreenUiAroundWebView(
-        writtenUrl = writtenUrl,
         currentUrl = currentUrl,
+        replayTitle = replayTitle,
         replayControlBoardUiState = replayControlBoardUiState,
         favoriteUiState = favoriteUiState,
-        isSearchOpen = isSearchOpen,
         onToggleFavorite = onToggleFavorite,
-        onEditUrl = onEditUrl,
-        onSearch = onSearch,
-        onOpenSearch = onOpenSearch,
-        onCloseSearch = onCloseSearch,
         onRefresh = onRefresh,
         onReplayActionClick = onReplayActionClick,
         onHome = onHome,
@@ -154,16 +125,11 @@ fun ReplayViewerScreenUi(
 
 @Composable
 fun ReplayViewerScreenUiAroundWebView(
-    writtenUrl: String,
     currentUrl: String?,
+    replayTitle: ReplayTitleUiState,
     replayControlBoardUiState: ReplayControlBoardUiState,
     favoriteUiState: ReplayFavoriteUiState,
-    isSearchOpen: Boolean,
     onToggleFavorite: () -> Unit,
-    onEditUrl: (String) -> Unit,
-    onSearch: () -> Unit,
-    onOpenSearch: () -> Unit,
-    onCloseSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onHome: () -> Unit,
@@ -185,16 +151,11 @@ fun ReplayViewerScreenUiAroundWebView(
 
     if (isLandscape) {
         ReplayViewerLandscapeLayout(
-            writtenUrl = writtenUrl,
             currentUrl = currentUrl,
             replayControlBoardUiState = replayControlBoardUiState,
             favoriteUiState = favoriteUiState,
-            isSearchOpen = isSearchOpen,
             onToggleFavorite = onToggleFavorite,
-            onEditUrl = onEditUrl,
-            onSearch = onSearch,
-            onOpenSearch = onOpenSearch,
-            onCloseSearch = onCloseSearch,
+            onRefresh = onRefresh,
             onReplayActionClick = onReplayActionClick,
             onHome = onHome,
             board = board,
@@ -202,13 +163,11 @@ fun ReplayViewerScreenUiAroundWebView(
         )
     } else {
         ReplayViewerPortraitLayout(
-            writtenUrl = writtenUrl,
             currentUrl = currentUrl,
+            replayTitle = replayTitle,
             replayControlBoardUiState = replayControlBoardUiState,
             favoriteUiState = favoriteUiState,
             onToggleFavorite = onToggleFavorite,
-            onEditUrl = onEditUrl,
-            onSearch = onSearch,
             onRefresh = onRefresh,
             onReplayActionClick = onReplayActionClick,
             onHome = onHome,
@@ -220,13 +179,11 @@ fun ReplayViewerScreenUiAroundWebView(
 
 @Composable
 private fun ReplayViewerPortraitLayout(
-    writtenUrl: String,
     currentUrl: String?,
+    replayTitle: ReplayTitleUiState,
     replayControlBoardUiState: ReplayControlBoardUiState,
     favoriteUiState: ReplayFavoriteUiState,
     onToggleFavorite: () -> Unit,
-    onEditUrl: (String) -> Unit,
-    onSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onHome: () -> Unit,
@@ -240,25 +197,20 @@ private fun ReplayViewerPortraitLayout(
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        SearchTopBar(
-            url = writtenUrl,
-            onEditUrl = onEditUrl,
-            onSearch = onSearch,
-            onRefresh = onRefresh,
+        ReplayTopBar(
+            title = headerTitle(currentUrl, replayTitle),
+            favoriteUiState = favoriteUiState,
             onHome = onHome,
-            isFavorite = favoriteUiState.isFavorite,
-            isFavoriteEnabled = favoriteUiState.isEnabled,
             onToggleFavorite = onToggleFavorite,
+            onRefresh = onRefresh,
         )
         if (currentUrl.isNullOrBlank()) {
-            Box(
+            ReplayNoUrlContent(
+                onHome = onHome,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(stringResource(R.string.load_db_warning), color = ReplayText2)
-            }
+            )
         } else {
             // Free space around the board shows the mockup's radial gradient.
             Box(
@@ -298,29 +250,17 @@ private fun ReplayViewerPortraitLayout(
 
 @Composable
 private fun ReplayViewerLandscapeLayout(
-    writtenUrl: String,
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
     favoriteUiState: ReplayFavoriteUiState,
-    isSearchOpen: Boolean,
     onToggleFavorite: () -> Unit,
-    onEditUrl: (String) -> Unit,
-    onSearch: () -> Unit,
-    onOpenSearch: () -> Unit,
-    onCloseSearch: () -> Unit,
+    onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onHome: () -> Unit,
     board: @Composable (String, Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hasUrl = !currentUrl.isNullOrBlank()
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val closeSearch = {
-        keyboardController?.hide()
-        onCloseSearch()
-    }
-
-    BackHandler(enabled = isSearchOpen) { closeSearch() }
 
     Row(
         modifier = modifier
@@ -332,8 +272,7 @@ private fun ReplayViewerLandscapeLayout(
             controlUiState = replayControlBoardUiState,
             onHome = onHome,
             onToggleFavorite = onToggleFavorite,
-            isSearchOpen = isSearchOpen,
-            onToggleSearch = { if (isSearchOpen) closeSearch() else onOpenSearch() },
+            onRefresh = onRefresh,
             onClick = onReplayActionClick,
             showControls = hasUrl,
         )
@@ -346,12 +285,7 @@ private fun ReplayViewerLandscapeLayout(
             contentAlignment = Alignment.Center,
         ) {
             if (currentUrl.isNullOrBlank()) {
-                Text(
-                    text = stringResource(R.string.load_db_warning),
-                    color = ReplayText2,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
+                ReplayNoUrlContent(onHome = onHome)
             } else {
                 board(currentUrl, Modifier.aspectRatio(LANDSCAPE_BOARD_ASPECT_RATIO))
                 ViewPanelCloseButtonOverlay(
@@ -366,17 +300,6 @@ private fun ReplayViewerLandscapeLayout(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 14.dp),
-                )
-            }
-            if (isSearchOpen) {
-                FloatingUrlBar(
-                    url = writtenUrl,
-                    onEditUrl = onEditUrl,
-                    onSearch = onSearch,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .padding(12.dp),
                 )
             }
         }
@@ -394,6 +317,7 @@ private const val LANDSCAPE_BOARD_ASPECT_RATIO = 572f / 368f
 
 private const val PORTRAIT_DEVICE = "spec:width=390dp,height=844dp,orientation=portrait"
 private const val LANDSCAPE_DEVICE = "spec:width=844dp,height=390dp,orientation=landscape"
+private const val PREVIEW_URL = "https://www.duelingbook.com/replay?id=1205463-84631138"
 private val PreviewBoardColor = Color(0xFF1F3B2C)
 
 @Preview(device = PORTRAIT_DEVICE)
@@ -402,8 +326,8 @@ private val PreviewBoardColor = Color(0xFF1F3B2C)
 fun PreviewReplayViewer() {
     ProjetSiroccoTheme {
         ReplayViewerScreenUiAroundWebView(
-            writtenUrl = "https://www.duelingbook.com/replay",
-            currentUrl = "https://www.duelingbook.com/replay",
+            currentUrl = PREVIEW_URL,
+            replayTitle = ReplayTitleUiState.Found("SiroccoPlayer vs DuelMaster_42"),
             replayControlBoardUiState = ReplayControlBoardUiState(
                 isAutoPlayOn = true,
                 isReplayLoaded = true,
@@ -414,11 +338,6 @@ fun PreviewReplayViewer() {
                 isAddedMessageVisible = true,
             ),
             onToggleFavorite = {},
-            isSearchOpen = false,
-            onEditUrl = {},
-            onSearch = {},
-            onOpenSearch = {},
-            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},
@@ -434,22 +353,18 @@ fun PreviewReplayViewer() {
 fun PreviewReplayViewerOpenGrave() {
     ProjetSiroccoTheme {
         ReplayViewerScreenUiAroundWebView(
-            writtenUrl = "https://www.duelingbook.com/replay",
-            currentUrl = "https://www.duelingbook.com/replay",
+            currentUrl = PREVIEW_URL,
+            replayTitle = ReplayTitleUiState.NotFound("1205463-84631138"),
             replayControlBoardUiState = ReplayControlBoardUiState(
                 isAutoPlayOn = false,
                 viewPanelTitle = "Graveyard",
+                isReplayLoaded = true,
             ),
             favoriteUiState = ReplayFavoriteUiState(
                 isEnabled = true,
                 isFavorite = true,
             ),
             onToggleFavorite = {},
-            isSearchOpen = false,
-            onEditUrl = {},
-            onSearch = {},
-            onOpenSearch = {},
-            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},
@@ -465,16 +380,11 @@ fun PreviewReplayViewerOpenGrave() {
 fun PreviewReplayViewerLoading() {
     ProjetSiroccoTheme {
         ReplayViewerScreenUiAroundWebView(
-            writtenUrl = "https://www.duelingbook.com/replay",
-            currentUrl = "https://www.duelingbook.com/replay",
+            currentUrl = PREVIEW_URL,
+            replayTitle = ReplayTitleUiState.Loading,
             replayControlBoardUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
             favoriteUiState = ReplayFavoriteUiState(isEnabled = true),
             onToggleFavorite = {},
-            isSearchOpen = false,
-            onEditUrl = {},
-            onSearch = {},
-            onOpenSearch = {},
-            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},
@@ -490,18 +400,13 @@ fun PreviewReplayViewerLoading() {
 fun PreviewReplayViewerNoUrl() {
     ProjetSiroccoTheme {
         ReplayViewerScreenUiAroundWebView(
-            writtenUrl = "",
             currentUrl = "",
+            replayTitle = ReplayTitleUiState.Loading,
             replayControlBoardUiState = ReplayControlBoardUiState(
                 isAutoPlayOn = true
             ),
             favoriteUiState = ReplayFavoriteUiState(),
             onToggleFavorite = {},
-            isSearchOpen = false,
-            onEditUrl = {},
-            onSearch = {},
-            onOpenSearch = {},
-            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},

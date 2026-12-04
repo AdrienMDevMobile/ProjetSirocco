@@ -13,8 +13,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,15 +38,14 @@ import m.adrien.projetsirocco.ui.theme.ReplayPanel
 import m.adrien.projetsirocco.ui.theme.ReplaySurface3
 import m.adrien.projetsirocco.ui.theme.ReplayText
 
-// Landscape: navigation on top, display settings below. The url bar only exists in portrait.
+// Landscape: navigation on top, display settings below. Unlike the portrait header, no title.
 @Composable
 fun ReplayLeftRail(
     favoriteUiState: ReplayFavoriteUiState,
     controlUiState: ReplayControlBoardUiState,
     onHome: () -> Unit,
     onToggleFavorite: () -> Unit,
-    isSearchOpen: Boolean,
-    onToggleSearch: () -> Unit,
+    onRefresh: () -> Unit,
     onClick: (ReplayAction) -> Unit,
     modifier: Modifier = Modifier,
     showControls: Boolean = true,
@@ -81,28 +79,19 @@ fun ReplayLeftRail(
                 tint = ReplayText,
                 onClick = onHome,
             )
-            ReplayFavoriteButton(
-                isFavorite = favoriteUiState.isFavorite,
-                isEnabled = favoriteUiState.isEnabled,
-                onToggle = onToggleFavorite,
-            )
-            if (isSearchOpen) {
-                TopBarButton(
-                    icon = Icons.Default.Close,
-                    iconSize = 20.dp,
-                    contentDescription = stringResource(R.string.replay_search_cancel_description),
-                    background = ReplaySurface3,
-                    tint = ReplayText,
-                    onClick = onToggleSearch,
+            if (showControls) {
+                ReplayFavoriteButton(
+                    isFavorite = favoriteUiState.isFavorite,
+                    isEnabled = favoriteUiState.isEnabled,
+                    onToggle = onToggleFavorite,
                 )
-            } else {
                 TopBarButton(
-                    icon = Icons.Default.Search,
-                    iconSize = 22.dp,
-                    contentDescription = stringResource(R.string.replay_search_description),
+                    icon = Icons.Default.Refresh,
+                    iconSize = 20.dp,
+                    contentDescription = stringResource(R.string.refresh_icon_description),
                     background = ReplayAccent,
                     tint = Color.White,
-                    onClick = onToggleSearch,
+                    onClick = onRefresh,
                 )
             }
         }
@@ -140,8 +129,7 @@ fun PreviewReplayLeftRail() {
             ),
             onHome = {},
             onToggleFavorite = {},
-            isSearchOpen = false,
-            onToggleSearch = {},
+            onRefresh = {},
             onClick = {},
             modifier = Modifier.height(390.dp),
         )
@@ -150,20 +138,17 @@ fun PreviewReplayLeftRail() {
 
 @Preview(heightDp = 390)
 @Composable
-fun PreviewReplayLeftRailSearchOpen() {
+fun PreviewReplayLeftRailNoUrl() {
     ProjetSiroccoTheme {
         ReplayLeftRail(
-            favoriteUiState = ReplayFavoriteUiState(isEnabled = true),
-            controlUiState = ReplayControlBoardUiState(
-                isAutoPlayOn = false,
-                isReplayLoaded = true,
-            ),
+            favoriteUiState = ReplayFavoriteUiState(),
+            controlUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
             onHome = {},
             onToggleFavorite = {},
-            isSearchOpen = true,
-            onToggleSearch = {},
+            onRefresh = {},
             onClick = {},
             modifier = Modifier.height(390.dp),
+            showControls = false,
         )
     }
 }

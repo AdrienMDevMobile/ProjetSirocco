@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Sirocco App</string>
-    <string name="search_placeholder">Rechercher...</string>
     <string name="search_icon_description">Search icon</string>
     <string name="btn_validate">Valider</string>
     <string name="btn_hide">Hide</string>
@@ -16,10 +15,6 @@
     <string name="btn_next">Next</string>
     <string name="btn_next_game">Next\ngame</string>
     <string name="next_game_hold_hint">Maintenez enfoncé pour passer à la partie suivante</string>
-    <string name="load_db_warning">Please load a DB link</string>
-    <string name="validate_url_icon_description">Validate url</string>
-    <string name="replay_search_description">Search a replay</string>
-    <string name="replay_search_cancel_description">Cancel search</string>
     <string name="refresh_icon_description">Reload</string>
     <string name="replay_home_description">Home</string>
     <string name="replay_favorite_add">Add to favorites</string>
@@ -31,6 +26,11 @@
     <string name="hide_opponent_stats_text">Hide stats</string>
     <string name="hide_opponent_stats_on_description">Opponent face-down stats hidden, turn it off</string>
     <string name="hide_opponent_stats_off_description">Opponent face-down stats shown, turn it on</string>
+    <string name="replay_title_loading">Chargement…</string>
+    <string name="replay_title_fallback">Replay %1$s</string>
+    <string name="replay_title_fallback_no_id">Replay</string>
+    <string name="replay_no_url">Aucun replay ouvert. Choisis-en un depuis l\'accueil.</string>
+    <string name="replay_back_home">Retour à l\'accueil</string>
 
     <!-- Replay history -->
     <string name="history_title">Historique de replay</string>
