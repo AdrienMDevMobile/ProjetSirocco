@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -42,9 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.R
-import m.adrien.projetsirocco.history.data.ReplayTitleScript
 import m.adrien.projetsirocco.replay.component.DBAndroidWebView
 import m.adrien.projetsirocco.replay.component.FavoriteAddedMessageOverlay
 import m.adrien.projetsirocco.replay.component.FloatingUrlBar
@@ -54,9 +51,6 @@ import m.adrien.projetsirocco.replay.component.ReplayRightRail
 import m.adrien.projetsirocco.replay.component.SearchTopBar
 import m.adrien.projetsirocco.replay.component.ViewPanelCloseButtonOverlay
 import m.adrien.projetsirocco.replay.data.ReplayAction
-import m.adrien.projetsirocco.replay.script.HideOpponentFaceDownDefStatsScript
-import m.adrien.projetsirocco.replay.script.ViewPanelScript
-import m.adrien.projetsirocco.replay.script.injectAction
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
 import m.adrien.projetsirocco.replay.viewmodel.ReplayViewerViewModel
@@ -79,73 +73,7 @@ fun ReplayViewerScreen(
     val replayControlBoardUiState by viewModel.replayControlBoardUiState.collectAsState()
     val favoriteUiState by viewModel.favoriteUiState.collectAsState()
 
-    // Observe the injectAction StateFlow and handle new events
-    LaunchedEffect(viewModel) {
-        viewModel.injectAction.collectLatest { event ->
-            event?.getValue()?.let { action ->
-                injectAction(webView, action)
-            }
-        }
-    }
-
-    // Observe the refreshPage StateFlow and reload the current page on each event
-    LaunchedEffect(viewModel) {
-        viewModel.refreshPage.collectLatest { event ->
-            event?.getValue()?.let {
-                webView?.reload()
-            }
-        }
-    }
-
-    // Observe the runHideOpponentStatsScript StateFlow and (de)activate the hiding script
-    LaunchedEffect(viewModel) {
-        viewModel.runHideOpponentStatsScript.collectLatest { event ->
-            event?.getValue()?.let { enabled ->
-                webView?.evaluateJavascript(
-                    if (enabled) {
-                        HideOpponentFaceDownDefStatsScript.START
-                    } else {
-                        HideOpponentFaceDownDefStatsScript.STOP
-                    },
-                    null
-                )
-            }
-        }
-    }
-
-    // Observe the extractReplayTitle StateFlow and send the page's players back for the history
-    LaunchedEffect(viewModel) {
-        viewModel.extractReplayTitle.collectLatest { event ->
-            event?.getValue()?.let {
-                webView?.evaluateJavascript(ReplayTitleScript.GET) { result ->
-                    viewModel.onUserInput(
-                        ReplayViewerViewModel.UserInput.OnReplayTitleExtracted(result)
-                    )
-                }
-            }
-        }
-    }
-
-    // Observe the scanViewPanel StateFlow and send back whether #view is open, and its title
-    LaunchedEffect(viewModel) {
-        viewModel.scanViewPanel.collectLatest { event ->
-            event?.getValue()?.let {
-                webView?.evaluateJavascript(ViewPanelScript.GET) { result ->
-                    viewModel.onUserInput(
-                        ReplayViewerViewModel.UserInput.OnViewPanelScanned(result)
-                    )
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(viewModel) {
-        viewModel.closeViewPanel.collectLatest { event ->
-            event?.getValue()?.let {
-                webView?.evaluateJavascript(ViewPanelScript.CLOSE, null)
-            }
-        }
-    }
+    ReplayViewerWebViewEffects(viewModel) { webView }
 
     ReplayViewerScreenUi(
         writtenUrl = writtenUrl,
@@ -463,8 +391,6 @@ private fun ReplayViewerLandscapeLayout(
 
 // Board area of the reference screen (572 x 368 dp): to be checked on a real replay.
 private const val LANDSCAPE_BOARD_ASPECT_RATIO = 572f / 368f
-
-
 
 private const val PORTRAIT_DEVICE = "spec:width=390dp,height=844dp,orientation=portrait"
 private const val LANDSCAPE_DEVICE = "spec:width=844dp,height=390dp,orientation=landscape"

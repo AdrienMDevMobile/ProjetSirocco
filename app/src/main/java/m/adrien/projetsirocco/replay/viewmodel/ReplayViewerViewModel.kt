@@ -55,6 +55,8 @@ class ReplayViewerViewModel(
     private var titleExtractionUrl: String? = null
 
     private var viewPanelScanJob: Job? = null
+    private var isViewPanelScanWanted = false
+    private var isInBackground = false
 
     val writtenUrl: StateFlow<String>
         get() = _writtenUrl
@@ -94,6 +96,15 @@ class ReplayViewerViewModel(
     val closeViewPanel: StateFlow<SingleLiveEvent<Unit>?>
         get() = _closeViewPanel
     private val _closeViewPanel = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
+
+    // Asks the screen to pause the WebView; true: click duelingbook's pause button first.
+    val pauseWebView: StateFlow<SingleLiveEvent<Boolean>?>
+        get() = _pauseWebView
+    private val _pauseWebView = MutableStateFlow<SingleLiveEvent<Boolean>?>(null)
+
+    val resumeWebView: StateFlow<SingleLiveEvent<Unit>?>
+        get() = _resumeWebView
+    private val _resumeWebView = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
 
     val replayControlBoardUiState: StateFlow<ReplayControlBoardUiState>
         get() = _replayControlBoardUiState
@@ -137,6 +148,8 @@ class ReplayViewerViewModel(
             UserInput.OnOpenSearch -> onOpenSearch()
             UserInput.OnCloseSearch -> onCloseSearch()
             UserInput.OnRefresh -> onRefresh()
+            UserInput.OnAppInBackground -> onAppInBackground()
+            UserInput.OnAppInForeground -> onAppInForeground()
             UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
             is UserInput.OnReplayTitleExtracted -> onReplayTitleExtracted(input.rawResult)
             is UserInput.OnViewPanelScanned -> setViewPanelTitle(ViewPanelScript.parseResult(input.rawResult))
@@ -193,6 +206,20 @@ class ReplayViewerViewModel(
         }
     }
 
+    private fun onAppInBackground() {
+        isInBackground = true
+        setAutoPlay(false)
+        viewPanelScanJob?.cancel()
+        viewPanelScanJob = null
+        _pauseWebView.value = SingleLiveEvent(_replayControlBoardUiState.value.isReplayLoaded)
+    }
+
+    private fun onAppInForeground() {
+        isInBackground = false
+        _resumeWebView.value = SingleLiveEvent(Unit)
+        if (isViewPanelScanWanted) launchViewPanelScan()
+    }
+
     private fun onRefresh() {
         setAutoPlay(false)
         setReplayLoaded(false)
@@ -208,7 +235,14 @@ class ReplayViewerViewModel(
     }
 
     private fun startViewPanelScan() {
+        isViewPanelScanWanted = true
+        launchViewPanelScan()
+    }
+
+    // In background, the scan waits for onAppInForeground.
+    private fun launchViewPanelScan() {
         viewPanelScanJob?.cancel()
+        if (isInBackground) return
         viewPanelScanJob = viewModelScope.launch {
             while (true) {
                 _scanViewPanel.value = SingleLiveEvent(Unit)
@@ -366,6 +400,8 @@ class ReplayViewerViewModel(
         object OnOpenSearch : UserInput
         object OnCloseSearch : UserInput
         object OnRefresh : UserInput
+        object OnAppInBackground : UserInput
+        object OnAppInForeground : UserInput
         object OnPageFinishedLoading : UserInput
         // Raw evaluateJavascript result of ReplayTitleScript.GET (JSON-encoded string).
         class OnReplayTitleExtracted(val rawResult: String?) : UserInput

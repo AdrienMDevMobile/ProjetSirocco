@@ -1,9 +1,10 @@
 package m.adrien.projetsirocco.replay.script
 
+import android.webkit.ValueCallback
 import android.webkit.WebView
-fun injectAction(webView: WebView?, replayAction: String) {
+fun injectAction(webView: WebView?, replayAction: String, onDone: (() -> Unit)? = null) {
     webView?.evaluateJavascript(
         "document.getElementById('$replayAction').click();",
-        null
+        onDone?.let { done -> ValueCallback<String> { done() } }
     )
 }
