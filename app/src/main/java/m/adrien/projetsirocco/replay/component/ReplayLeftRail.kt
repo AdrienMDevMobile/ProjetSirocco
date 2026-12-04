@@ -13,7 +13,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,7 +46,8 @@ fun ReplayLeftRail(
     controlUiState: ReplayControlBoardUiState,
     onHome: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onRefresh: () -> Unit,
+    isSearchOpen: Boolean,
+    onToggleSearch: () -> Unit,
     onClick: (ReplayAction) -> Unit,
     modifier: Modifier = Modifier,
     showControls: Boolean = true,
@@ -84,14 +86,25 @@ fun ReplayLeftRail(
                 isEnabled = favoriteUiState.isEnabled,
                 onToggle = onToggleFavorite,
             )
-            TopBarButton(
-                icon = Icons.Default.Refresh,
-                iconSize = 20.dp,
-                contentDescription = stringResource(R.string.refresh_icon_description),
-                background = ReplayAccent,
-                tint = Color.White,
-                onClick = onRefresh,
-            )
+            if (isSearchOpen) {
+                TopBarButton(
+                    icon = Icons.Default.Close,
+                    iconSize = 20.dp,
+                    contentDescription = stringResource(R.string.replay_search_cancel_description),
+                    background = ReplaySurface3,
+                    tint = ReplayText,
+                    onClick = onToggleSearch,
+                )
+            } else {
+                TopBarButton(
+                    icon = Icons.Default.Search,
+                    iconSize = 22.dp,
+                    contentDescription = stringResource(R.string.replay_search_description),
+                    background = ReplayAccent,
+                    tint = Color.White,
+                    onClick = onToggleSearch,
+                )
+            }
         }
         if (showControls) {
             HandsSelector(
@@ -127,7 +140,28 @@ fun PreviewReplayLeftRail() {
             ),
             onHome = {},
             onToggleFavorite = {},
-            onRefresh = {},
+            isSearchOpen = false,
+            onToggleSearch = {},
+            onClick = {},
+            modifier = Modifier.height(390.dp),
+        )
+    }
+}
+
+@Preview(heightDp = 390)
+@Composable
+fun PreviewReplayLeftRailSearchOpen() {
+    ProjetSiroccoTheme {
+        ReplayLeftRail(
+            favoriteUiState = ReplayFavoriteUiState(isEnabled = true),
+            controlUiState = ReplayControlBoardUiState(
+                isAutoPlayOn = false,
+                isReplayLoaded = true,
+            ),
+            onHome = {},
+            onToggleFavorite = {},
+            isSearchOpen = true,
+            onToggleSearch = {},
             onClick = {},
             modifier = Modifier.height(390.dp),
         )

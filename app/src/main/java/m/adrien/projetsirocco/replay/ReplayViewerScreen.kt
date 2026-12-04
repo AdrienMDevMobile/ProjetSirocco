@@ -14,7 +14,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import m.adrien.projetsirocco.replay.component.FloatingUrlBar
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
@@ -208,11 +212,13 @@ fun ReplayViewerScreenUiAroundWebView(
 
     if (isLandscape) {
         ReplayViewerLandscapeLayout(
+            writtenUrl = writtenUrl,
             currentUrl = currentUrl,
             replayControlBoardUiState = replayControlBoardUiState,
             favoriteUiState = favoriteUiState,
             onToggleFavorite = onToggleFavorite,
-            onRefresh = onRefresh,
+            onEditUrl = onEditUrl,
+            onSearch = onSearch,
             onReplayActionClick = onReplayActionClick,
             onHome = onHome,
             board = board,
@@ -309,17 +315,27 @@ private fun ReplayViewerPortraitLayout(
 
 @Composable
 private fun ReplayViewerLandscapeLayout(
+    writtenUrl: String,
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
     favoriteUiState: ReplayFavoriteUiState,
     onToggleFavorite: () -> Unit,
-    onRefresh: () -> Unit,
+    onEditUrl: (String) -> Unit,
+    onSearch: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onHome: () -> Unit,
     board: @Composable (String, Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hasUrl = !currentUrl.isNullOrBlank()
+    var isSearchOpen by rememberSaveable { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val closeSearch = {
+        keyboardController?.hide()
+        isSearchOpen = false
+    }
+
+    BackHandler(enabled = isSearchOpen) { closeSearch() }
 
     Row(
         modifier = modifier
@@ -331,7 +347,8 @@ private fun ReplayViewerLandscapeLayout(
             controlUiState = replayControlBoardUiState,
             onHome = onHome,
             onToggleFavorite = onToggleFavorite,
-            onRefresh = onRefresh,
+            isSearchOpen = isSearchOpen,
+            onToggleSearch = { if (isSearchOpen) closeSearch() else isSearchOpen = true },
             onClick = onReplayActionClick,
             showControls = hasUrl,
         )
@@ -357,6 +374,20 @@ private fun ReplayViewerLandscapeLayout(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 14.dp),
+                )
+            }
+            if (isSearchOpen) {
+                FloatingUrlBar(
+                    url = writtenUrl,
+                    onValidate = { url ->
+                        onEditUrl(url)
+                        onSearch()
+                        isSearchOpen = false
+                    },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(12.dp),
                 )
             }
         }

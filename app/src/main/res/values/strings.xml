@@ -18,6 +18,8 @@
     <string name="next_game_hold_hint">Maintenez enfoncé pour passer à la partie suivante</string>
     <string name="load_db_warning">Please load a DB link</string>
     <string name="validate_url_icon_description">Validate url</string>
+    <string name="replay_search_description">Search a replay</string>
+    <string name="replay_search_cancel_description">Cancel search</string>
     <string name="refresh_icon_description">Reload</string>
     <string name="replay_home_description">Home</string>
     <string name="replay_favorite_add">Add to favorites</string>
