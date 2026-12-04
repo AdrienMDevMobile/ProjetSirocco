@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.movableContentOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import m.adrien.projetsirocco.replay.component.FloatingUrlBar
 import androidx.compose.runtime.rememberUpdatedState
@@ -71,6 +70,7 @@ fun ReplayViewerScreen(
 ) {
     val writtenUrl by viewModel.writtenUrl.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
+    val isSearchOpen by viewModel.isSearchOpen.collectAsState()
     var webView by remember { mutableStateOf<WebView?>(null) }
 
     val replayControlBoardUiState by viewModel.replayControlBoardUiState.collectAsState()
@@ -128,6 +128,7 @@ fun ReplayViewerScreen(
         currentUrl = currentUrl,
         replayControlBoardUiState = replayControlBoardUiState,
         favoriteUiState = favoriteUiState,
+        isSearchOpen = isSearchOpen,
         defineWebView = { wv ->
             webView = wv
         },
@@ -136,6 +137,12 @@ fun ReplayViewerScreen(
         },
         onSearch = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnSearch)
+        },
+        onOpenSearch = {
+            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnOpenSearch)
+        },
+        onCloseSearch = {
+            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnCloseSearch)
         },
         onRefresh = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnRefresh)
@@ -160,9 +167,12 @@ fun ReplayViewerScreenUi(
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
     favoriteUiState: ReplayFavoriteUiState,
+    isSearchOpen: Boolean,
     defineWebView: (WebView) -> Unit,
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onCloseSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onPageFinished: () -> Unit,
@@ -175,9 +185,12 @@ fun ReplayViewerScreenUi(
         currentUrl = currentUrl,
         replayControlBoardUiState = replayControlBoardUiState,
         favoriteUiState = favoriteUiState,
+        isSearchOpen = isSearchOpen,
         onToggleFavorite = onToggleFavorite,
         onEditUrl = onEditUrl,
         onSearch = onSearch,
+        onOpenSearch = onOpenSearch,
+        onCloseSearch = onCloseSearch,
         onRefresh = onRefresh,
         onReplayActionClick = onReplayActionClick,
         onHome = onHome,
@@ -193,9 +206,12 @@ fun ReplayViewerScreenUiAroundWebView(
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
     favoriteUiState: ReplayFavoriteUiState,
+    isSearchOpen: Boolean,
     onToggleFavorite: () -> Unit,
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onCloseSearch: () -> Unit,
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onHome: () -> Unit,
@@ -216,9 +232,12 @@ fun ReplayViewerScreenUiAroundWebView(
             currentUrl = currentUrl,
             replayControlBoardUiState = replayControlBoardUiState,
             favoriteUiState = favoriteUiState,
+            isSearchOpen = isSearchOpen,
             onToggleFavorite = onToggleFavorite,
             onEditUrl = onEditUrl,
             onSearch = onSearch,
+            onOpenSearch = onOpenSearch,
+            onCloseSearch = onCloseSearch,
             onReplayActionClick = onReplayActionClick,
             onHome = onHome,
             board = board,
@@ -319,20 +338,22 @@ private fun ReplayViewerLandscapeLayout(
     currentUrl: String?,
     replayControlBoardUiState: ReplayControlBoardUiState,
     favoriteUiState: ReplayFavoriteUiState,
+    isSearchOpen: Boolean,
     onToggleFavorite: () -> Unit,
     onEditUrl: (String) -> Unit,
     onSearch: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onCloseSearch: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onHome: () -> Unit,
     board: @Composable (String, Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hasUrl = !currentUrl.isNullOrBlank()
-    var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val closeSearch = {
         keyboardController?.hide()
-        isSearchOpen = false
+        onCloseSearch()
     }
 
     BackHandler(enabled = isSearchOpen) { closeSearch() }
@@ -348,7 +369,7 @@ private fun ReplayViewerLandscapeLayout(
             onHome = onHome,
             onToggleFavorite = onToggleFavorite,
             isSearchOpen = isSearchOpen,
-            onToggleSearch = { if (isSearchOpen) closeSearch() else isSearchOpen = true },
+            onToggleSearch = { if (isSearchOpen) closeSearch() else onOpenSearch() },
             onClick = onReplayActionClick,
             showControls = hasUrl,
         )
@@ -379,11 +400,8 @@ private fun ReplayViewerLandscapeLayout(
             if (isSearchOpen) {
                 FloatingUrlBar(
                     url = writtenUrl,
-                    onValidate = { url ->
-                        onEditUrl(url)
-                        onSearch()
-                        isSearchOpen = false
-                    },
+                    onEditUrl = onEditUrl,
+                    onSearch = onSearch,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
@@ -427,8 +445,11 @@ fun PreviewReplayViewer() {
                 isAddedMessageVisible = true,
             ),
             onToggleFavorite = {},
+            isSearchOpen = false,
             onEditUrl = {},
             onSearch = {},
+            onOpenSearch = {},
+            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},
@@ -448,8 +469,11 @@ fun PreviewReplayViewerLoading() {
             replayControlBoardUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
             favoriteUiState = ReplayFavoriteUiState(isEnabled = true),
             onToggleFavorite = {},
+            isSearchOpen = false,
             onEditUrl = {},
             onSearch = {},
+            onOpenSearch = {},
+            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},
@@ -471,8 +495,11 @@ fun PreviewReplayViewerNoUrl() {
             ),
             favoriteUiState = ReplayFavoriteUiState(),
             onToggleFavorite = {},
+            isSearchOpen = false,
             onEditUrl = {},
             onSearch = {},
+            onOpenSearch = {},
+            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},
@@ -503,8 +530,11 @@ fun PreviewReplayViewerLandscape() {
                 isAddedMessageVisible = true,
             ),
             onToggleFavorite = {},
+            isSearchOpen = false,
             onEditUrl = {},
             onSearch = {},
+            onOpenSearch = {},
+            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},
@@ -524,8 +554,38 @@ fun PreviewReplayViewerLandscapeLoading() {
             replayControlBoardUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
             favoriteUiState = ReplayFavoriteUiState(isEnabled = true),
             onToggleFavorite = {},
+            isSearchOpen = false,
             onEditUrl = {},
             onSearch = {},
+            onOpenSearch = {},
+            onCloseSearch = {},
+            onRefresh = {},
+            onReplayActionClick = {},
+            onHome = {},
+        ) { _, modifier ->
+            Box(modifier = modifier.background(PreviewBoardColor))
+        }
+    }
+}
+
+@Preview(device = LANDSCAPE_DEVICE)
+@Composable
+fun PreviewReplayViewerLandscapeSearchOpen() {
+    ProjetSiroccoTheme {
+        ReplayViewerScreenUiAroundWebView(
+            writtenUrl = "https://www.duelingbook.com/replay?id=1205463-84631138",
+            currentUrl = "https://www.duelingbook.com/replay?id=1205463-84631138",
+            replayControlBoardUiState = ReplayControlBoardUiState(
+                isAutoPlayOn = false,
+                isReplayLoaded = true,
+            ),
+            favoriteUiState = ReplayFavoriteUiState(isEnabled = true),
+            onToggleFavorite = {},
+            isSearchOpen = true,
+            onEditUrl = {},
+            onSearch = {},
+            onOpenSearch = {},
+            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},
@@ -545,8 +605,11 @@ fun PreviewReplayViewerLandscapeNoUrl() {
             replayControlBoardUiState = ReplayControlBoardUiState(isAutoPlayOn = false),
             favoriteUiState = ReplayFavoriteUiState(),
             onToggleFavorite = {},
+            isSearchOpen = false,
             onEditUrl = {},
             onSearch = {},
+            onOpenSearch = {},
+            onCloseSearch = {},
             onRefresh = {},
             onReplayActionClick = {},
             onHome = {},

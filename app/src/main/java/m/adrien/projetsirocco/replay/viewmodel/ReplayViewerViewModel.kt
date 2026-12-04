@@ -57,6 +57,10 @@ class ReplayViewerViewModel(
         get() = _writtenUrl
     private val _writtenUrl = MutableStateFlow("")
 
+    val isSearchOpen: StateFlow<Boolean>
+        get() = _isSearchOpen
+    private val _isSearchOpen = MutableStateFlow(false)
+
     val currentUrl: StateFlow<String?>
         get() = _currentUrl
     private val _currentUrl: MutableStateFlow<String?> = MutableStateFlow(null)
@@ -117,6 +121,8 @@ class ReplayViewerViewModel(
             is UserInput.OnReplayAction -> onReplayAction(input.action)
             is UserInput.OnWriteUrl -> onWriteUrl(input.newUrl)
             UserInput.OnSearch -> onSearch()
+            UserInput.OnOpenSearch -> onOpenSearch()
+            UserInput.OnCloseSearch -> onCloseSearch()
             UserInput.OnRefresh -> onRefresh()
             UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
             is UserInput.OnReplayTitleExtracted -> onReplayTitleExtracted(input.rawResult)
@@ -148,7 +154,19 @@ class ReplayViewerViewModel(
         isFavoriteAddedMessageVisible.value = false
     }
 
+    private fun onOpenSearch() {
+        _writtenUrl.value = _currentUrl.value.orEmpty()
+        _isSearchOpen.value = true
+    }
+
+    // Cancelling leaves the loaded url untouched.
+    private fun onCloseSearch() {
+        _writtenUrl.value = _currentUrl.value.orEmpty()
+        _isSearchOpen.value = false
+    }
+
     private fun onSearch() {
+        _isSearchOpen.value = false
         val url = _writtenUrl.value
         if (url.hasDBReplayUrl()) {
             // Validating the already loaded replay again isn't a new visit.
@@ -308,6 +326,8 @@ class ReplayViewerViewModel(
         class OnReplayAction(val action: ReplayAction) : UserInput
         class OnWriteUrl(val newUrl: String) : UserInput
         object OnSearch : UserInput
+        object OnOpenSearch : UserInput
+        object OnCloseSearch : UserInput
         object OnRefresh : UserInput
         object OnPageFinishedLoading : UserInput
         // Raw evaluateJavascript result of ReplayTitleScript.GET (JSON-encoded string).

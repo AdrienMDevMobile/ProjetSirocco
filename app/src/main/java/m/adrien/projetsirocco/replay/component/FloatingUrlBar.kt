@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -52,21 +53,24 @@ import m.adrien.projetsirocco.ui.theme.ReplaySurface3
 import m.adrien.projetsirocco.ui.theme.ReplayText
 
 // Landscape url search: opens focused with the whole url selected, so typing replaces it.
-// The text stays local until validated: cancelling leaves the loaded url untouched.
 @Composable
 fun FloatingUrlBar(
     url: String,
-    onValidate: (String) -> Unit,
+    onEditUrl: (String) -> Unit,
+    onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(18.dp)
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-    var fieldValue by remember { mutableStateOf(TextFieldValue(url, TextRange(0, url.length))) }
+    var fieldValue by remember { mutableStateOf(TextFieldValue(url)) }
+    // Focusing is followed by a selection-only change placing the cursor:
+    // this flag absorbs it so the "select all" survives.
+    var selectAllPending by remember { mutableStateOf(false) }
     val textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = ReplayText)
     val validate = {
         keyboardController?.hide()
-        onValidate(fieldValue.text)
+        onSearch()
     }
 
     LaunchedEffect(Unit) {
@@ -86,11 +90,29 @@ fun FloatingUrlBar(
     ) {
         BasicTextField(
             value = fieldValue,
-            onValueChange = { fieldValue = it },
+            onValueChange = { newValue ->
+                if (selectAllPending && newValue.text == fieldValue.text) {
+                    fieldValue = newValue.copy(selection = TextRange(0, newValue.text.length))
+                } else {
+                    fieldValue = newValue
+                    if (newValue.text != url) onEditUrl(newValue.text)
+                }
+                selectAllPending = false
+            },
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = TopBarButtonSize)
-                .focusRequester(focusRequester),
+                .focusRequester(focusRequester)
+                .onFocusChanged {
+                    if (it.isFocused) {
+                        fieldValue = fieldValue.copy(
+                            selection = TextRange(0, fieldValue.text.length)
+                        )
+                        selectAllPending = true
+                    } else {
+                        selectAllPending = false
+                    }
+                },
             textStyle = textStyle,
             singleLine = true,
             cursorBrush = SolidColor(ReplayText),
@@ -143,7 +165,8 @@ fun PreviewFloatingUrlBar() {
         ) {
             FloatingUrlBar(
                 url = "https://www.duelingbook.com/replay?id=1205463-84631138",
-                onValidate = {},
+                onEditUrl = {},
+                onSearch = {},
                 modifier = Modifier.fillMaxWidth(),
             )
         }
