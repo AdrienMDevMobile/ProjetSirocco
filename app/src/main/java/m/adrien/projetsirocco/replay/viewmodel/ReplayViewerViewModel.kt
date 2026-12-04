@@ -28,6 +28,7 @@ import m.adrien.projetsirocco.history.data.replayHistoryKey
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
+import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
 import m.adrien.projetsirocco.shared.SingleLiveEvent
@@ -52,6 +53,8 @@ class ReplayViewerViewModel(
 
     private var titleExtractionJob: Job? = null
     private var titleExtractionUrl: String? = null
+
+    private var viewPanelScanJob: Job? = null
 
     val writtenUrl: StateFlow<String>
         get() = _writtenUrl
@@ -81,6 +84,16 @@ class ReplayViewerViewModel(
     val extractReplayTitle: StateFlow<SingleLiveEvent<Unit>?>
         get() = _extractReplayTitle
     private val _extractReplayTitle = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
+
+    // Asks the screen to run ViewPanelScript and send back the result as OnViewPanelScanned.
+    val scanViewPanel: StateFlow<SingleLiveEvent<Unit>?>
+        get() = _scanViewPanel
+    private val _scanViewPanel = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
+
+    // Asks the screen to run ViewPanelScript.CLOSE.
+    val closeViewPanel: StateFlow<SingleLiveEvent<Unit>?>
+        get() = _closeViewPanel
+    private val _closeViewPanel = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
 
     val replayControlBoardUiState: StateFlow<ReplayControlBoardUiState>
         get() = _replayControlBoardUiState
@@ -126,6 +139,7 @@ class ReplayViewerViewModel(
             UserInput.OnRefresh -> onRefresh()
             UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
             is UserInput.OnReplayTitleExtracted -> onReplayTitleExtracted(input.rawResult)
+            is UserInput.OnViewPanelScanned -> setViewPanelTitle(ViewPanelScript.parseResult(input.rawResult))
             UserInput.OnToggleFavorite -> onToggleFavorite()
         }
     }
@@ -190,6 +204,22 @@ class ReplayViewerViewModel(
         // WebView's script state always matches what the toggle button shows.
         _runHideOpponentStatsScript.value = SingleLiveEvent(hideOpponentStatsOn)
         startTitleExtraction()
+        startViewPanelScan()
+    }
+
+    private fun startViewPanelScan() {
+        viewPanelScanJob?.cancel()
+        viewPanelScanJob = viewModelScope.launch {
+            while (true) {
+                _scanViewPanel.value = SingleLiveEvent(Unit)
+                delay(VIEW_PANEL_SCAN_DELAY_MS.milliseconds)
+            }
+        }
+    }
+
+    private fun setViewPanelTitle(title: String?) {
+        _replayControlBoardUiState.value =
+            _replayControlBoardUiState.value.copy(viewPanelTitle = title)
     }
 
     private fun recordVisit(url: String) {
@@ -247,6 +277,12 @@ class ReplayViewerViewModel(
 
             ReplayAction.SHOW_NEXT_GAME_HINT -> showNextGameHint()
 
+            // Hidden right away; the next scan shows it again if the panel stays open.
+            ReplayAction.CLOSE_VIEW -> {
+                setViewPanelTitle(null)
+                _closeViewPanel.value = SingleLiveEvent(Unit)
+            }
+
             ReplayAction.NEXT_GAME -> {
                 hideNextGameHint()
                 injectAction(action)
@@ -260,6 +296,7 @@ class ReplayViewerViewModel(
         if (!loaded) {
             hideNextGameHint()
             hideFavoriteAddedMessage()
+            setViewPanelTitle(null)
         }
         _replayControlBoardUiState.value =
             _replayControlBoardUiState.value.copy(isReplayLoaded = loaded)
@@ -332,6 +369,8 @@ class ReplayViewerViewModel(
         object OnPageFinishedLoading : UserInput
         // Raw evaluateJavascript result of ReplayTitleScript.GET (JSON-encoded string).
         class OnReplayTitleExtracted(val rawResult: String?) : UserInput
+        // Raw evaluateJavascript result of ViewPanelScript.GET.
+        class OnViewPanelScanned(val rawResult: String?) : UserInput
         object OnToggleFavorite : UserInput
     }
 
@@ -342,6 +381,7 @@ class ReplayViewerViewModel(
         private const val FAVORITE_ADDED_MESSAGE_MS = 2000
         private const val TITLE_EXTRACTION_ATTEMPTS = 10
         private const val TITLE_EXTRACTION_RETRY_DELAY_MS = 1000
+        private const val VIEW_PANEL_SCAN_DELAY_MS = 500
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {

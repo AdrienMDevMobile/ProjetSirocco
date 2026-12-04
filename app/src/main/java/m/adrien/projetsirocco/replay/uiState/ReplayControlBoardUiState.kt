@@ -10,4 +10,6 @@ data class ReplayControlBoardUiState(
     // False while duel.js is still loading the replay: the board is hidden and inactive.
     val isReplayLoaded: Boolean = false,
     val isNextGameHintVisible: Boolean = false,
+    // Title of duelingbook's #view panel, null while the panel is hidden.
+    val viewPanelTitle: String? = null,
 )

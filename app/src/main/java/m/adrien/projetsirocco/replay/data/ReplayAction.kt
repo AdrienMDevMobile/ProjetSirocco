@@ -12,6 +12,7 @@ sealed interface ReplayAction {
     object SHOW_BOTH: ReplayAction
     object AUTO_PLAY: ReplayAction
     object TOGGLE_HIDE_OPPONENT_STATS: ReplayAction
+    object CLOSE_VIEW: ReplayAction
 }
 
 fun ReplayAction.toJsonButtonId(): String = when(this){
@@ -26,4 +27,5 @@ fun ReplayAction.toJsonButtonId(): String = when(this){
     ReplayAction.PLAY -> "play_btn"
     ReplayAction.SHOW_BOTH -> "show2_rb"
     ReplayAction.SHOW_HAND -> "show1_rb"
+    ReplayAction.CLOSE_VIEW -> throw Error("No json button id for closing the view panel")
 }

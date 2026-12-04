@@ -25,6 +25,8 @@
     <string name="replay_favorite_add">Add to favorites</string>
     <string name="replay_favorite_remove">Remove from favorites</string>
     <string name="replay_favorite_added">Added to favorites</string>
+    <string name="close_view">Fermer</string>
+    <string name="close_view_with_title">Fermer %1$s</string>
     <string name="replay_section_hands">Hands</string>
     <string name="hide_opponent_stats_text">Hide stats</string>
     <string name="hide_opponent_stats_on_description">Opponent face-down stats hidden, turn it off</string>
