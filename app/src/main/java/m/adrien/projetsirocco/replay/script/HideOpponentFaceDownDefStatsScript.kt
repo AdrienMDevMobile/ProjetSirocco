@@ -1,7 +1,6 @@
 package m.adrien.projetsirocco.replay.script
 
-// Version embarquée du script scripts/duelingbook/hide-opponent-facedown-def-stats.js
-// (à maintenir en parallèle). Masque la fuite d'ATK/DEF des monstres adverses
+// Masque la fuite d'ATK/DEF des monstres adverses
 // posés face cachée en défense dans #field_stats (#om1_txt..#om5_txt) — la
 // carte elle-même est bien cachée (.cardfront en display:none), mais ce
 // panneau affiche quand même le texte "ATK/DEF" réel.
