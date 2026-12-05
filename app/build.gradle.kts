@@ -41,6 +41,13 @@ android {
     lint {
         warningsAsErrors = true
         abortOnError = true
+        // A new AGP, library or SDK release must not break the build without a code change.
+        disable += setOf(
+            "GradleDependency",
+            "AndroidGradlePluginVersion",
+            "NewerVersionAvailable",
+            "OldTargetApi",
+        )
     }
 }
 
