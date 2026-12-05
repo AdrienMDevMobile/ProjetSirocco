@@ -1,0 +1,177 @@
+package m.adrien.projetsirocco.replay.viewmodel
+
+import androidx.lifecycle.SavedStateHandle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import m.adrien.projetsirocco.history.data.FakeHistoryDataStore
+import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
+import m.adrien.projetsirocco.replay.data.ReplayAction
+import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
+import m.adrien.projetsirocco.replay.viewmodel.ReplayViewerViewModel.UserInput
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+// Drives the virtual clock by hand instead of runTest, which would wait on the view panel scan:
+// it loops forever once a page has loaded.
+@OptIn(ExperimentalCoroutinesApi::class)
+class ReplayViewerViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private val scheduler = dispatcher.scheduler
+    private val replayId = "1205463-84631138"
+    private val url = "https://www.duelingbook.com/replay?id=$replayId"
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun viewModel(replayUrl: String = url) = ReplayViewerViewModel(
+        savedStateHandle = SavedStateHandle(mapOf("replayId" to replayUrl)),
+        historyRepository = ReplayHistoryRepository(FakeHistoryDataStore()),
+    )
+
+    private fun loadedViewModel(): ReplayViewerViewModel = viewModel().apply {
+        onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+        onUserInput(UserInput.OnReplayTitleExtracted("\"A vs B\""))
+        scheduler.runCurrent()
+    }
+
+    private val ReplayViewerViewModel.isReplayLoaded
+        get() = replayControlBoardUiState.value.isReplayLoaded
+
+    @Test
+    fun httpOrSchemelessUrl_isLoadedOverHttps() {
+        assertEquals(url, viewModel(url.replace("https://", "http://")).currentUrl.value)
+        assertEquals(url, viewModel(url.removePrefix("https://")).currentUrl.value)
+    }
+
+    @Test
+    fun actionBeforeLoad_isIgnored() {
+        val viewModel = viewModel()
+
+        viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.Play))
+
+        assertNull(viewModel.injectAction.value)
+    }
+
+    @Test
+    fun actionAfterLoad_injectsItsButtonId() {
+        val viewModel = loadedViewModel()
+
+        viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.NextPlay))
+
+        assertEquals("next_btn", viewModel.injectAction.value?.getValue())
+    }
+
+    @Test
+    fun actionsWithoutDomId_neverReachInjection() {
+        val viewModel = loadedViewModel()
+
+        listOf(
+            ReplayAction.ToggleHideOpponentStats,
+            ReplayAction.ShowNextGameHint,
+            ReplayAction.CloseView,
+        ).forEach { viewModel.onUserInput(UserInput.OnReplayAction(it)) }
+
+        assertNull(viewModel.injectAction.value)
+    }
+
+    @Test
+    fun closeView_hidesTitleAndClosesPanel() {
+        val viewModel = loadedViewModel()
+        viewModel.onUserInput(UserInput.OnViewPanelScanned("\"Graveyard\""))
+        assertEquals("Graveyard", viewModel.replayControlBoardUiState.value.viewPanelTitle)
+
+        viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.CloseView))
+
+        assertNull(viewModel.replayControlBoardUiState.value.viewPanelTitle)
+        assertNotNull(viewModel.closeViewPanel.value)
+    }
+
+    @Test
+    fun extractionGivesUp_unlocksBoardWithReplayId() {
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+
+        scheduler.advanceTimeBy(10_001)
+        scheduler.runCurrent()
+
+        assertTrue(viewModel.isReplayLoaded)
+        assertEquals(ReplayTitleUiState.NotFound(replayId), viewModel.replayTitle.value)
+    }
+
+    @Test
+    fun refresh_stopsAutoPlayAndLocksBoard() {
+        val viewModel = loadedViewModel()
+        viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.AutoPlay))
+        assertTrue(viewModel.replayControlBoardUiState.value.isAutoPlayOn)
+
+        viewModel.onUserInput(UserInput.OnRefresh)
+
+        assertFalse(viewModel.replayControlBoardUiState.value.isAutoPlayOn)
+        assertFalse(viewModel.isReplayLoaded)
+    }
+
+    @Test
+    fun refresh_dropsLateTitleFromPreviousPage() {
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        viewModel.onUserInput(UserInput.OnRefresh)
+        viewModel.onUserInput(UserInput.OnReplayTitleExtracted("\"A vs B\""))
+
+        assertFalse(viewModel.isReplayLoaded)
+        assertEquals(ReplayTitleUiState.Loading, viewModel.replayTitle.value)
+    }
+
+    @Test
+    fun refreshedThenHidden_extractsAgainWhenVisible() {
+        val viewModel = loadedViewModel()
+        viewModel.onUserInput(UserInput.OnRefresh)
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+        viewModel.onUserInput(UserInput.OnScreenHidden)
+        val lastRequest = viewModel.extractReplayTitle.value
+
+        viewModel.onUserInput(UserInput.OnScreenVisible)
+        scheduler.runCurrent()
+
+        assertNotSame(lastRequest, viewModel.extractReplayTitle.value)
+    }
+
+    @Test
+    fun pageFinishedWhileHidden_waitsUntilVisible() {
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnScreenHidden)
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+
+        scheduler.advanceTimeBy(20_000)
+        scheduler.runCurrent()
+
+        assertNull(viewModel.extractReplayTitle.value)
+        assertFalse(viewModel.isReplayLoaded)
+
+        viewModel.onUserInput(UserInput.OnScreenVisible)
+        scheduler.runCurrent()
+
+        assertNotNull(viewModel.extractReplayTitle.value)
+    }
+}
