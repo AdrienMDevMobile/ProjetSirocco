@@ -1,0 +1,8 @@
+#!/bin/sh
+# Enable once per clone: git config core.hooksPath .githooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if ! ./gradlew testDebugUnitTest lint --quiet; then
+    echo "pre-commit: testDebugUnitTest or lint failed, commit aborted." >&2
+    exit 1
+fi
