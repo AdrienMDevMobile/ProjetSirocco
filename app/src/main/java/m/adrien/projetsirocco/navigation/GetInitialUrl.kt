@@ -1,24 +1,17 @@
 package m.adrien.projetsirocco.navigation
 
 import android.content.Intent
+import m.adrien.projetsirocco.navigation.DBUrls.DB_REPLAY_URL
 
-// Extract the initial replay URL from the activity's intent (deep link or shared URL), or a
-// fixed replay URL during instrumented tests so UI tests have a stable, known replay to run
-// against.
-fun getInitialUrl(intent: Intent?): String {
-    /*if (loadHardCodedUrl()) {
-        return "https://www.duelingbook.com/replay?id=1205463-84669936"
-    }*/
+// Replay URL from a duelingbook link (VIEW) or from shared text (SEND); "" when there is none.
+fun getInitialUrl(intent: Intent?): String = when {
+    intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("text/plain") == true ->
+        extractReplayUrl(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
 
-    return when {
-        intent?.action == Intent.ACTION_SEND && intent.type == "text/plain" ->
-            // Handle shared text (URL from share menu)
-            intent.getStringExtra(Intent.EXTRA_TEXT) ?: ""
-
-        else ->
-            // Handle deep links
-            intent?.data?.toString() ?: ""
-    }
+    else -> intent?.data?.toString().orEmpty()
 }
 
-//fun loadHardCodedUrl() = false
+private val REPLAY_URL_REGEX = Regex("(https?://)?" + Regex.escape(DB_REPLAY_URL) + "\\S*")
+
+// Share sheets often add words around the link.
+fun extractReplayUrl(text: String): String = REPLAY_URL_REGEX.find(text)?.value ?: text.trim()

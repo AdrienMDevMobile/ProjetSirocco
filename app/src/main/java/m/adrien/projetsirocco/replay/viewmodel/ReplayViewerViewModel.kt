@@ -22,6 +22,7 @@ import m.adrien.projetsirocco.SiroccoApplication
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
 import m.adrien.projetsirocco.history.data.dbReplayId
 import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
+import m.adrien.projetsirocco.history.data.normalizedDBReplayUrl
 import m.adrien.projetsirocco.history.data.replayHistoryKey
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
@@ -114,8 +115,10 @@ class ReplayViewerViewModel(
 
     init {
         if (defaultUrl?.hasDBReplayUrl() ?: false) {
-            currentUrl.value = defaultUrl
-            recordVisit(defaultUrl)
+            // https:// always: cleartext http is blocked, and loadUrl needs a scheme.
+            val url = defaultUrl.normalizedDBReplayUrl()
+            currentUrl.value = url
+            recordVisit(url)
         }
     }
 

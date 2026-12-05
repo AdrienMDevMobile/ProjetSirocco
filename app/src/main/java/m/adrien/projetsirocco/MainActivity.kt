@@ -38,7 +38,9 @@ class MainActivity : ComponentActivity() {
                 ) {
                     composable<Home> {
                         HomeScreen(
-                            onOpenReplay = { navController.navigate(ReplayViewer(it)) },
+                            onOpenReplay = {
+                                navController.navigate(ReplayViewer(it)) { launchSingleTop = true }
+                            },
                             onOpenHistory = {
                                 navController.navigate(ReplayHistory) { launchSingleTop = true }
                             },
@@ -81,7 +83,8 @@ class MainActivity : ComponentActivity() {
         @Serializable
         object Home
 
-        // value key used in ReplayViewerViewModel
+        // replayId holds the replay URL; ReplayViewerViewModel reads it from SavedStateHandle
+        // under this exact name.
         @Serializable
         data class ReplayViewer(val replayId: String)
 

@@ -15,7 +15,7 @@
         android:theme="@style/Theme.ProjetSirocco">
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
             android:exported="true"
             android:theme="@style/Theme.ProjetSirocco">
             <intent-filter>
@@ -23,16 +23,19 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            
-            <!-- Handle generic URLs shared to the app -->
-            <intent-filter>
+
+            <!-- Only duelingbook replay links: without a host, the app would open every web link.
+                 Not an App Link: the app doesn't own the domain, so it can't be verified. -->
+            <intent-filter android:autoVerify="false">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" />
                 <data android:scheme="https" />
+                <data android:host="www.duelingbook.com" />
+                <data android:pathPrefix="/replay" />
             </intent-filter>
-            
+
             <!-- Handle URLs shared via Share menu -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
