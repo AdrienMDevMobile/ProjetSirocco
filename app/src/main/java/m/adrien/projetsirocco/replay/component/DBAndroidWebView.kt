@@ -40,6 +40,7 @@ fun DBAndroidWebView(
             factory = { context ->
                 WebView(context).apply {
                     webViewClient = object : WebViewClient() {
+                        //true to cancel the current load, otherwise return false.
                         override fun shouldOverrideUrlLoading(
                             view: WebView?,
                             request: WebResourceRequest,
@@ -101,3 +102,5 @@ fun DBAndroidWebView(
 // Only redirects of the replay being loaded (http -> https...) go through.
 internal fun allowsNavigation(url: String, isMainFrame: Boolean, isRedirect: Boolean): Boolean =
     !isMainFrame || (isRedirect && url.hasDBReplayUrl())
+//request.isForMainFrame indique si la navigation concerne la page principale de la WebView ou une iframe à l'intérieur de la page.
+//Si c'est une requête à l'intérieur de la page cela veut dire qu'il ne navigue pas
