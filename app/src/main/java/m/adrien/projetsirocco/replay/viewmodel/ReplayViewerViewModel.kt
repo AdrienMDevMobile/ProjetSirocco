@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.SiroccoApplication
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
-import m.adrien.projetsirocco.history.data.ReplayTitleScript
+import m.adrien.projetsirocco.replay.script.ReplayTitleScript
 import m.adrien.projetsirocco.history.data.dbReplayId
 import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
 import m.adrien.projetsirocco.history.data.replayHistoryKey

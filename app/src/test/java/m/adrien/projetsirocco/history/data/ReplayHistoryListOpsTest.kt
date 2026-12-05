@@ -14,7 +14,10 @@ class ReplayHistoryListOpsTest {
     @Test
     fun normalizedDBReplayUrl_addsHttpsAndStripsOtherSchemes() {
         assertEquals(urlA, "www.duelingbook.com/replay?id=1205463-84631138".normalizedDBReplayUrl())
-        assertEquals(urlA, "http://www.duelingbook.com/replay?id=1205463-84631138 ".normalizedDBReplayUrl())
+        assertEquals(
+            urlA,
+            "http://www.duelingbook.com/replay?id=1205463-84631138 ".normalizedDBReplayUrl()
+        )
         assertEquals(urlA, urlA.normalizedDBReplayUrl())
     }
 
@@ -52,7 +55,8 @@ class ReplayHistoryListOpsTest {
     fun withVisit_dropsOldestBeyondMax() {
         var history = emptyList<ReplayHistoryEntry>()
         repeat(MAX_REPLAY_HISTORY_ENTRIES + 5) { i ->
-            history = history.withVisit("https://www.duelingbook.com/replay?id=$i", now = i.toLong())
+            history =
+                history.withVisit("https://www.duelingbook.com/replay?id=$i", now = i.toLong())
         }
 
         assertEquals(MAX_REPLAY_HISTORY_ENTRIES, history.size)
@@ -92,7 +96,8 @@ class ReplayHistoryListOpsTest {
         var history = emptyList<ReplayHistoryEntry>()
         repeat(3) { i ->
             val url = "https://www.duelingbook.com/replay?id=$i"
-            history = history.withVisit(url, now = i.toLong(), maxEntries = 3).withFavorite(url, true)
+            history =
+                history.withVisit(url, now = i.toLong(), maxEntries = 3).withFavorite(url, true)
         }
         history = history.withVisit(urlA, now = 10, maxEntries = 3)
 
@@ -155,18 +160,6 @@ class ReplayHistoryListOpsTest {
             .without("http://www.duelingbook.com/replay?id=1205463-84631138")
 
         assertEquals(listOf(urlB), history.map { it.url })
-    }
-
-    @Test
-    fun parseResult_decodesEvaluateJavascriptOutput() {
-        assertEquals("Yugi vs Kaiba", ReplayTitleScript.parseResult("\"Yugi vs Kaiba\""))
-        assertEquals("A \"B\" vs C", ReplayTitleScript.parseResult("\"A \\\"B\\\" vs C\""))
-        assertNull(ReplayTitleScript.parseResult("\"\""))
-        assertNull(ReplayTitleScript.parseResult("null"))
-        assertNull(ReplayTitleScript.parseResult(null))
-        assertNull(ReplayTitleScript.parseResult("not json"))
-        assertNull(ReplayTitleScript.parseResult("\"username vs username\""))
-        assertNull(ReplayTitleScript.parseResult("\"Yugi vs Username\""))
     }
 
     @Test

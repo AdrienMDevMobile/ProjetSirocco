@@ -1,4 +1,4 @@
-package m.adrien.projetsirocco.history.data
+package m.adrien.projetsirocco.replay.script
 
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
