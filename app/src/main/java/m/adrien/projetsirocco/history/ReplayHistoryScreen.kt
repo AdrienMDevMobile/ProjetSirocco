@@ -108,7 +108,7 @@ private val previewItems = listOf(
     "Kaiba vs Ishizu" to false,
     null to false,
     "Pegasus vs Kaiba" to false,
-).mapIndexed { index, (name, isFavorite) ->
+).mapIndexed { index, [name, isFavorite] ->
     val id = "1205463-8463${1138 - index * 37}"
     ReplayHistoryItemUiItem(
         id = id,

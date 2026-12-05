@@ -13,7 +13,6 @@ val Pink40 = Color(0xFF7D5260)
 // Replay screen colors (fixed dark palette from the mockup, independent of dynamic color)
 val ReplayBackground = Color(0xFF0B0E14)
 val ReplayPanel = Color(0xFF121620)
-val ReplaySurface = Color(0xFF151A23)
 val ReplaySurface2 = Color(0xFF1A202B)
 val ReplaySurface3 = Color(0xFF1E2530)
 val ReplayBorder = Color(0xFF262E3B)
@@ -54,7 +53,7 @@ val HistoryEmptyIconBackground = ReplayAccentSoftBackground
 val UrlSearchFocus = ReplayAccent
 val UrlSearchError = Color(0xFFF97066)
 
-// Previous light design of Home and History, kept for a future light theme.
+/* Previous light design of Home and History, kept for a future light theme.
 val HistoryLightScreenBackground = Color(0xFFF4F5F7)
 val HistoryLightSurface = Color(0xFFFFFFFF)
 val HistoryLightCardBorder = Color(0xFFE2E4E9)
@@ -71,4 +70,4 @@ val HistoryLightDeletePressedBackground = Color(0xFFFDECEC)
 val HistoryLightDeletePressedBorder = Color(0xFFF3C2C2)
 val HistoryLightDeletePressedIcon = Color(0xFFB42318)
 val UrlSearchLightFocus = Color(0xFF3B4BD8)
-val UrlSearchLightError = Color(0xFFB42318)
+val UrlSearchLightError = Color(0xFFB42318) */

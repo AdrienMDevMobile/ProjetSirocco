@@ -97,7 +97,7 @@ internal fun ReplayViewerWebViewEffects(
                     }
                 }
                 if (clickPauseFirst) {
-                    injectAction(view, ReplayAction.PAUSE.toJsonButtonId(), pause)
+                    injectAction(view, ReplayAction.Pause.toJsonButtonId(), pause)
                 } else {
                     pause()
                 }

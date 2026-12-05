@@ -47,10 +47,10 @@ internal fun HandsSelector(
 ) {
     val containerShape = RoundedCornerShape(if (isVertical) 12.dp else 14.dp)
     val options = listOf(
-        Triple(ReplayAction.HIDE_HAND, R.string.btn_hide, R.string.btn_hide),
-        Triple(ReplayAction.SHOW_HAND, R.string.btn_show, R.string.btn_show),
+        Triple(ReplayAction.HideHand, R.string.btn_hide, R.string.btn_hide),
+        Triple(ReplayAction.ShowHand, R.string.btn_show, R.string.btn_show),
         Triple(
-            ReplayAction.SHOW_BOTH,
+            ReplayAction.ShowBoth,
             if (isVertical) R.string.btn_both_short else R.string.btn_both_hands,
             R.string.btn_both_hands,
         ),
@@ -67,7 +67,7 @@ internal fun HandsSelector(
             modifier = containerModifier,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            options.forEach { (action, label, description) ->
+            options.forEach { [action, label, description] ->
                 HandsOption(
                     label = stringResource(label),
                     description = stringResource(description),
@@ -84,7 +84,7 @@ internal fun HandsSelector(
             modifier = containerModifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            options.forEach { (action, label, description) ->
+            options.forEach { [action, label, description] ->
                 HandsOption(
                     label = stringResource(label),
                     description = stringResource(description),
@@ -147,7 +147,7 @@ private fun HandsOption(
 fun PreviewHandsSelector() {
     ProjetSiroccoTheme {
         HandsSelector(
-            selected = ReplayAction.SHOW_BOTH,
+            selected = ReplayAction.ShowBoth,
             onClick = {},
             modifier = Modifier
                 .background(ReplayPanel)
@@ -166,7 +166,7 @@ fun PreviewHandsSelectorVertical() {
                 .padding(10.dp),
         ) {
             HandsSelector(
-                selected = ReplayAction.HIDE_HAND,
+                selected = ReplayAction.HideHand,
                 onClick = {},
                 isVertical = true,
             )

@@ -25,18 +25,16 @@ import m.adrien.projetsirocco.home.uiState.HomeReplaysState
 import m.adrien.projetsirocco.home.uiState.HomeUiState
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.shared.SingleLiveEvent
+import kotlin.time.Duration.Companion.milliseconds
 
 class HomeViewModel(
     private val historyRepository: ReplayHistoryRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<HomeUiState>
-        get() = _uiState
-    private val _uiState = MutableStateFlow(HomeUiState())
-
+        field = MutableStateFlow(HomeUiState())
     val openReplay: StateFlow<SingleLiveEvent<String>?>
-        get() = _openReplay
-    private val _openReplay = MutableStateFlow<SingleLiveEvent<String>?>(null)
+        field = MutableStateFlow<SingleLiveEvent<String>?>(null)
 
     // Last stored history, with the optimistic updates applied until DataStore re-emits.
     private var history: ReplayHistory? = null
@@ -53,7 +51,7 @@ class HomeViewModel(
 
     fun onUserInput(input: UserInput) {
         when (input) {
-            is UserInput.OnUrlChange -> _uiState.update {
+            is UserInput.OnUrlChange -> uiState.update {
                 it.copy(search = it.search.copy(url = input.url, showError = false))
             }
 
@@ -64,11 +62,11 @@ class HomeViewModel(
     }
 
     private fun onSearch() {
-        val url = _uiState.value.search.url.trim()
+        val url = uiState.value.search.url.trim()
         if (url.hasDBReplayUrl()) {
-            _openReplay.value = SingleLiveEvent(url)
+            openReplay.value = SingleLiveEvent(url)
         } else {
-            _uiState.update { it.copy(search = it.search.copy(showError = true)) }
+            uiState.update { it.copy(search = it.search.copy(showError = true)) }
         }
     }
 
@@ -112,21 +110,21 @@ class HomeViewModel(
         val item = shown.firstOrNull { it.id == id } ?: return
         vanishing[id] = item.copy(isVanishing = true)
         viewModelScope.launch {
-            delay(ROW_VANISH_DURATION_MS)
+            delay(ROW_VANISH_DURATION_MS.milliseconds)
             vanishing.remove(id)
             history?.let { setHistory(it) }
         }
     }
 
     private fun shownRecent(): List<ReplayHistoryItemUiItem> =
-        (_uiState.value.replays as? HomeReplaysState.Loaded)?.recent.orEmpty()
+        (uiState.value.replays as? HomeReplaysState.Loaded)?.recent.orEmpty()
 
     private fun shownFavorites(): List<ReplayHistoryItemUiItem> =
-        (_uiState.value.replays as? HomeReplaysState.Loaded)?.favorites.orEmpty()
+        (uiState.value.replays as? HomeReplaysState.Loaded)?.favorites.orEmpty()
 
     private fun setHistory(newHistory: ReplayHistory) {
         history = newHistory
-        _uiState.update {
+        uiState.update {
             it.copy(
                 replays = newHistory.toHomeReplaysState(
                     vanishingRecent = vanishingRecent.values,

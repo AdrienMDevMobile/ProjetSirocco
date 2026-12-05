@@ -22,7 +22,7 @@ object HideOpponentFaceDownDefStatsScript {
           var ORIGINAL_TEXT_ATTR = 'data-sirocco-original-text';
 
           function faceDownOpponentDefenseZoneText(card) {
-            var d = ${'$'}(card).data();
+            var d = $(card).data();
             if (!d || !d.face_down || !d.inDEF) return null;
 
             var r = card.getBoundingClientRect();

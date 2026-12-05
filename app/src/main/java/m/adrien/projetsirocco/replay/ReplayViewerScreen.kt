@@ -231,7 +231,7 @@ private fun ReplayViewerPortraitLayout(
                 board(currentUrl, Modifier.fillMaxSize())
                 ViewPanelCloseButtonOverlay(
                     title = replayControlBoardUiState.viewPanelTitle,
-                    onClick = { onReplayActionClick(ReplayAction.CLOSE_VIEW) },
+                    onClick = { onReplayActionClick(ReplayAction.CloseView) },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 12.dp, bottom = 12.dp),
@@ -290,7 +290,7 @@ private fun ReplayViewerLandscapeLayout(
                 board(currentUrl, Modifier.aspectRatio(LANDSCAPE_BOARD_ASPECT_RATIO))
                 ViewPanelCloseButtonOverlay(
                     title = replayControlBoardUiState.viewPanelTitle,
-                    onClick = { onReplayActionClick(ReplayAction.CLOSE_VIEW) },
+                    onClick = { onReplayActionClick(ReplayAction.CloseView) },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 12.dp, bottom = 12.dp),

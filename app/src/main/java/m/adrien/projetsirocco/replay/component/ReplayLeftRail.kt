@@ -109,7 +109,7 @@ fun ReplayLeftRail(
             )
             HideStatsRailToggle(
                 isOn = controlUiState.isHideOpponentStatsOn,
-                onClick = { onRailClick(ReplayAction.TOGGLE_HIDE_OPPONENT_STATS) },
+                onClick = { onRailClick(ReplayAction.ToggleHideOpponentStats) },
                 modifier = Modifier.revealWhenLoaded(isLoaded, { revealProgress }),
             )
         }

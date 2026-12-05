@@ -68,8 +68,8 @@ fun ReplayRightRail(
                 ) {
                     NextGameButton(
                         isEnabled = isLoaded,
-                        onLongTap = { onRailClick(ReplayAction.NEXT_GAME) },
-                        onShortTap = { onRailClick(ReplayAction.SHOW_NEXT_GAME_HINT) },
+                        onLongTap = { onRailClick(ReplayAction.NextGame) },
+                        onShortTap = { onRailClick(ReplayAction.ShowNextGameHint) },
                         cornerRadius = 16.dp,
                         fontSize = 13.sp,
                         modifier = Modifier.fillMaxSize(),
@@ -78,7 +78,7 @@ fun ReplayRightRail(
                 }
                 AutoPlayButton(
                     isAutoPlayOn = uiState.isAutoPlayOn,
-                    onClick = { onRailClick(ReplayAction.AUTO_PLAY) },
+                    onClick = { onRailClick(ReplayAction.AutoPlay) },
                     cornerRadius = 16.dp,
                     fontSize = 14.sp,
                     modifier = Modifier
@@ -87,7 +87,7 @@ fun ReplayRightRail(
                 )
             }
             NextButton(
-                onClick = { onRailClick(ReplayAction.NEXT_PLAY) },
+                onClick = { onRailClick(ReplayAction.NextPlay) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(73.dp),

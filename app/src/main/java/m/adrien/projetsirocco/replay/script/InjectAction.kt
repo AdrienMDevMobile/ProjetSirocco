@@ -5,6 +5,6 @@ import android.webkit.WebView
 fun injectAction(webView: WebView?, replayAction: String, onDone: (() -> Unit)? = null) {
     webView?.evaluateJavascript(
         "document.getElementById('$replayAction').click();",
-        onDone?.let { done -> ValueCallback<String> { done() } }
+        onDone?.let { done -> ValueCallback { done() } }
     )
 }

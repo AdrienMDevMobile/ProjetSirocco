@@ -37,7 +37,7 @@ Android app (`m.adrien.projetsirocco`, single `:app` module) that shows duelingb
 
 - Controls are coupled to duelingbook's DOM: `ReplayAction.toJsonButtonId()` returns element ids clicked with `getElementById` (`replay/script/InjectAction.kt`). When a control stops working, check the page's element id first.
 - Check whether a DOM target is an id or a class before wiring it: `exit_btn` is a class, clicked by `ViewPanelScript.CLOSE`, not through `toJsonButtonId()`.
-- `toJsonButtonId()` throws for actions with no DOM id (`AUTO_PLAY`, `TOGGLE_HIDE_OPPONENT_STATS`, `SHOW_NEXT_GAME_HINT`, `CLOSE_VIEW`); handle them in `ReplayViewerViewModel.onReplayAction` before `injectAction`.
+- `toJsonButtonId()` throws for actions with no DOM id (`AutoPlay`, `ToggleHideOpponentStats`, `ShowNextGameHint`, `CloseView`); handle them in `ReplayViewerViewModel.onReplayAction` before `injectAction`.
 - `injectAction` is a `StateFlow`: two injections emitted back to back conflate, so delay between them (see `startAutoPlayLoop`).
 - Keep `javaScriptEnabled` + `domStorageEnabled` (a replay won't load without them) and `loadWithOverviewMode` + `useWideViewPort` (the board is cropped without them) in `DBAndroidWebView`.
 - Rotation must not recreate the WebView: keep `configChanges` on `MainActivity` and render the board only through the `movableContentOf` `board` slot of `ReplayViewerScreenUiAroundWebView`.

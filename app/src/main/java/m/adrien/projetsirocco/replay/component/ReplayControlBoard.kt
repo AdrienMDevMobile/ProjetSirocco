@@ -75,7 +75,7 @@ fun ReplayControlBoard(
                 )
                 HideOpponentStatsSwitch(
                     isOn = uiState.isHideOpponentStatsOn,
-                    onClick = { onBoardClick(ReplayAction.TOGGLE_HIDE_OPPONENT_STATS) },
+                    onClick = { onBoardClick(ReplayAction.ToggleHideOpponentStats) },
                     modifier = Modifier
                         .width(140.dp)
                         .semantics {
@@ -131,14 +131,14 @@ private fun BottomRow(
         ) {
             NextGameButton(
                 isEnabled = isEnabled,
-                onLongTap = { onClick(ReplayAction.NEXT_GAME) },
-                onShortTap = { onClick(ReplayAction.SHOW_NEXT_GAME_HINT) },
+                onLongTap = { onClick(ReplayAction.NextGame) },
+                onShortTap = { onClick(ReplayAction.ShowNextGameHint) },
                 modifier = Modifier.fillMaxSize(),
             )
             if (isNextGameHintVisible) NextGameHintPopup()
         }
         NextButton(
-            onClick = { onClick(ReplayAction.NEXT_PLAY) },
+            onClick = { onClick(ReplayAction.NextPlay) },
             modifier = Modifier
                 .padding(start = 10.dp, end = 10.dp)
                 .fillMaxHeight()
@@ -146,7 +146,7 @@ private fun BottomRow(
         )
         AutoPlayButton(
             isAutoPlayOn = isAutoPlayOn,
-            onClick = { onClick(ReplayAction.AUTO_PLAY) },
+            onClick = { onClick(ReplayAction.AutoPlay) },
             modifier = Modifier
                 .fillMaxHeight()
                 .weight(1f),
@@ -178,7 +178,7 @@ fun PreviewReplayControlBoardAutoToggleOff() {
             uiState = ReplayControlBoardUiState(
                 isAutoPlayOn = false,
                 isHideOpponentStatsOn = false,
-                handsMode = ReplayAction.HIDE_HAND,
+                handsMode = ReplayAction.HideHand,
                 isReplayLoaded = true,
             ),
             onClick = {},

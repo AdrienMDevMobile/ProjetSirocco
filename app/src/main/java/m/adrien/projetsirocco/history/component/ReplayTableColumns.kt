@@ -27,16 +27,18 @@ internal object ReplayTableColumns {
 }
 
 // Each cell starts from one of these, then adds its own vertical padding.
+// RowScope receiver instead of Modifier: weight() only exists in RowScope.
+@Suppress("ModifierFactoryExtensionFunction")
 internal fun RowScope.nameColumn(): Modifier = Modifier
     .weight(1f)
     .padding(start = ReplayTableColumns.NameStartPadding, end = ReplayTableColumns.NameEndPadding)
 
-@Suppress("UnusedReceiverParameter") // RowScope: keeps the three cells used the same way.
+@Suppress("UnusedReceiverParameter", "ModifierFactoryExtensionFunction") // RowScope: keeps the three cells used the same way.
 internal fun RowScope.dateColumn(): Modifier = Modifier
     .width(ReplayTableColumns.DateWidth)
     .padding(horizontal = ReplayTableColumns.DateHorizontalPadding)
 
-@Suppress("UnusedReceiverParameter")
+@Suppress("UnusedReceiverParameter", "ModifierFactoryExtensionFunction")
 internal fun RowScope.actionsColumn(): Modifier = Modifier
     .width(ReplayTableColumns.ActionsWidth)
     .padding(end = ReplayTableColumns.ActionsEndPadding)

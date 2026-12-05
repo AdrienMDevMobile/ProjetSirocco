@@ -1,6 +1,5 @@
 package m.adrien.projetsirocco.history.component
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -12,7 +11,6 @@ import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReplayHistoryTable(
     uiState: ReplayHistoryUiState.Loaded,

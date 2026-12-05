@@ -63,7 +63,7 @@ private class AboveAnchorPositionProvider(private val gapPx: Int) : PopupPositio
     override fun calculatePosition(
         anchorBounds: IntRect,
         windowSize: IntSize,
-        layoutDirection: LayoutDirection,
+        @Suppress("unused") layoutDirection: LayoutDirection,
         popupContentSize: IntSize,
     ): IntOffset {
         val centeredX = anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2

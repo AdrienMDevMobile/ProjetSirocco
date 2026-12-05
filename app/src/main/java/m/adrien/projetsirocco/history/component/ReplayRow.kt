@@ -1,5 +1,6 @@
 package m.adrien.projetsirocco.history.component
 
+import android.text.format.DateFormat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
@@ -37,10 +39,8 @@ import m.adrien.projetsirocco.ui.theme.HistorySurface
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.HistoryTextTertiary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
-import android.text.format.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ReplayRow(
@@ -53,14 +53,15 @@ fun ReplayRow(
 ) {
     // SimpleDateFormat: java.time needs API 26, minSdk is 25.
     val context = LocalContext.current
-    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0]
+        ?: LocalLocale.current.platformLocale
     val dayFormat = remember(locale) {
         SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "ddMM"), locale)
     }
     // Follows the phone's 12/24-hour setting.
     val timeFormat = remember(locale) { DateFormat.getTimeFormat(context) }
     val watchedAt = Date(item.watchedAt)
-    // Content fades out over the card's white surface; the ViewModel removes the row afterwards.
+    // Content fades out over the card's white surface; the ViewModel removes the row afterward.
     val alpha by animateFloatAsState(
         targetValue = if (item.isVanishing) 0f else 1f,
         animationSpec = tween(ROW_VANISH_DURATION_MS.toInt()),

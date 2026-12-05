@@ -7,6 +7,8 @@ import org.junit.Test
 class ReplayTitleUiStateTest {
 
     private val url = "https://www.duelingbook.com/replay?id=1205463-84631138"
+    private val urlWithoutId = "https://www.duelingbook.com/replay"
+    private val noUrl: String? = null
 
     @Test
     fun headerTitle_validUrl_keepsState() {
@@ -34,11 +36,11 @@ class ReplayTitleUiStateTest {
     fun afterExtractionGaveUp_withoutId_isNotFoundWithoutId() {
         assertEquals(
             ReplayTitleUiState.NotFound(null),
-            ReplayTitleUiState.Loading.afterExtractionGaveUp("https://www.duelingbook.com/replay"),
+            ReplayTitleUiState.Loading.afterExtractionGaveUp(urlWithoutId),
         )
         assertEquals(
             ReplayTitleUiState.NotFound(null),
-            ReplayTitleUiState.Loading.afterExtractionGaveUp(null),
+            ReplayTitleUiState.Loading.afterExtractionGaveUp(noUrl),
         )
     }
 

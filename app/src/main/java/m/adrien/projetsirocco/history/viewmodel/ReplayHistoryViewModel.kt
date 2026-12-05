@@ -19,14 +19,14 @@ import m.adrien.projetsirocco.history.uiState.ROW_VANISH_DURATION_MS
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState.Loaded
+import kotlin.time.Duration.Companion.milliseconds
 
 class ReplayHistoryViewModel(
     private val historyRepository: ReplayHistoryRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<ReplayHistoryUiState>
-        get() = _uiState
-    private val _uiState = MutableStateFlow<ReplayHistoryUiState>(ReplayHistoryUiState.Loading)
+        field = MutableStateFlow<ReplayHistoryUiState>(ReplayHistoryUiState.Loading)
 
     // Whole history; null until the repository has emitted once.
     private var allItems: List<ReplayHistoryItemUiItem>? = null
@@ -84,7 +84,7 @@ class ReplayHistoryViewModel(
         publishLoaded()
         viewModelScope.launch { historyRepository.remove(item.url) }
         viewModelScope.launch {
-            delay(ROW_VANISH_DURATION_MS)
+            delay(ROW_VANISH_DURATION_MS.milliseconds)
             vanishing.remove(id)
             publishLoaded()
         }
@@ -92,7 +92,7 @@ class ReplayHistoryViewModel(
 
     private fun publishLoaded() {
         val all = allItems ?: return
-        _uiState.value = Loaded(
+        uiState.value = Loaded(
             items = all.withVanishing(vanishing.values).filteredBy(query),
             replayCount = temporaryEntryCount,
             query = query,

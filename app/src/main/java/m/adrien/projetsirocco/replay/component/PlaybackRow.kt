@@ -53,7 +53,7 @@ internal fun PlaybackRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(spacing),
     ) {
-        PlaybackActions.forEach { (action, iconRes, description) ->
+        PlaybackActions.forEach { [action, iconRes, description] ->
             PlaybackButton(
                 iconRes = iconRes,
                 description = stringResource(description),
@@ -76,8 +76,8 @@ internal fun PlaybackGrid(
     iconSize: Dp = 18.dp,
     cornerRadius: Dp = 16.dp,
 ) {
-    val (first, second, third) = PlaybackActions
-    val button: @Composable (Triple<ReplayAction, Int, Int>, Modifier) -> Unit = { (action, iconRes, description), buttonModifier ->
+    val [first, second, third] = PlaybackActions
+    val button: @Composable (Triple<ReplayAction, Int, Int>, Modifier) -> Unit = { [action, iconRes, description], buttonModifier ->
         PlaybackButton(
             iconRes = iconRes,
             description = stringResource(description),
@@ -107,9 +107,9 @@ internal fun PlaybackGrid(
 }
 
 private val PlaybackActions = listOf(
-    Triple(ReplayAction.PLAY, R.drawable.ic_play, R.string.play_description),
-    Triple(ReplayAction.PAUSE, R.drawable.ic_pause, R.string.pause_description),
-    Triple(ReplayAction.FAST_FORWARD, R.drawable.ic_fast_forward, R.string.fast_forward_description),
+    Triple(ReplayAction.Play, R.drawable.ic_play, R.string.play_description),
+    Triple(ReplayAction.Pause, R.drawable.ic_pause, R.string.pause_description),
+    Triple(ReplayAction.FastForward, R.drawable.ic_fast_forward, R.string.fast_forward_description),
 )
 
 @Composable

@@ -139,7 +139,7 @@ private val previewItems = listOf(
     "Téa vs Marik — finale du tournoi régional de Battle City" to true,
     "Bakura vs Yugi" to false,
     null to false,
-).mapIndexed { index, (name, isFavorite) ->
+).mapIndexed { index, [name, isFavorite] ->
     val id = "1205463-8463${1138 - index * 37}"
     ReplayHistoryItemUiItem(
         id = id,

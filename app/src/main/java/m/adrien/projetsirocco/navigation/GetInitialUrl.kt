@@ -21,4 +21,4 @@ fun getInitialUrl(intent: Intent?): String {
     }
 }
 
-fun loadHardCodedUrl() = false
+//fun loadHardCodedUrl() = false
