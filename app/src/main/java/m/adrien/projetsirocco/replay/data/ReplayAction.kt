@@ -1,18 +1,18 @@
 package m.adrien.projetsirocco.replay.data
 
 sealed interface ReplayAction {
-    object Play: ReplayAction
-    object Pause: ReplayAction
-    object FastForward: ReplayAction
-    object NextPlay: ReplayAction
-    object NextGame: ReplayAction
-    object ShowNextGameHint: ReplayAction
-    object HideHand: ReplayAction
-    object ShowHand: ReplayAction
-    object ShowBoth: ReplayAction
-    object AutoPlay: ReplayAction
-    object ToggleHideOpponentStats: ReplayAction
-    object CloseView: ReplayAction
+    data object Play: ReplayAction
+    data object Pause: ReplayAction
+    data object FastForward: ReplayAction
+    data object NextPlay: ReplayAction
+    data object NextGame: ReplayAction
+    data object ShowNextGameHint: ReplayAction
+    data object HideHand: ReplayAction
+    data object ShowHand: ReplayAction
+    data object ShowBoth: ReplayAction
+    data object AutoPlay: ReplayAction
+    data object ToggleHideOpponentStats: ReplayAction
+    data object CloseView: ReplayAction
 }
 
 fun ReplayAction.toJsonButtonId(): String = when(this){

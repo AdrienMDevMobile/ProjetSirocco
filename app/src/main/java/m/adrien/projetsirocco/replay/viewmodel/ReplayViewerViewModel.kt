@@ -1,5 +1,6 @@
 package m.adrien.projetsirocco.replay.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -33,6 +34,7 @@ import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
 import m.adrien.projetsirocco.replay.uiState.afterExtractionGaveUp
 import m.adrien.projetsirocco.shared.SingleLiveEvent
+import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
 class ReplayViewerViewModel(
@@ -52,10 +54,11 @@ class ReplayViewerViewModel(
 
     private var titleExtractionJob: Job? = null
     private var titleExtractionUrl: String? = null
+    private val isWaitingForExtraction get() = titleExtractionUrl != null
 
     private var viewPanelScanJob: Job? = null
     private var isViewPanelScanWanted = false
-    private var isInBackground = false
+    private var isScreenHidden = false
 
     val currentUrl: StateFlow<String?>
         field: MutableStateFlow<String?> = MutableStateFlow(null)
@@ -122,8 +125,8 @@ class ReplayViewerViewModel(
         when (input) {
             is UserInput.OnReplayAction -> onReplayAction(input.action)
             UserInput.OnRefresh -> onRefresh()
-            UserInput.OnAppInBackground -> onAppInBackground()
-            UserInput.OnAppInForeground -> onAppInForeground()
+            UserInput.OnScreenHidden -> onScreenHidden()
+            UserInput.OnScreenVisible -> onScreenVisible()
             UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
             is UserInput.OnReplayTitleExtracted -> onReplayTitleExtracted(input.rawResult)
             is UserInput.OnViewPanelScanned -> setViewPanelTitle(ViewPanelScript.parseResult(input.rawResult))
@@ -136,7 +139,7 @@ class ReplayViewerViewModel(
         val url = currentUrl.value ?: return
         if (!state.isEnabled) return
         val isFavorite = !state.isFavorite
-        viewModelScope.launch { historyRepository.setFavorite(url, isFavorite) }
+        writeHistory { setFavorite(url, isFavorite) }
         if (isFavorite) showFavoriteAddedMessage() else hideFavoriteAddedMessage()
     }
 
@@ -155,8 +158,8 @@ class ReplayViewerViewModel(
         isFavoriteAddedMessageVisible.value = false
     }
 
-    private fun onAppInBackground() {
-        isInBackground = true
+    private fun onScreenHidden() {
+        isScreenHidden = true
         setAutoPlay(false)
         viewPanelScanJob?.cancel()
         viewPanelScanJob = null
@@ -165,18 +168,19 @@ class ReplayViewerViewModel(
         pauseWebView.value = SingleLiveEvent(replayControlBoardUiState.value.isReplayLoaded)
     }
 
-    private fun onAppInForeground() {
-        isInBackground = false
+    private fun onScreenVisible() {
+        isScreenHidden = false
         resumeWebView.value = SingleLiveEvent(Unit)
         if (isViewPanelScanWanted) launchViewPanelScan()
-        if (titleExtractionUrl != null && replayTitle.value !is ReplayTitleUiState.Found) {
-            startTitleExtraction()
-        }
+        if (isWaitingForExtraction) startTitleExtraction()
     }
 
     private fun onRefresh() {
         setAutoPlay(false)
         setReplayLoaded(false)
+        titleExtractionJob?.cancel()
+        titleExtractionJob = null
+        titleExtractionUrl = null
         refreshPage.value = SingleLiveEvent(Unit)
     }
 
@@ -193,10 +197,10 @@ class ReplayViewerViewModel(
         launchViewPanelScan()
     }
 
-    // In background, the scan waits for onAppInForeground.
+    // While hidden, the scan waits for onScreenVisible.
     private fun launchViewPanelScan() {
         viewPanelScanJob?.cancel()
-        if (isInBackground) return
+        if (isScreenHidden) return
         viewPanelScanJob = viewModelScope.launch {
             while (true) {
                 scanViewPanel.value = SingleLiveEvent(Unit)
@@ -211,7 +215,17 @@ class ReplayViewerViewModel(
     }
 
     private fun recordVisit(url: String) {
-        viewModelScope.launch { historyRepository.recordVisit(url) }
+        writeHistory { recordVisit(url) }
+    }
+
+    private fun writeHistory(write: suspend ReplayHistoryRepository.() -> Unit) {
+        viewModelScope.launch {
+            try {
+                historyRepository.write()
+            } catch (e: IOException) {
+                Log.w(TAG, "Replay history write failed", e)
+            }
+        }
     }
 
     // duel.js fills the usernames only after the replay data has loaded, so poll the page a few
@@ -220,6 +234,8 @@ class ReplayViewerViewModel(
         titleExtractionJob?.cancel()
         val url = currentUrl.value ?: return
         titleExtractionUrl = url
+        // JS timers are paused while hidden: the names would never fill in.
+        if (isScreenHidden) return
         titleExtractionJob = viewModelScope.launch {
             repeat(TITLE_EXTRACTION_ATTEMPTS) {
                 extractReplayTitle.value = SingleLiveEvent(Unit)
@@ -227,20 +243,22 @@ class ReplayViewerViewModel(
             }
             // No title found: don't leave the commands locked forever.
             setReplayLoaded(true)
+            titleExtractionUrl = null
             replayTitle.value = replayTitle.value.afterExtractionGaveUp(currentUrl.value)
         }
     }
 
     private fun onReplayTitleExtracted(rawResult: String?) {
+        // Drops late answers from a page that was refreshed since.
+        val url = titleExtractionUrl ?: return
         val title = ReplayTitleScript.parseResult(rawResult) ?: return
         // The players' names are only filled once duel.js has loaded the replay.
         setReplayLoaded(true)
         replayTitle.value = ReplayTitleUiState.Found(title)
-        val url = titleExtractionUrl ?: return
         titleExtractionJob?.cancel()
         titleExtractionJob = null
         titleExtractionUrl = null
-        viewModelScope.launch { historyRepository.updateTitle(url, title) }
+        writeHistory { updateTitle(url, title) }
     }
 
     private fun onReplayAction(action: ReplayAction) {
@@ -346,21 +364,22 @@ class ReplayViewerViewModel(
     }
 
     sealed interface UserInput {
-        class OnReplayAction(val action: ReplayAction) : UserInput
-        object OnRefresh : UserInput
-        object OnAppInBackground : UserInput
-        object OnAppInForeground : UserInput
-        object OnPageFinishedLoading : UserInput
+        data class OnReplayAction(val action: ReplayAction) : UserInput
+        data object OnRefresh : UserInput
+        data object OnScreenHidden : UserInput
+        data object OnScreenVisible : UserInput
+        data object OnPageFinishedLoading : UserInput
 
         // Raw evaluateJavascript result of ReplayTitleScript.GET (JSON-encoded string).
-        class OnReplayTitleExtracted(val rawResult: String?) : UserInput
+        data class OnReplayTitleExtracted(val rawResult: String?) : UserInput
 
         // Raw evaluateJavascript result of ViewPanelScript.GET.
-        class OnViewPanelScanned(val rawResult: String?) : UserInput
-        object OnToggleFavorite : UserInput
+        data class OnViewPanelScanned(val rawResult: String?) : UserInput
+        data object OnToggleFavorite : UserInput
     }
 
     companion object {
+        private const val TAG = "ReplayViewerViewModel"
         private const val AUTO_PLAY_START_DELAY_MS = 200
         private const val AUTO_PLAY_CYCLE_DELAY_MS = 1000
         private const val NEXT_GAME_HINT_MS = 2000

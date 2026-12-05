@@ -1,18 +1,10 @@
 package m.adrien.projetsirocco.replay.script
 
-// Masque la fuite d'ATK/DEF des monstres adverses
-// posés face cachée en défense dans #field_stats (#om1_txt..#om5_txt) — la
-// carte elle-même est bien cachée (.cardfront en display:none), mais ce
-// panneau affiche quand même le texte "ATK/DEF" réel.
-//
-// Il n'existe pas de conteneur DOM par zone (#om1..#om5) : la correspondance
-// carte -> #om{N}_txt se fait par position (le centre de #om{N}_txt tombe
-// dans le rectangle de la carte correspondante) — validé en direct sur le
-// replay https://www.duelingbook.com/replay?id=1338518-84361721.
+// #field_stats shows the real ATK/DEF of the opponent's face-down defense monsters. There is no
+// DOM container per zone: #om{N}_txt is matched to its card by position.
 object HideOpponentFaceDownDefStatsScript {
 
-    // Idempotent : repart d'un état propre si déjà injecté (évite d'empiler
-    // plusieurs MutationObserver si onPageFinished se déclenche plusieurs fois).
+    // onPageFinished can fire more than once: stop the previous run instead of stacking observers.
     const val START = """
         (function () {
           if (window.__siroccoHideOpponentFaceDownDefStats) {
@@ -54,14 +46,13 @@ object HideOpponentFaceDownDefStatsScript {
               if (!txtEl) return;
 
               stillHidden.add(txtEl);
-              if (!txtEl.hasAttribute(ORIGINAL_TEXT_ATTR)) {
+              // Non-empty: duel.js has written this zone's stats again, maybe for another card.
+              if (txtEl.textContent !== '') {
                 txtEl.setAttribute(ORIGINAL_TEXT_ATTR, txtEl.textContent);
               }
               txtEl.textContent = '';
             });
 
-            // Restaure tout élément masqué qui ne doit plus l'être (carte
-            // retournée, détruite, déplacée...).
             document.querySelectorAll('[' + ORIGINAL_TEXT_ATTR + ']').forEach(function (txtEl) {
               if (!stillHidden.has(txtEl)) {
                 txtEl.textContent = txtEl.getAttribute(ORIGINAL_TEXT_ATTR);
@@ -78,7 +69,7 @@ object HideOpponentFaceDownDefStatsScript {
           var stats = document.getElementById('field_stats');
           if (stats) statsObserver.observe(stats, { childList: true, subtree: true, characterData: true });
 
-          var safetyInterval = setInterval(sweep, 500); // filet de sécurité
+          var safetyInterval = setInterval(sweep, 500);
           sweep();
 
           window.__siroccoHideOpponentFaceDownDefStats = {

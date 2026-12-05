@@ -7,10 +7,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.collectLatest
-import m.adrien.projetsirocco.replay.script.ReplayTitleScript
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
 import m.adrien.projetsirocco.replay.script.HideOpponentFaceDownDefStatsScript
+import m.adrien.projetsirocco.replay.script.ReplayTitleScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.script.injectAction
 import m.adrien.projetsirocco.replay.viewmodel.ReplayViewerViewModel
@@ -79,10 +79,10 @@ internal fun ReplayViewerWebViewEffects(
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        viewModel.onUserInput(UserInput.OnAppInBackground)
+        viewModel.onUserInput(UserInput.OnScreenHidden)
     }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
-        viewModel.onUserInput(UserInput.OnAppInForeground)
+        viewModel.onUserInput(UserInput.OnScreenVisible)
     }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -93,7 +93,7 @@ internal fun ReplayViewerWebViewEffects(
                 // The pause click is asynchronous: the app may already be back on screen.
                 val pause = {
                     if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                        view.pauseInBackground()
+                        view.pauseWhileHidden()
                     }
                 }
                 if (clickPauseFirst) {
@@ -106,18 +106,18 @@ internal fun ReplayViewerWebViewEffects(
     }
     LaunchedEffect(viewModel) {
         viewModel.resumeWebView.collectLatest { event ->
-            event?.getValue()?.let { webView()?.resumeFromBackground() }
+            event?.getValue()?.let { webView()?.resumeWhenVisible() }
         }
     }
 }
 
 // onPause doesn't stop JavaScript: pauseTimers does, for every WebView of the app.
-private fun WebView.pauseInBackground() {
+private fun WebView.pauseWhileHidden() {
     onPause()
     pauseTimers()
 }
 
-private fun WebView.resumeFromBackground() {
+private fun WebView.resumeWhenVisible() {
     resumeTimers()
     onResume()
 }
