@@ -8,8 +8,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +42,6 @@ class ReplayViewerViewModel(
     private val defaultUrl = savedStateHandle.get<String>("replayId")
     private var autoPlay = false
     private var autoPlayJob: Job? = null
-    private val coroutineScope = CoroutineScope(Dispatchers.Default)
 
     private var hideOpponentStatsOn = true
 
@@ -342,11 +339,11 @@ class ReplayViewerViewModel(
     }
 
     private fun startAutoPlayLoop() {
-        autoPlayJob = coroutineScope.launch {
+        autoPlayJob = viewModelScope.launch {
             // Stop duelingbook's own playback so it doesn't run alongside the loop.
             injectAction(ReplayAction.Pause)
             // Let the Pause injection be collected before the first NextPlay:
-            // _injectAction is a StateFlow and would otherwise conflate the two.
+            // injectAction is a StateFlow and would otherwise conflate the two.
             delay(AUTO_PLAY_START_DELAY_MS.milliseconds)
             while (autoPlay) {
                 injectAction(ReplayAction.NextPlay)

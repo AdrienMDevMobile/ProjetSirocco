@@ -1,6 +1,10 @@
 package m.adrien.projetsirocco.replay.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -17,6 +21,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -46,12 +51,18 @@ class ReplayViewerViewModelTest {
         historyRepository = ReplayHistoryRepository(FakeHistoryDataStore()),
     )
 
-    private fun loadedViewModel(): ReplayViewerViewModel = viewModel().apply {
+    private fun loadedViewModel(): ReplayViewerViewModel = viewModel().load()
+
+    private fun ReplayViewerViewModel.load() = apply {
         onUserInput(UserInput.OnPageFinishedLoading)
         scheduler.runCurrent()
         onUserInput(UserInput.OnReplayTitleExtracted("\"A vs B\""))
         scheduler.runCurrent()
     }
+
+    // Built through a ViewModelStore so that clear() runs onCleared and cancels viewModelScope.
+    private fun storedViewModel(store: ViewModelStore): ReplayViewerViewModel =
+        ViewModelProvider.create(store, viewModelFactory { initializer { viewModel() } })[ReplayViewerViewModel::class]
 
     private val ReplayViewerViewModel.isReplayLoaded
         get() = replayControlBoardUiState.value.isReplayLoaded
@@ -127,6 +138,34 @@ class ReplayViewerViewModelTest {
 
         assertFalse(viewModel.replayControlBoardUiState.value.isAutoPlayOn)
         assertFalse(viewModel.isReplayLoaded)
+    }
+
+    @Test
+    fun autoPlay_injectsNextPlayOnTheVirtualClock() {
+        val viewModel = loadedViewModel()
+
+        viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.AutoPlay))
+        scheduler.advanceTimeBy(1_200)
+        scheduler.runCurrent()
+
+        assertEquals("next_btn", viewModel.injectAction.value?.getValue())
+    }
+
+    @Test
+    fun autoPlay_stopsWhenViewModelIsCleared() {
+        val store = ViewModelStore()
+        val viewModel = storedViewModel(store).load()
+        viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.AutoPlay))
+        scheduler.advanceTimeBy(1_200)
+        scheduler.runCurrent()
+        val lastInjection = viewModel.injectAction.value
+        assertEquals("next_btn", lastInjection?.getValue())
+
+        store.clear()
+        scheduler.advanceTimeBy(5_000)
+        scheduler.runCurrent()
+
+        assertSame(lastInjection, viewModel.injectAction.value)
     }
 
     @Test
