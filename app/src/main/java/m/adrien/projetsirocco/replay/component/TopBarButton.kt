@@ -14,10 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayAccent
 
@@ -58,7 +60,7 @@ fun PreviewTopBarButton() {
         TopBarButton(
             icon = Icons.Default.Refresh,
             iconSize = 20.dp,
-            contentDescription = "Reload",
+            contentDescription = stringResource(R.string.refresh_icon_description),
             background = ReplayAccent,
             tint = Color.White,
             onClick = {},

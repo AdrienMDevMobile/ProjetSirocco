@@ -86,6 +86,9 @@ fun ReplayViewerScreen(
         onPageFinished = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnPageFinishedLoading)
         },
+        onRenderProcessGone = {
+            viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnWebViewRecreated)
+        },
         onToggleFavorite = {
             viewModel.onUserInput(ReplayViewerViewModel.UserInput.OnToggleFavorite)
         },
@@ -104,6 +107,7 @@ fun ReplayViewerScreenUi(
     onRefresh: () -> Unit,
     onReplayActionClick: (ReplayAction) -> Unit,
     onPageFinished: () -> Unit,
+    onRenderProcessGone: () -> Unit,
     onToggleFavorite: () -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
@@ -119,7 +123,7 @@ fun ReplayViewerScreenUi(
         onHome = onHome,
         modifier = modifier,
     ) { loadedUrl, modifier ->
-        DBAndroidWebView(loadedUrl, defineWebView, onPageFinished, modifier)
+        DBAndroidWebView(loadedUrl, defineWebView, onPageFinished, onRenderProcessGone, modifier)
     }
 }
 

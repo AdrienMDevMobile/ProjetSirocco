@@ -128,6 +128,7 @@ class ReplayViewerViewModel(
             UserInput.OnScreenHidden -> onScreenHidden()
             UserInput.OnScreenVisible -> onScreenVisible()
             UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
+            UserInput.OnWebViewRecreated -> resetLoadState()
             is UserInput.OnReplayTitleExtracted -> onReplayTitleExtracted(input.rawResult)
             is UserInput.OnViewPanelScanned -> setViewPanelTitle(ViewPanelScript.parseResult(input.rawResult))
             UserInput.OnToggleFavorite -> onToggleFavorite()
@@ -176,12 +177,17 @@ class ReplayViewerViewModel(
     }
 
     private fun onRefresh() {
+        resetLoadState()
+        refreshPage.value = SingleLiveEvent(Unit)
+    }
+
+    // The page is about to load again: nothing from the previous load may unlock the board.
+    private fun resetLoadState() {
         setAutoPlay(false)
         setReplayLoaded(false)
         titleExtractionJob?.cancel()
         titleExtractionJob = null
         titleExtractionUrl = null
-        refreshPage.value = SingleLiveEvent(Unit)
     }
 
     private fun onPageFinishedLoading() {
@@ -369,6 +375,9 @@ class ReplayViewerViewModel(
         data object OnScreenHidden : UserInput
         data object OnScreenVisible : UserInput
         data object OnPageFinishedLoading : UserInput
+
+        // The WebView's renderer died and a new WebView is reloading the replay.
+        data object OnWebViewRecreated : UserInput
 
         // Raw evaluateJavascript result of ReplayTitleScript.GET (JSON-encoded string).
         data class OnReplayTitleExtracted(val rawResult: String?) : UserInput

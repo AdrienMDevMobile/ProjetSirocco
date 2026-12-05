@@ -2,16 +2,21 @@ package m.adrien.projetsirocco.replay.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Home
@@ -55,7 +60,7 @@ fun ReplayLeftRail(
     val onRailClick: (ReplayAction) -> Unit = { if (isLoaded) onClick(it) }
     val handsTitle = stringResource(R.string.replay_section_hands)
 
-    Column(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxHeight()
             .background(ReplayPanel)
@@ -65,53 +70,61 @@ fun ReplayLeftRail(
             }
             // The rail grows by the cutout / gesture inset; its content keeps the same width.
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
-            .width(72.dp)
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .width(72.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TopBarButton(
-                icon = Icons.Outlined.Home,
-                iconSize = 22.dp,
-                contentDescription = stringResource(R.string.replay_home_description),
-                background = ReplaySurface3,
-                tint = ReplayText,
-                onClick = onHome,
-            )
-            if (showControls) {
-                ReplayFavoriteButton(
-                    isFavorite = favoriteUiState.isFavorite,
-                    isEnabled = favoriteUiState.isEnabled,
-                    onToggle = onToggleFavorite,
-                )
+        // About 340 dp of controls: they scroll on a 360 dp tall phone, and spread out when they fit.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(vertical = 12.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TopBarButton(
-                    icon = Icons.Default.Refresh,
-                    iconSize = 20.dp,
-                    contentDescription = stringResource(R.string.refresh_icon_description),
-                    background = ReplayAccent,
-                    tint = Color.White,
-                    onClick = onRefresh,
+                    icon = Icons.Outlined.Home,
+                    iconSize = 22.dp,
+                    contentDescription = stringResource(R.string.replay_home_description),
+                    background = ReplaySurface3,
+                    tint = ReplayText,
+                    onClick = onHome,
+                )
+                if (showControls) {
+                    ReplayFavoriteButton(
+                        isFavorite = favoriteUiState.isFavorite,
+                        isEnabled = favoriteUiState.isEnabled,
+                        onToggle = onToggleFavorite,
+                    )
+                    TopBarButton(
+                        icon = Icons.Default.Refresh,
+                        iconSize = 20.dp,
+                        contentDescription = stringResource(R.string.refresh_icon_description),
+                        background = ReplayAccent,
+                        tint = Color.White,
+                        onClick = onRefresh,
+                    )
+                }
+            }
+            if (showControls) {
+                HandsSelector(
+                    selected = controlUiState.handsMode,
+                    onClick = onRailClick,
+                    isVertical = true,
+                    modifier = Modifier
+                        .revealWhenLoaded(isLoaded, { revealProgress })
+                        .semantics {
+                            isTraversalGroup = true
+                            contentDescription = handsTitle
+                        },
+                )
+                HideStatsRailToggle(
+                    isOn = controlUiState.isHideOpponentStatsOn,
+                    onClick = { onRailClick(ReplayAction.ToggleHideOpponentStats) },
+                    modifier = Modifier.revealWhenLoaded(isLoaded, { revealProgress }),
                 )
             }
-        }
-        if (showControls) {
-            HandsSelector(
-                selected = controlUiState.handsMode,
-                onClick = onRailClick,
-                isVertical = true,
-                modifier = Modifier
-                    .revealWhenLoaded(isLoaded, { revealProgress })
-                    .semantics {
-                        isTraversalGroup = true
-                        contentDescription = handsTitle
-                    },
-            )
-            HideStatsRailToggle(
-                isOn = controlUiState.isHideOpponentStatsOn,
-                onClick = { onRailClick(ReplayAction.ToggleHideOpponentStats) },
-                modifier = Modifier.revealWhenLoaded(isLoaded, { revealProgress }),
-            )
         }
     }
 }

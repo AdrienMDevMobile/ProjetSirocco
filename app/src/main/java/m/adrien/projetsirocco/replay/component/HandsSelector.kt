@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -133,6 +134,7 @@ private fun HandsOption(
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
             color = if (isSelected) Color.White else ReplayText2,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = if (label != description) {
                 Modifier.semantics { contentDescription = description }
             } else {

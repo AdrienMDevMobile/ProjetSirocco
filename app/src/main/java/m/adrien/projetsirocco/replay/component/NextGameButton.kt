@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
@@ -97,8 +98,9 @@ fun NextGameButton(
             .clearAndSetSemantics {
                 contentDescription = label
                 role = Role.Button
-                onClick { currentOnShortTap(); true }
-                onLongClick(label = label) { currentOnNextGame(); true }
+                if (!isEnabled) disabled()
+                onClick { if (currentIsEnabled) currentOnShortTap(); currentIsEnabled }
+                onLongClick(label = label) { if (currentIsEnabled) currentOnNextGame(); currentIsEnabled }
             },
         contentAlignment = Alignment.Center,
     ) {

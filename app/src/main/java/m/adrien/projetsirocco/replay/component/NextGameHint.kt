@@ -59,7 +59,7 @@ fun NextGameHint(modifier: Modifier = Modifier) {
     )
 }
 
-private class AboveAnchorPositionProvider(private val gapPx: Int) : PopupPositionProvider {
+internal class AboveAnchorPositionProvider(private val gapPx: Int) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
         windowSize: IntSize,
