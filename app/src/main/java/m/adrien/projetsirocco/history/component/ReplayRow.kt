@@ -17,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
@@ -25,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.os.ConfigurationCompat
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.history.uiState.ROW_VANISH_DURATION_MS
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
@@ -34,6 +37,7 @@ import m.adrien.projetsirocco.ui.theme.HistorySurface
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.HistoryTextTertiary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
+import android.text.format.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -48,8 +52,13 @@ fun ReplayRow(
     canAddFavorite: Boolean = true,
 ) {
     // SimpleDateFormat: java.time needs API 26, minSdk is 25.
-    val dayFormat = remember { SimpleDateFormat("dd/MM", Locale.FRANCE) }
-    val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.FRANCE) }
+    val context = LocalContext.current
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val dayFormat = remember(locale) {
+        SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "ddMM"), locale)
+    }
+    // Follows the phone's 12/24-hour setting.
+    val timeFormat = remember(locale) { DateFormat.getTimeFormat(context) }
     val watchedAt = Date(item.watchedAt)
     // Content fades out over the card's white surface; the ViewModel removes the row afterwards.
     val alpha by animateFloatAsState(
