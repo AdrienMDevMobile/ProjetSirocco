@@ -11,8 +11,6 @@ import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayPanel
 
-// Switch that (de)activates the hiding of the opponent's face-down defense-position monster
-// stats (see shared/HideOpponentFaceDownDefStatsScript.kt).
 @Composable
 fun HideOpponentStatsSwitch(
     isOn: Boolean,

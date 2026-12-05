@@ -38,11 +38,12 @@ internal fun ReplayViewerWebViewEffects(
     LaunchedEffect(viewModel) {
         viewModel.runHideOpponentStatsScript.collectLatest { event ->
             event?.getValue()?.let { enabled ->
-                webView()?.evaluateJavascript(
+                val view = webView() ?: return@let
+                view.evaluateJavascript(
                     if (enabled) {
-                        HideOpponentFaceDownDefStatsScript.START
+                        HideOpponentFaceDownDefStatsScript.start(view.context)
                     } else {
-                        HideOpponentFaceDownDefStatsScript.STOP
+                        HideOpponentFaceDownDefStatsScript.stop(view.context)
                     },
                     null
                 )
