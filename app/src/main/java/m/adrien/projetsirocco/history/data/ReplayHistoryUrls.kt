@@ -1,11 +1,5 @@
 package m.adrien.projetsirocco.history.data
 
-/**
- * ^  :  Anchor: the match has to start at the beginning of the string
- * http  : The literal characters http
- * s question mark   : An optional s (? means "zero or one of the previous character")
- * ://  : The literal :// (no escaping needed, since none of these characters are special in regex)
- */
 private val SCHEME_REGEX = Regex("^https?://", RegexOption.IGNORE_CASE)
 private val REPLAY_ID_REGEX = Regex("[?&]id=([^&#]+)")
 

@@ -76,7 +76,8 @@ class HomeViewModel(
         val isFavorite = !entry.isFavorite
 
         if (isFavorite && !isBelowFavoriteLimit(current.favoriteCount)) return
-        if (!isFavorite) vanish(id, vanishingFavorites, shownFavorites())
+        // Starred again during its fade: the fading copy would hide the real row.
+        if (isFavorite) vanishingFavorites.remove(id) else vanish(id, vanishingFavorites, shownFavorites())
         setHistory(
             current.copy(
                 entries = current.entries.withFavorite(entry.url, isFavorite),

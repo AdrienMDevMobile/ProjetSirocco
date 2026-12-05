@@ -1,6 +1,5 @@
 package m.adrien.projetsirocco.replay.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -34,7 +33,6 @@ import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
 import m.adrien.projetsirocco.replay.uiState.afterExtractionGaveUp
 import m.adrien.projetsirocco.shared.SingleLiveEvent
-import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
 class ReplayViewerViewModel(
@@ -225,13 +223,7 @@ class ReplayViewerViewModel(
     }
 
     private fun writeHistory(write: suspend ReplayHistoryRepository.() -> Unit) {
-        viewModelScope.launch {
-            try {
-                historyRepository.write()
-            } catch (e: IOException) {
-                Log.w(TAG, "Replay history write failed", e)
-            }
-        }
+        viewModelScope.launch { historyRepository.write() }
     }
 
     // duel.js fills the usernames only after the replay data has loaded, so poll the page a few
@@ -388,7 +380,6 @@ class ReplayViewerViewModel(
     }
 
     companion object {
-        private const val TAG = "ReplayViewerViewModel"
         private const val AUTO_PLAY_START_DELAY_MS = 200
         private const val AUTO_PLAY_CYCLE_DELAY_MS = 1000
         private const val NEXT_GAME_HINT_MS = 2000

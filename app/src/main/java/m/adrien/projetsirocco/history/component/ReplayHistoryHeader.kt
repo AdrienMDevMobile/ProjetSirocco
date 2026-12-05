@@ -123,8 +123,7 @@ private fun ReplayHistoryTitleRow(
                             MAX_REPLAY_HISTORY_FAVORITES,
                         ),
                         fontSize = 14.sp,
-                        // Not the gold accent: too little contrast for small text.
-                        color = HistoryTextSecondary,
+                                color = HistoryTextSecondary,
                     )
                 }
             }

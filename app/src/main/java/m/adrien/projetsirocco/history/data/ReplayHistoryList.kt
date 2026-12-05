@@ -43,7 +43,7 @@ fun List<ReplayHistoryEntry>.canAddFavorite(maxFavorites: Int = MAX_REPLAY_HISTO
 fun List<ReplayHistoryEntry>.withFavorite(
     url: String,
     isFavorite: Boolean,
-    //used only for tests
+    // Only tests pass a smaller limit.
     maxFavorites: Int = MAX_REPLAY_HISTORY_FAVORITES,
 ): List<ReplayHistoryEntry> {
     if (isFavorite && !canAddFavorite(maxFavorites)) return this

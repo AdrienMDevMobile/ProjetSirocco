@@ -1,6 +1,6 @@
 package m.adrien.projetsirocco.history.uiState
 
-// How long a removed row stays in place while it fades to white, before the table updates.
+// How long a removed row stays in place while it fades out, before the table updates.
 const val ROW_VANISH_DURATION_MS = 300L
 
 data class ReplayHistoryItemUiItem(

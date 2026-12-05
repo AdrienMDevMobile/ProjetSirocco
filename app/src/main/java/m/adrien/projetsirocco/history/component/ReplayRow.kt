@@ -40,6 +40,7 @@ import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.HistoryTextTertiary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 
 @Composable
@@ -58,10 +59,15 @@ fun ReplayRow(
     val dayFormat = remember(locale) {
         SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "ddMM"), locale)
     }
-    // Follows the phone's 12/24-hour setting.
-    val timeFormat = remember(locale) { DateFormat.getTimeFormat(context) }
+    val dayWithYearFormat = remember(locale) {
+        SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "ddMMyy"), locale)
+    }
+    // Follows the phone's 12/24-hour setting, which changes without any configuration change.
+    val is24Hour = DateFormat.is24HourFormat(context)
+    val timeFormat = remember(locale, is24Hour) { DateFormat.getTimeFormat(context) }
     val watchedAt = Date(item.watchedAt)
-    // Content fades out over the card's white surface; the ViewModel removes the row afterward.
+    val isThisYear = isSameYear(item.watchedAt, System.currentTimeMillis())
+    // The ViewModel removes the row once it has faded out.
     val alpha by animateFloatAsState(
         targetValue = if (item.isVanishing) 0f else 1f,
         animationSpec = tween(ROW_VANISH_DURATION_MS.toInt()),
@@ -115,8 +121,9 @@ fun ReplayRow(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = dayFormat.format(watchedAt),
-                        fontSize = 14.sp,
+                        text = (if (isThisYear) dayFormat else dayWithYearFormat).format(watchedAt),
+                        // Smaller with the year, to fit the same column width.
+                        fontSize = if (isThisYear) 14.sp else 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = HistoryDateText,
                         maxLines = 1,
@@ -147,6 +154,14 @@ fun ReplayRow(
             }
         }
     }
+}
+
+internal fun isSameYear(firstMillis: Long, secondMillis: Long): Boolean {
+    val calendar = Calendar.getInstance()
+    calendar.timeInMillis = firstMillis
+    val firstYear = calendar.get(Calendar.YEAR)
+    calendar.timeInMillis = secondMillis
+    return firstYear == calendar.get(Calendar.YEAR)
 }
 
 @Preview(widthDp = 358)
