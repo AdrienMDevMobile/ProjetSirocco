@@ -12,7 +12,7 @@ val ReplayText = Color(0xFFE8ECF3)
 val ReplayText2 = Color(0xFFAEB6C6)
 val ReplayMuted = Color(0xFF8A93A6)
 // Gold accent on navy, the launcher icon's palette.
-val ReplayAccent = Color(0xFFF5B83D)
+val ReplayAccent = Color(0xFFC29232)
 // White fails contrast on gold.
 val ReplayOnAccent = ReplayBackground
 val ReplayAccentSoftBackground = Color(0xFF2A2414)
@@ -20,7 +20,7 @@ val ReplayAccentBorder = Color(0xFF7A6224)
 val ReplayAccentText = Color(0xFFFFD27A)
 val ReplayAutoBackground = Color(0xFF1C1A14)
 val ReplayGradientTop = Color(0xFF121826)
-val ReplayFavoriteGold = ReplayAccent
+val ReplayFavoriteGold = Color(0xFFF5B83D)
 val ReplayFavoriteBackground = ReplayAccentSoftBackground
 val ReplayFavoriteBorder = Color(0xFF5A4A1E)
 val ReplayToastBackground = Color(0xF0121620)
