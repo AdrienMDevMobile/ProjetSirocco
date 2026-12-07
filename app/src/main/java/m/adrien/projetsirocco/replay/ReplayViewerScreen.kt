@@ -234,7 +234,7 @@ private fun ReplayViewerPortraitLayout(
             ) {
                 board(currentUrl, Modifier.fillMaxSize())
                 ViewPanelCloseButtonOverlay(
-                    title = replayControlBoardUiState.viewPanelTitle,
+                    title = replayControlBoardUiState.openedViewPanelTitle,
                     onClick = { onReplayActionClick(ReplayAction.CloseView) },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
@@ -293,7 +293,7 @@ private fun ReplayViewerLandscapeLayout(
             } else {
                 board(currentUrl, Modifier.aspectRatio(LANDSCAPE_BOARD_ASPECT_RATIO))
                 ViewPanelCloseButtonOverlay(
-                    title = replayControlBoardUiState.viewPanelTitle,
+                    title = replayControlBoardUiState.openedViewPanelTitle,
                     onClick = { onReplayActionClick(ReplayAction.CloseView) },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
@@ -334,7 +334,7 @@ fun PreviewReplayViewer() {
             replayTitle = ReplayTitleUiState.Found("SiroccoPlayer vs DuelMaster_42"),
             replayControlBoardUiState = ReplayControlBoardUiState(
                 isAutoPlayOn = true,
-                isReplayLoaded = true,
+                areControlsEnabled = true,
             ),
             favoriteUiState = ReplayFavoriteUiState(
                 isEnabled = true,
@@ -361,8 +361,8 @@ fun PreviewReplayViewerOpenGrave() {
             replayTitle = ReplayTitleUiState.NotFound("1205463-84631138"),
             replayControlBoardUiState = ReplayControlBoardUiState(
                 isAutoPlayOn = false,
-                viewPanelTitle = "Graveyard",
-                isReplayLoaded = true,
+                openedViewPanelTitle = "Graveyard",
+                areControlsEnabled = true,
             ),
             favoriteUiState = ReplayFavoriteUiState(
                 isEnabled = true,

@@ -12,9 +12,8 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import m.adrien.projetsirocco.history.ReplayHistoryScreen
 import m.adrien.projetsirocco.home.HomeScreen
-import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.ReplayViewerScreen
-import m.adrien.projetsirocco.navigation.getInitialUrl
+import m.adrien.projetsirocco.navigation.getInitialDBUrl
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 
 class MainActivity : ComponentActivity() {
@@ -26,7 +25,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
 
-        val initialUrl = getInitialUrl(intent)
+        val initialUrl = getInitialDBUrl(intent)
 
         setContent {
             ProjetSiroccoTheme {
@@ -34,7 +33,7 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = if (initialUrl.hasDBReplayUrl()) ReplayViewer(initialUrl) else Home
+                    startDestination = initialUrl?.let(::ReplayViewer) ?: Home
                 ) {
                     composable<Home> {
                         HomeScreen(
@@ -65,9 +64,8 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             onOpenReplay = {
-                                // History leaves the stack so Back from the replay doesn't come back to it.
                                 navController.navigate(ReplayViewer(it)) {
-                                    popUpTo<ReplayHistory> { inclusive = true }
+                                    launchSingleTop = true
                                 }
                             },
                         )

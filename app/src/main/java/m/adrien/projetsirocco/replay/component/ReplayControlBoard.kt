@@ -45,14 +45,13 @@ fun ReplayControlBoard(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    val isLoaded = uiState.isReplayLoaded
-    val revealProgress by animateControlsReveal(isLoaded)
-    val onBoardClick: (ReplayAction) -> Unit = { if (isLoaded) onClick(it) }
+    val areControlsEnabled = uiState.areControlsEnabled
+    val revealProgress by animateControlsReveal(areControlsEnabled)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .revealWhenLoaded(isLoaded, { revealProgress }, slideFromBottom = true)
+            .revealWhenEnabled(areControlsEnabled, { revealProgress }, slideFromBottom = true)
             .clip(shape)
             .background(ReplayPanel)
             .border(1.dp, ReplaySurface3, shape)
@@ -75,7 +74,7 @@ fun ReplayControlBoard(
                 )
                 HideOpponentStatsSwitch(
                     isOn = uiState.isHideOpponentStatsOn,
-                    onClick = { onBoardClick(ReplayAction.ToggleHideOpponentStats) },
+                    onClick = { onClick(ReplayAction.ToggleHideOpponentStats) },
                     modifier = Modifier
                         .width(140.dp)
                         .semantics {
@@ -85,16 +84,16 @@ fun ReplayControlBoard(
                 )
             }
             HandsSelector(
-                selected = uiState.handsMode,
-                onClick = onBoardClick,
+                selected = uiState.selectedHandsMode,
+                onClick = onClick,
                 modifier = Modifier.semantics { traversalIndex = 0f },
             )
         }
-        PlaybackRow(onBoardClick)
+        PlaybackRow(onClick)
         BottomRow(
-            onClick = onBoardClick,
+            onClick = onClick,
             isAutoPlayOn = uiState.isAutoPlayOn,
-            isEnabled = isLoaded,
+            isEnabled = areControlsEnabled,
             isNextGameHintVisible = uiState.isNextGameHintVisible,
         )
     }
@@ -162,7 +161,7 @@ fun PreviewReplayControlBoardAutoToggleOn() {
             uiState = ReplayControlBoardUiState(
                 isAutoPlayOn = true,
                 isHideOpponentStatsOn = true,
-                isReplayLoaded = true,
+                areControlsEnabled = true,
             ),
             onClick = {},
             modifier = Modifier.background(ReplayBackground),
@@ -178,8 +177,8 @@ fun PreviewReplayControlBoardAutoToggleOff() {
             uiState = ReplayControlBoardUiState(
                 isAutoPlayOn = false,
                 isHideOpponentStatsOn = false,
-                handsMode = ReplayAction.HideHand,
-                isReplayLoaded = true,
+                selectedHandsMode = ReplayAction.HideHand,
+                areControlsEnabled = true,
             ),
             onClick = {},
             modifier = Modifier.background(ReplayBackground),

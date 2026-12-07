@@ -55,9 +55,8 @@ fun ReplayLeftRail(
     modifier: Modifier = Modifier,
     showControls: Boolean = true,
 ) {
-    val isLoaded = controlUiState.isReplayLoaded
-    val revealProgress by animateControlsReveal(isLoaded)
-    val onRailClick: (ReplayAction) -> Unit = { if (isLoaded) onClick(it) }
+    val areControlsEnabled = controlUiState.areControlsEnabled
+    val revealProgress by animateControlsReveal(areControlsEnabled)
     val handsTitle = stringResource(R.string.replay_section_hands)
 
     BoxWithConstraints(
@@ -109,11 +108,11 @@ fun ReplayLeftRail(
             }
             if (showControls) {
                 HandsSelector(
-                    selected = controlUiState.handsMode,
-                    onClick = onRailClick,
+                    selected = controlUiState.selectedHandsMode,
+                    onClick = onClick,
                     isVertical = true,
                     modifier = Modifier
-                        .revealWhenLoaded(isLoaded, { revealProgress })
+                        .revealWhenEnabled(areControlsEnabled, { revealProgress })
                         .semantics {
                             isTraversalGroup = true
                             contentDescription = handsTitle
@@ -121,8 +120,8 @@ fun ReplayLeftRail(
                 )
                 HideStatsRailToggle(
                     isOn = controlUiState.isHideOpponentStatsOn,
-                    onClick = { onRailClick(ReplayAction.ToggleHideOpponentStats) },
-                    modifier = Modifier.revealWhenLoaded(isLoaded, { revealProgress }),
+                    onClick = { onClick(ReplayAction.ToggleHideOpponentStats) },
+                    modifier = Modifier.revealWhenEnabled(areControlsEnabled, { revealProgress }),
                 )
             }
         }
@@ -138,7 +137,7 @@ fun PreviewReplayLeftRail() {
             controlUiState = ReplayControlBoardUiState(
                 isAutoPlayOn = false,
                 isHideOpponentStatsOn = true,
-                isReplayLoaded = true,
+                areControlsEnabled = true,
             ),
             onHome = {},
             onToggleFavorite = {},

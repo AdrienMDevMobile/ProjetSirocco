@@ -37,9 +37,8 @@ fun ReplayRightRail(
     onClick: (ReplayAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isLoaded = uiState.isReplayLoaded
-    val revealProgress by animateControlsReveal(isLoaded)
-    val onRailClick: (ReplayAction) -> Unit = { if (isLoaded) onClick(it) }
+    val areControlsEnabled = uiState.areControlsEnabled
+    val revealProgress by animateControlsReveal(areControlsEnabled)
 
     Column(
         modifier = modifier
@@ -52,10 +51,10 @@ fun ReplayRightRail(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical))
             .width(200.dp)
             .padding(horizontal = 10.dp, vertical = 12.dp)
-            .revealWhenLoaded(isLoaded, { revealProgress }),
+            .revealWhenEnabled(areControlsEnabled, { revealProgress }),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        PlaybackGrid(onClick = onRailClick)
+        PlaybackGrid(onClick = onClick)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.height(60.dp),
@@ -67,9 +66,9 @@ fun ReplayRightRail(
                         .weight(1f),
                 ) {
                     NextGameButton(
-                        isEnabled = isLoaded,
-                        onLongTap = { onRailClick(ReplayAction.NextGame) },
-                        onShortTap = { onRailClick(ReplayAction.ShowNextGameHint) },
+                        isEnabled = areControlsEnabled,
+                        onLongTap = { onClick(ReplayAction.NextGame) },
+                        onShortTap = { onClick(ReplayAction.ShowNextGameHint) },
                         cornerRadius = 16.dp,
                         fontSize = 13.sp,
                         modifier = Modifier.fillMaxSize(),
@@ -78,7 +77,7 @@ fun ReplayRightRail(
                 }
                 AutoPlayButton(
                     isAutoPlayOn = uiState.isAutoPlayOn,
-                    onClick = { onRailClick(ReplayAction.AutoPlay) },
+                    onClick = { onClick(ReplayAction.AutoPlay) },
                     cornerRadius = 16.dp,
                     fontSize = 14.sp,
                     modifier = Modifier
@@ -87,7 +86,7 @@ fun ReplayRightRail(
                 )
             }
             NextButton(
-                onClick = { onRailClick(ReplayAction.NextPlay) },
+                onClick = { onClick(ReplayAction.NextPlay) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(73.dp),
@@ -103,7 +102,7 @@ fun PreviewReplayRightRail() {
         ReplayRightRail(
             uiState = ReplayControlBoardUiState(
                 isAutoPlayOn = true,
-                isReplayLoaded = true,
+                areControlsEnabled = true,
             ),
             onClick = {},
         )

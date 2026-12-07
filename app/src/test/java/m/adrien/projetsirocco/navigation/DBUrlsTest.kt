@@ -3,6 +3,7 @@ package m.adrien.projetsirocco.navigation
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -34,7 +35,7 @@ class DBUrlsTest {
     }
 
     @Test
-    fun extractReplayUrl_withoutLink_isTrimmedText() {
-        assertEquals("pas de lien", extractReplayUrl("  pas de lien\n"))
+    fun extractReplayUrl_withoutLink_isNull() {
+        assertNull(extractReplayUrl("  pas de lien\n"))
     }
 }

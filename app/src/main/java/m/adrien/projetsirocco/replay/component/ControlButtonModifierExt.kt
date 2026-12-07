@@ -12,17 +12,17 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 
 private const val CONTROLS_REVEAL_MS = 350
 
-// Hidden at once when a load starts, fades (and optionally slides) in once the replay is loaded.
+// Hidden at once when the controls are disabled, fades (and optionally slides) in once enabled.
 @Composable
-internal fun animateControlsReveal(isLoaded: Boolean): State<Float> = animateFloatAsState(
-    targetValue = if (isLoaded) 1f else 0f,
-    animationSpec = if (isLoaded) tween(CONTROLS_REVEAL_MS, easing = FastOutSlowInEasing) else snap(),
+internal fun animateControlsReveal(isRevealed: Boolean): State<Float> = animateFloatAsState(
+    targetValue = if (isRevealed) 1f else 0f,
+    animationSpec = if (isRevealed) tween(CONTROLS_REVEAL_MS, easing = FastOutSlowInEasing) else snap(),
     label = "controlsReveal",
 )
 
 // Still takes its room while hidden, so the WebView doesn't resize when the controls appear.
-internal fun Modifier.revealWhenLoaded(
-    isLoaded: Boolean,
+internal fun Modifier.revealWhenEnabled(
+    isEnabled: Boolean,
     progress: () -> Float,
     slideFromBottom: Boolean = false,
 ): Modifier = this
@@ -31,4 +31,4 @@ internal fun Modifier.revealWhenLoaded(
         if (slideFromBottom) translationY = (1f - value) * size.height
         alpha = value
     }
-    .then(if (isLoaded) Modifier else Modifier.clearAndSetSemantics {})
+    .then(if (isEnabled) Modifier else Modifier.clearAndSetSemantics {})

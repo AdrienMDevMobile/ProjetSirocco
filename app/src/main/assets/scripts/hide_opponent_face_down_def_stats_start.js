@@ -31,7 +31,7 @@
   function restore(txtEl) {
     //récupère l'ancien texte dans l'attribut
     txtEl.textContent = txtEl.getAttribute(ORIGINAL_TEXT_ATTR);
-    //puis retire cet attribut inutile
+    //puis retire cet attribut devenu inutile
     txtEl.removeAttribute(ORIGINAL_TEXT_ATTR);
   }
 

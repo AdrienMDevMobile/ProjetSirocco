@@ -64,8 +64,8 @@ class ReplayViewerViewModelTest {
     private fun storedViewModel(store: ViewModelStore): ReplayViewerViewModel =
         ViewModelProvider.create(store, viewModelFactory { initializer { viewModel() } })[ReplayViewerViewModel::class]
 
-    private val ReplayViewerViewModel.isReplayLoaded
-        get() = replayControlBoardUiState.value.isReplayLoaded
+    private val ReplayViewerViewModel.areControlsEnabled
+        get() = replayControlBoardUiState.value.areControlsEnabled
 
     @Test
     fun httpOrSchemelessUrl_isLoadedOverHttps() {
@@ -108,11 +108,11 @@ class ReplayViewerViewModelTest {
     fun closeView_hidesTitleAndClosesPanel() {
         val viewModel = loadedViewModel()
         viewModel.onUserInput(UserInput.OnViewPanelScanned("\"Graveyard\""))
-        assertEquals("Graveyard", viewModel.replayControlBoardUiState.value.viewPanelTitle)
+        assertEquals("Graveyard", viewModel.replayControlBoardUiState.value.openedViewPanelTitle)
 
         viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.CloseView))
 
-        assertNull(viewModel.replayControlBoardUiState.value.viewPanelTitle)
+        assertNull(viewModel.replayControlBoardUiState.value.openedViewPanelTitle)
         assertNotNull(viewModel.closeViewPanel.value)
     }
 
@@ -124,7 +124,7 @@ class ReplayViewerViewModelTest {
         scheduler.advanceTimeBy(10_001)
         scheduler.runCurrent()
 
-        assertTrue(viewModel.isReplayLoaded)
+        assertTrue(viewModel.areControlsEnabled)
         assertEquals(ReplayTitleUiState.NotFound(replayId), viewModel.replayTitle.value)
     }
 
@@ -137,7 +137,7 @@ class ReplayViewerViewModelTest {
         viewModel.onUserInput(UserInput.OnRefresh)
 
         assertFalse(viewModel.replayControlBoardUiState.value.isAutoPlayOn)
-        assertFalse(viewModel.isReplayLoaded)
+        assertFalse(viewModel.areControlsEnabled)
     }
 
     @Test
@@ -177,7 +177,7 @@ class ReplayViewerViewModelTest {
         viewModel.onUserInput(UserInput.OnRefresh)
         viewModel.onUserInput(UserInput.OnReplayTitleExtracted("\"A vs B\""))
 
-        assertFalse(viewModel.isReplayLoaded)
+        assertFalse(viewModel.areControlsEnabled)
         assertEquals(ReplayTitleUiState.Loading, viewModel.replayTitle.value)
     }
 
@@ -206,7 +206,7 @@ class ReplayViewerViewModelTest {
         scheduler.runCurrent()
 
         assertNull(viewModel.extractReplayTitle.value)
-        assertFalse(viewModel.isReplayLoaded)
+        assertFalse(viewModel.areControlsEnabled)
 
         viewModel.onUserInput(UserInput.OnScreenVisible)
         scheduler.runCurrent()

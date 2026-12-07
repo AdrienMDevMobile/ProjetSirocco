@@ -3,7 +3,8 @@ package m.adrien.projetsirocco.replay.script
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-// Duelingbook's #view panel: GET returns null while it is hidden, otherwise the text of its
+// Duelingbook's #view panel (for instance : graveyard open)
+// GET returns null while it is hidden, otherwise the text of its
 // title_txt ('' if there is none).
 object ViewPanelScript {
 

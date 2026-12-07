@@ -55,6 +55,7 @@ class ReplayViewerViewModel(
     private var viewPanelScanJob: Job? = null
     private var isViewPanelScanWanted = false
     private var isScreenHidden = false
+    private var isReplayLoaded = false
 
     val currentUrl: StateFlow<String?>
         field: MutableStateFlow<String?> = MutableStateFlow(null)
@@ -77,9 +78,9 @@ class ReplayViewerViewModel(
     val closeViewPanel: StateFlow<SingleLiveEvent<Unit>?>
         field = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
 
-    // Asks the screen to pause the WebView; true: click duelingbook's pause button first.
-    val pauseWebView: StateFlow<SingleLiveEvent<Boolean>?>
-        field = MutableStateFlow<SingleLiveEvent<Boolean>?>(null)
+    // Asks the screen to pause the WebView
+    val pauseWebView: StateFlow<SingleLiveEvent<clickPauseFirst>?>
+        field = MutableStateFlow<SingleLiveEvent<clickPauseFirst>?>(null)
     val resumeWebView: StateFlow<SingleLiveEvent<Unit>?>
         field = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
     val replayControlBoardUiState: StateFlow<ReplayControlBoardUiState>
@@ -108,7 +109,12 @@ class ReplayViewerViewModel(
             isFavorite = isFavorite,
             isAddedMessageVisible = isMessageVisible,
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, ReplayFavoriteUiState())
+    }.stateIn(
+        scope = viewModelScope,
+        //doesn't wait for an ui to emit values
+        started = SharingStarted.Eagerly,
+        initialValue = ReplayFavoriteUiState()
+    )
 
     init {
         if (defaultUrl?.hasDBReplayUrl() ?: false) {
@@ -164,7 +170,7 @@ class ReplayViewerViewModel(
         viewPanelScanJob = null
         titleExtractionJob?.cancel()
         titleExtractionJob = null
-        pauseWebView.value = SingleLiveEvent(replayControlBoardUiState.value.isReplayLoaded)
+        pauseWebView.value = SingleLiveEvent(isReplayLoaded)
     }
 
     private fun onScreenVisible() {
@@ -215,7 +221,7 @@ class ReplayViewerViewModel(
 
     private fun setViewPanelTitle(title: String?) {
         replayControlBoardUiState.value =
-            replayControlBoardUiState.value.copy(viewPanelTitle = title)
+            replayControlBoardUiState.value.copy(openedViewPanelTitle = title)
     }
 
     private fun recordVisit(url: String) {
@@ -260,7 +266,7 @@ class ReplayViewerViewModel(
     }
 
     private fun onReplayAction(action: ReplayAction) {
-        if (!replayControlBoardUiState.value.isReplayLoaded) return
+        if (!isReplayLoaded) return
         when (action) {
             ReplayAction.AutoPlay -> setAutoPlay(!autoPlay)
 
@@ -273,11 +279,16 @@ class ReplayViewerViewModel(
 
             ReplayAction.HideHand, ReplayAction.ShowHand, ReplayAction.ShowBoth -> {
                 replayControlBoardUiState.value =
-                    replayControlBoardUiState.value.copy(handsMode = action)
+                    replayControlBoardUiState.value.copy(selectedHandsMode = action)
                 injectAction(action)
             }
 
             ReplayAction.ShowNextGameHint -> showNextGameHint()
+
+            ReplayAction.NextGame -> {
+                hideNextGameHint()
+                injectAction(action)
+            }
 
             // Hidden right away; the next scan shows it again if the panel stays open.
             ReplayAction.CloseView -> {
@@ -285,23 +296,19 @@ class ReplayViewerViewModel(
                 closeViewPanel.value = SingleLiveEvent(Unit)
             }
 
-            ReplayAction.NextGame -> {
-                hideNextGameHint()
-                injectAction(action)
-            }
-
             else -> injectAction(action)
         }
     }
 
     private fun setReplayLoaded(loaded: Boolean) {
+        isReplayLoaded = loaded
         if (!loaded) {
             hideNextGameHint()
             hideFavoriteAddedMessage()
             setViewPanelTitle(null)
         }
         replayControlBoardUiState.value =
-            replayControlBoardUiState.value.copy(isReplayLoaded = loaded)
+            replayControlBoardUiState.value.copy(areControlsEnabled = loaded)
     }
 
     private fun showNextGameHint() {
@@ -324,8 +331,6 @@ class ReplayViewerViewModel(
             replayControlBoardUiState.value.copy(isNextGameHintVisible = visible)
     }
 
-    // Turned off on every page load: Next clicks sent while duel.js is still loading the replay
-    // leave its Next button stuck.
     private fun setAutoPlay(on: Boolean) {
         if (on == autoPlay) return
         autoPlay = on
@@ -342,8 +347,7 @@ class ReplayViewerViewModel(
         autoPlayJob = viewModelScope.launch {
             // Stop duelingbook's own playback so it doesn't run alongside the loop.
             injectAction(ReplayAction.Pause)
-            // Let the Pause injection be collected before the first NextPlay:
-            // injectAction is a StateFlow and would otherwise conflate the two.
+            // Give time to let the Pause injection be collected before the first NextPlay
             delay(AUTO_PLAY_START_DELAY_MS.milliseconds)
             while (autoPlay) {
                 injectAction(ReplayAction.NextPlay)
@@ -370,11 +374,7 @@ class ReplayViewerViewModel(
 
         // The WebView's renderer died and a new WebView is reloading the replay.
         data object OnWebViewRecreated : UserInput
-
-        // Raw evaluateJavascript result of ReplayTitleScript.GET (JSON-encoded string).
         data class OnReplayTitleExtracted(val rawResult: String?) : UserInput
-
-        // Raw evaluateJavascript result of ViewPanelScript.GET.
         data class OnViewPanelScanned(val rawResult: String?) : UserInput
         data object OnToggleFavorite : UserInput
     }
