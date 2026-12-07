@@ -16,9 +16,6 @@ sealed interface ReplayAction {
 }
 
 fun ReplayAction.toJsonButtonId(): String = when(this){
-    ReplayAction.AutoPlay -> throw Error("No json button for auto play")
-    ReplayAction.ToggleHideOpponentStats -> throw Error("No json button for toggling hide opponent stats")
-    ReplayAction.ShowNextGameHint -> throw Error("No json button for the next game hint")
     ReplayAction.FastForward -> "fast_btn"
     ReplayAction.HideHand -> "show_rb"
     ReplayAction.NextPlay -> "next_btn"
@@ -27,5 +24,8 @@ fun ReplayAction.toJsonButtonId(): String = when(this){
     ReplayAction.Play -> "play_btn"
     ReplayAction.ShowBoth -> "show2_rb"
     ReplayAction.ShowHand -> "show1_rb"
-    ReplayAction.CloseView -> throw Error("No json button id for closing the view panel")
+    ReplayAction.CloseView,
+    ReplayAction.AutoPlay,
+    ReplayAction.ToggleHideOpponentStats,
+    ReplayAction.ShowNextGameHint-> throw Error("No json button id for $this")
 }
