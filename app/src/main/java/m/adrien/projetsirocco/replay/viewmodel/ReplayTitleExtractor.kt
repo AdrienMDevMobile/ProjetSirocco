@@ -6,9 +6,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import m.adrien.projetsirocco.history.data.dbReplayId
 import m.adrien.projetsirocco.replay.script.ReplayTitleScript
 import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
-import m.adrien.projetsirocco.replay.uiState.afterExtractionGaveUp
 import kotlin.time.Duration.Companion.milliseconds
 
 class ReplayTitleExtractor(
@@ -55,7 +55,7 @@ class ReplayTitleExtractor(
             // No title found
             onLoaded()
             waitingUrl = null
-            title.value = title.value.afterExtractionGaveUp(url)
+            title.value = ReplayTitleUiState.NotFound(url.dbReplayId())
         }
     }
 
