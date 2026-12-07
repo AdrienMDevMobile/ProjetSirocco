@@ -25,13 +25,12 @@ import m.adrien.projetsirocco.history.data.replayHistoryKey
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
-import m.adrien.projetsirocco.replay.script.ReplayTitleScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
-import m.adrien.projetsirocco.replay.uiState.afterExtractionGaveUp
 import m.adrien.projetsirocco.shared.SingleLiveEvent
+import m.adrien.projetsirocco.shared.TimedFlag
 import kotlin.time.Duration.Companion.milliseconds
 
 class ReplayViewerViewModel(
@@ -40,18 +39,27 @@ class ReplayViewerViewModel(
 ) : ViewModel() {
 
     private val defaultUrl = savedStateHandle.get<String>("replayId")
-    private var autoPlay = false
-    private var autoPlayJob: Job? = null
+
+    private val autoPlay = AutoPlayController(
+        scope = viewModelScope,
+        inject = { injectAction(it) },
+        onChange = { isOn ->
+            replayControlBoardUiState.value =
+                replayControlBoardUiState.value.copy(isAutoPlayOn = isOn)
+        },
+    )
 
     private var hideOpponentStatsOn = true
 
-    private var nextGameHintJob: Job? = null
-    private var favoriteAddedMessageJob: Job? = null
-
-    private var titleExtractionJob: Job? = null
-    private var titleExtractionUrl: String? = null
-    private val isWaitingForExtraction get() = titleExtractionUrl != null
-    private var knownTitle: String? = null
+    private val nextGameHint = TimedFlag(viewModelScope, NEXT_GAME_HINT_MS.milliseconds) { visible ->
+        replayControlBoardUiState.value =
+            replayControlBoardUiState.value.copy(isNextGameHintVisible = visible)
+    }
+    private val isFavoriteAddedMessageVisible = MutableStateFlow(false)
+    private val favoriteAddedMessage =
+        TimedFlag(viewModelScope, FAVORITE_ADDED_MESSAGE_MS.milliseconds) { visible ->
+            isFavoriteAddedMessageVisible.value = visible
+        }
 
     private var viewPanelScanJob: Job? = null
     private var isViewPanelScanWanted = false
@@ -87,13 +95,20 @@ class ReplayViewerViewModel(
     val replayControlBoardUiState: StateFlow<ReplayControlBoardUiState>
         field: MutableStateFlow<ReplayControlBoardUiState> = MutableStateFlow(
             ReplayControlBoardUiState(
-                isAutoPlayOn = autoPlay,
+                isAutoPlayOn = autoPlay.isOn,
                 isHideOpponentStatsOn = hideOpponentStatsOn
             )
         )
-    val replayTitle: StateFlow<ReplayTitleUiState>
-        field = MutableStateFlow<ReplayTitleUiState>(ReplayTitleUiState.Loading)
-    private val isFavoriteAddedMessageVisible = MutableStateFlow(false)
+
+    // Declared before favoriteUiState: its eager combine already feeds titles to it.
+    private val titleExtractor = ReplayTitleExtractor(
+        scope = viewModelScope,
+        isScreenHidden = { isScreenHidden },
+        requestExtraction = { extractReplayTitle.value = SingleLiveEvent(Unit) },
+        onLoaded = { setReplayLoaded(true) },
+        saveTitle = { url, title -> writeHistory { updateTitle(url, title) } },
+    )
+    val replayTitle: StateFlow<ReplayTitleUiState> = titleExtractor.title
 
     // Read from the history store, so it stays in sync with the Home and History screens.
     val favoriteUiState: StateFlow<ReplayFavoriteUiState> = combine(
@@ -104,7 +119,7 @@ class ReplayViewerViewModel(
         val replayUrl = url?.takeIf { it.dbReplayId() != null }
         val entry = replayUrl?.let { replayHistoryKey(it) }
             ?.let { key -> history.entries.firstOrNull { it.key == key } }
-        entry?.title?.takeIf { it != knownTitle }?.let(::onTitleKnown)
+        entry?.title?.let(titleExtractor::onTitleKnown)
         val isFavorite = entry?.isFavorite == true
         ReplayFavoriteUiState(
             isEnabled = entry != null && (isFavorite || isBelowFavoriteLimit(history.favoriteCount)),
@@ -127,18 +142,6 @@ class ReplayViewerViewModel(
         }
     }
 
-    private fun onTitleKnown(title: String) {
-        knownTitle = title
-        replayTitle.value = ReplayTitleUiState.Found(title)
-        // The page finished loading before the history was read.
-        if (isWaitingForExtraction) {
-            titleExtractionJob?.cancel()
-            titleExtractionJob = null
-            titleExtractionUrl = null
-            setReplayLoaded(true)
-        }
-    }
-
     fun onUserInput(input: UserInput) {
         when (input) {
             is UserInput.OnReplayAction -> onReplayAction(input.action)
@@ -147,7 +150,7 @@ class ReplayViewerViewModel(
             UserInput.OnScreenVisible -> onScreenVisible()
             UserInput.OnPageFinishedLoading -> onPageFinishedLoading()
             UserInput.OnWebViewRecreated -> resetLoadState()
-            is UserInput.OnReplayTitleExtracted -> onReplayTitleExtracted(input.rawResult)
+            is UserInput.OnReplayTitleExtracted -> titleExtractor.onExtracted(input.rawResult)
             is UserInput.OnViewPanelScanned -> setViewPanelTitle(ViewPanelScript.parseResult(input.rawResult))
             UserInput.OnToggleFavorite -> onToggleFavorite()
         }
@@ -159,31 +162,15 @@ class ReplayViewerViewModel(
         if (!state.isEnabled) return
         val isFavorite = !state.isFavorite
         writeHistory { setFavorite(url, isFavorite) }
-        if (isFavorite) showFavoriteAddedMessage() else hideFavoriteAddedMessage()
-    }
-
-    private fun showFavoriteAddedMessage() {
-        favoriteAddedMessageJob?.cancel()
-        isFavoriteAddedMessageVisible.value = true
-        favoriteAddedMessageJob = viewModelScope.launch {
-            delay(FAVORITE_ADDED_MESSAGE_MS.milliseconds)
-            isFavoriteAddedMessageVisible.value = false
-        }
-    }
-
-    private fun hideFavoriteAddedMessage() {
-        favoriteAddedMessageJob?.cancel()
-        favoriteAddedMessageJob = null
-        isFavoriteAddedMessageVisible.value = false
+        if (isFavorite) favoriteAddedMessage.show() else favoriteAddedMessage.hide()
     }
 
     private fun onScreenHidden() {
         isScreenHidden = true
-        setAutoPlay(false)
+        autoPlay.set(false)
         viewPanelScanJob?.cancel()
         viewPanelScanJob = null
-        titleExtractionJob?.cancel()
-        titleExtractionJob = null
+        titleExtractor.pause()
         pauseWebView.value = SingleLiveEvent(isReplayLoaded)
     }
 
@@ -191,7 +178,7 @@ class ReplayViewerViewModel(
         isScreenHidden = false
         resumeWebView.value = SingleLiveEvent(Unit)
         if (isViewPanelScanWanted) launchViewPanelScan()
-        if (isWaitingForExtraction) startTitleExtraction()
+        titleExtractor.resumeIfWaiting()
     }
 
     private fun onRefresh() {
@@ -201,18 +188,16 @@ class ReplayViewerViewModel(
 
     // The page is about to load again: nothing from the previous load may unlock the board.
     private fun resetLoadState() {
-        setAutoPlay(false)
+        autoPlay.set(false)
         setReplayLoaded(false)
-        titleExtractionJob?.cancel()
-        titleExtractionJob = null
-        titleExtractionUrl = null
+        titleExtractor.reset()
     }
 
     private fun onPageFinishedLoading() {
         // Re-assert the current state on every fresh page load (first load, refresh...) so the
         // WebView's script state always matches what the toggle button shows.
         runHideOpponentStatsScript.value = SingleLiveEvent(hideOpponentStatsOn)
-        startTitleExtraction()
+        titleExtractor.start(currentUrl.value)
         startViewPanelScan()
     }
 
@@ -246,49 +231,10 @@ class ReplayViewerViewModel(
         viewModelScope.launch { historyRepository.write() }
     }
 
-    // duel.js fills the usernames only after the replay data has loaded, so poll the page a few
-    // times until ReplayTitleScript returns something.
-    private fun startTitleExtraction() {
-        titleExtractionJob?.cancel()
-        val url = currentUrl.value ?: return
-        // No names to wait for: the board unlocks as soon as the page has loaded.
-        if (knownTitle != null) {
-            setReplayLoaded(true)
-            return
-        }
-        titleExtractionUrl = url
-        // JS timers are paused while hidden: the names would never fill in.
-        if (isScreenHidden) return
-        titleExtractionJob = viewModelScope.launch {
-            repeat(TITLE_EXTRACTION_ATTEMPTS) {
-                extractReplayTitle.value = SingleLiveEvent(Unit)
-                delay(TITLE_EXTRACTION_RETRY_DELAY_MS.milliseconds)
-            }
-            // No title found: don't leave the commands locked forever.
-            setReplayLoaded(true)
-            titleExtractionUrl = null
-            replayTitle.value = replayTitle.value.afterExtractionGaveUp(currentUrl.value)
-        }
-    }
-
-    private fun onReplayTitleExtracted(rawResult: String?) {
-        // Drops late answers from a page that was refreshed since.
-        val url = titleExtractionUrl ?: return
-        val title = ReplayTitleScript.parseResult(rawResult) ?: return
-        // The players' names are only filled once duel.js has loaded the replay.
-        setReplayLoaded(true)
-        knownTitle = title
-        replayTitle.value = ReplayTitleUiState.Found(title)
-        titleExtractionJob?.cancel()
-        titleExtractionJob = null
-        titleExtractionUrl = null
-        writeHistory { updateTitle(url, title) }
-    }
-
     private fun onReplayAction(action: ReplayAction) {
         if (!isReplayLoaded) return
         when (action) {
-            ReplayAction.AutoPlay -> setAutoPlay(!autoPlay)
+            ReplayAction.AutoPlay -> autoPlay.toggle()
 
             ReplayAction.ToggleHideOpponentStats -> {
                 hideOpponentStatsOn = !hideOpponentStatsOn
@@ -303,10 +249,10 @@ class ReplayViewerViewModel(
                 injectAction(action)
             }
 
-            ReplayAction.ShowNextGameHint -> showNextGameHint()
+            ReplayAction.ShowNextGameHint -> nextGameHint.show()
 
             ReplayAction.NextGame -> {
-                hideNextGameHint()
+                nextGameHint.hide()
                 injectAction(action)
             }
 
@@ -323,62 +269,12 @@ class ReplayViewerViewModel(
     private fun setReplayLoaded(loaded: Boolean) {
         isReplayLoaded = loaded
         if (!loaded) {
-            hideNextGameHint()
-            hideFavoriteAddedMessage()
+            nextGameHint.hide()
+            favoriteAddedMessage.hide()
             setViewPanelTitle(null)
         }
         replayControlBoardUiState.value =
             replayControlBoardUiState.value.copy(areControlsEnabled = loaded)
-    }
-
-    private fun showNextGameHint() {
-        nextGameHintJob?.cancel()
-        setNextGameHintVisible(true)
-        nextGameHintJob = viewModelScope.launch {
-            delay(NEXT_GAME_HINT_MS.milliseconds)
-            setNextGameHintVisible(false)
-        }
-    }
-
-    private fun hideNextGameHint() {
-        nextGameHintJob?.cancel()
-        nextGameHintJob = null
-        setNextGameHintVisible(false)
-    }
-
-    private fun setNextGameHintVisible(visible: Boolean) {
-        replayControlBoardUiState.value =
-            replayControlBoardUiState.value.copy(isNextGameHintVisible = visible)
-    }
-
-    private fun setAutoPlay(on: Boolean) {
-        if (on == autoPlay) return
-        autoPlay = on
-        replayControlBoardUiState.value =
-            replayControlBoardUiState.value.copy(isAutoPlayOn = autoPlay)
-        if (autoPlay) {
-            startAutoPlayLoop()
-        } else {
-            stopAutoPlayLoop()
-        }
-    }
-
-    private fun startAutoPlayLoop() {
-        autoPlayJob = viewModelScope.launch {
-            // Stop duelingbook's own playback so it doesn't run alongside the loop.
-            injectAction(ReplayAction.Pause)
-            // Give time to let the Pause injection be collected before the first NextPlay
-            delay(AUTO_PLAY_START_DELAY_MS.milliseconds)
-            while (autoPlay) {
-                injectAction(ReplayAction.NextPlay)
-                delay(AUTO_PLAY_CYCLE_DELAY_MS.milliseconds)
-            }
-        }
-    }
-
-    private fun stopAutoPlayLoop() {
-        autoPlayJob?.cancel()
-        autoPlayJob = null
     }
 
     private fun injectAction(action: ReplayAction) {
@@ -400,12 +296,8 @@ class ReplayViewerViewModel(
     }
 
     companion object {
-        private const val AUTO_PLAY_START_DELAY_MS = 200
-        private const val AUTO_PLAY_CYCLE_DELAY_MS = 1000
         private const val NEXT_GAME_HINT_MS = 2000
         private const val FAVORITE_ADDED_MESSAGE_MS = 2000
-        private const val TITLE_EXTRACTION_ATTEMPTS = 10
-        private const val TITLE_EXTRACTION_RETRY_DELAY_MS = 1000
         private const val VIEW_PANEL_SCAN_DELAY_MS = 500
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
