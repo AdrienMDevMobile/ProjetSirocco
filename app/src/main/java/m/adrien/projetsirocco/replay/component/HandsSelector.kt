@@ -41,7 +41,7 @@ import m.adrien.projetsirocco.ui.theme.ReplayText2
 
 @Composable
 internal fun HandsSelector(
-    selected: ReplayAction,
+    selected: ReplayAction?,
     onClick: (ReplayAction) -> Unit,
     modifier: Modifier = Modifier,
     isVertical: Boolean = false,

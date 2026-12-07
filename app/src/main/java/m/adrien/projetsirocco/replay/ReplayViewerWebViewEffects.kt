@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
+import m.adrien.projetsirocco.replay.script.HandsModeScript
 import m.adrien.projetsirocco.replay.script.HideOpponentFaceDownDefStatsScript
 import m.adrien.projetsirocco.replay.script.ReplayTitleScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
@@ -66,6 +67,16 @@ internal fun ReplayViewerWebViewEffects(
             event?.getValue()?.let {
                 webView()?.evaluateJavascript(ViewPanelScript.GET) { result ->
                     viewModel.onUserInput(UserInput.OnViewPanelScanned(result))
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.readHandsMode.collectLatest { event ->
+            event?.getValue()?.let {
+                webView()?.evaluateJavascript(HandsModeScript.GET) { result ->
+                    viewModel.onUserInput(UserInput.OnHandsModeRead(result))
                 }
             }
         }

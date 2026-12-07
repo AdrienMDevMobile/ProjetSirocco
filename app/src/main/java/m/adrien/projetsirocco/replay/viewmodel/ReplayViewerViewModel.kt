@@ -25,6 +25,7 @@ import m.adrien.projetsirocco.history.data.replayHistoryKey
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
+import m.adrien.projetsirocco.replay.script.HandsModeScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
@@ -66,6 +67,9 @@ class ReplayViewerViewModel(
     private var isScreenHidden = false
     private var isReplayLoaded = false
 
+    // A read already sent before the user's click would answer with the previous radio.
+    private var ignoreHandsModeReads = false
+
     val currentUrl: StateFlow<String?>
         field: MutableStateFlow<String?> = MutableStateFlow(null)
     val injectAction: StateFlow<SingleLiveEvent<String>?>
@@ -81,6 +85,10 @@ class ReplayViewerViewModel(
 
     // Asks the screen to run ViewPanelScript and send back the result as OnViewPanelScanned.
     val scanViewPanel: StateFlow<SingleLiveEvent<Unit>?>
+        field = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
+
+    // Asks the screen to run HandsModeScript and send back the result as OnHandsModeRead.
+    val readHandsMode: StateFlow<SingleLiveEvent<Unit>?>
         field = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
 
     // Asks the screen to run ViewPanelScript.CLOSE.
@@ -152,6 +160,7 @@ class ReplayViewerViewModel(
             UserInput.OnWebViewRecreated -> resetLoadState()
             is UserInput.OnReplayTitleExtracted -> titleExtractor.onExtracted(input.rawResult)
             is UserInput.OnViewPanelScanned -> setViewPanelTitle(ViewPanelScript.parseResult(input.rawResult))
+            is UserInput.OnHandsModeRead -> onHandsModeRead(input.rawResult)
             UserInput.OnToggleFavorite -> onToggleFavorite()
         }
     }
@@ -213,6 +222,8 @@ class ReplayViewerViewModel(
         viewPanelScanJob = viewModelScope.launch {
             while (true) {
                 scanViewPanel.value = SingleLiveEvent(Unit)
+                ignoreHandsModeReads = false
+                readHandsMode.value = SingleLiveEvent(Unit)
                 delay(VIEW_PANEL_SCAN_DELAY_MS.milliseconds)
             }
         }
@@ -221,6 +232,14 @@ class ReplayViewerViewModel(
     private fun setViewPanelTitle(title: String?) {
         replayControlBoardUiState.value =
             replayControlBoardUiState.value.copy(openedViewPanelTitle = title)
+    }
+
+    private fun onHandsModeRead(rawResult: String?) {
+        // Before load, the page still shows its HTML default, not the restored choice.
+        if (!isReplayLoaded || ignoreHandsModeReads) return
+        val mode = HandsModeScript.parseResult(rawResult) ?: return
+        replayControlBoardUiState.value =
+            replayControlBoardUiState.value.copy(selectedHandsMode = mode)
     }
 
     private fun recordVisit(url: String) {
@@ -246,6 +265,7 @@ class ReplayViewerViewModel(
             ReplayAction.HideHand, ReplayAction.ShowHand, ReplayAction.ShowBoth -> {
                 replayControlBoardUiState.value =
                     replayControlBoardUiState.value.copy(selectedHandsMode = action)
+                ignoreHandsModeReads = true
                 injectAction(action)
             }
 
@@ -272,6 +292,8 @@ class ReplayViewerViewModel(
             nextGameHint.hide()
             favoriteAddedMessage.hide()
             setViewPanelTitle(null)
+            replayControlBoardUiState.value =
+                replayControlBoardUiState.value.copy(selectedHandsMode = null)
         }
         replayControlBoardUiState.value =
             replayControlBoardUiState.value.copy(areControlsEnabled = loaded)
@@ -292,6 +314,7 @@ class ReplayViewerViewModel(
         data object OnWebViewRecreated : UserInput
         data class OnReplayTitleExtracted(val rawResult: String?) : UserInput
         data class OnViewPanelScanned(val rawResult: String?) : UserInput
+        data class OnHandsModeRead(val rawResult: String?) : UserInput
         data object OnToggleFavorite : UserInput
     }
 

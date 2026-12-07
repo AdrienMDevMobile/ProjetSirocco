@@ -127,6 +127,68 @@ class ReplayViewerViewModelTest {
     }
 
     @Test
+    fun handsMode_isUnselectedUntilReadFromPage() {
+        val viewModel = loadedViewModel()
+        assertNull(viewModel.replayControlBoardUiState.value.selectedHandsMode)
+        assertNotNull(viewModel.readHandsMode.value)
+
+        viewModel.onUserInput(UserInput.OnHandsModeRead("\"show1_rb\""))
+
+        assertEquals(ReplayAction.ShowHand, viewModel.replayControlBoardUiState.value.selectedHandsMode)
+    }
+
+    @Test
+    fun handsModeUnreadable_keepsLastKnownMode() {
+        val viewModel = loadedViewModel()
+        viewModel.onUserInput(UserInput.OnHandsModeRead("\"show2_rb\""))
+
+        viewModel.onUserInput(UserInput.OnHandsModeRead("null"))
+
+        assertEquals(ReplayAction.ShowBoth, viewModel.replayControlBoardUiState.value.selectedHandsMode)
+    }
+
+    @Test
+    fun handsModeReadBeforeLoad_isIgnored() {
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        viewModel.onUserInput(UserInput.OnHandsModeRead("\"show1_rb\""))
+
+        assertNull(viewModel.replayControlBoardUiState.value.selectedHandsMode)
+    }
+
+    @Test
+    fun refresh_forgetsHandsModeAndIgnoresReadsUntilLoaded() {
+        val viewModel = loadedViewModel()
+        viewModel.onUserInput(UserInput.OnHandsModeRead("\"show_rb\""))
+
+        viewModel.onUserInput(UserInput.OnRefresh)
+        scheduler.advanceTimeBy(600)
+        scheduler.runCurrent()
+        viewModel.onUserInput(UserInput.OnHandsModeRead("\"show1_rb\""))
+
+        assertNull(viewModel.replayControlBoardUiState.value.selectedHandsMode)
+    }
+
+    @Test
+    fun handsModeReadSentBeforeUserChoice_doesNotRevertIt() {
+        val viewModel = loadedViewModel()
+        viewModel.onUserInput(UserInput.OnHandsModeRead("\"show1_rb\""))
+
+        viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.ShowBoth))
+        viewModel.onUserInput(UserInput.OnHandsModeRead("\"show1_rb\""))
+
+        assertEquals(ReplayAction.ShowBoth, viewModel.replayControlBoardUiState.value.selectedHandsMode)
+
+        scheduler.advanceTimeBy(600)
+        scheduler.runCurrent()
+        viewModel.onUserInput(UserInput.OnHandsModeRead("\"show_rb\""))
+
+        assertEquals(ReplayAction.HideHand, viewModel.replayControlBoardUiState.value.selectedHandsMode)
+    }
+
+    @Test
     fun extractionGivesUp_unlocksBoardWithReplayId() {
         val viewModel = viewModel()
         viewModel.onUserInput(UserInput.OnPageFinishedLoading)
