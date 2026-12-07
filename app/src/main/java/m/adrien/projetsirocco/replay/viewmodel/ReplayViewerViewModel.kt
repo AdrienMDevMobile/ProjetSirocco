@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.SiroccoApplication
@@ -105,6 +104,7 @@ class ReplayViewerViewModel(
         val replayUrl = url?.takeIf { it.dbReplayId() != null }
         val entry = replayUrl?.let { replayHistoryKey(it) }
             ?.let { key -> history.entries.firstOrNull { it.key == key } }
+        entry?.title?.takeIf { it != knownTitle }?.let(::onTitleKnown)
         val isFavorite = entry?.isFavorite == true
         ReplayFavoriteUiState(
             isEnabled = entry != null && (isFavorite || isBelowFavoriteLimit(history.favoriteCount)),
@@ -124,16 +124,6 @@ class ReplayViewerViewModel(
             val url = defaultUrl.normalizedDBReplayUrl()
             currentUrl.value = url
             recordVisit(url)
-            loadSavedTitle(url)
-        }
-    }
-
-    private fun loadSavedTitle(url: String) {
-        viewModelScope.launch {
-            val key = replayHistoryKey(url)
-            historyRepository.history.first().entries
-                .firstOrNull { it.key == key }?.title
-                ?.let { onTitleKnown(it) }
         }
     }
 
