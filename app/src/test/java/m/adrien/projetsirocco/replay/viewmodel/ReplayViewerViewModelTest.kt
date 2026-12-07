@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import m.adrien.projetsirocco.history.data.FakeHistoryDataStore
+import m.adrien.projetsirocco.history.data.ReplayHistoryEntry
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
@@ -46,10 +47,19 @@ class ReplayViewerViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(replayUrl: String = url) = ReplayViewerViewModel(
+    private fun viewModel(
+        replayUrl: String = url,
+        history: List<ReplayHistoryEntry> = emptyList(),
+    ) = ReplayViewerViewModel(
         savedStateHandle = SavedStateHandle(mapOf("replayId" to replayUrl)),
-        historyRepository = ReplayHistoryRepository(FakeHistoryDataStore()),
+        historyRepository = ReplayHistoryRepository(FakeHistoryDataStore(history)),
     )
+
+    private fun viewModelWithSavedTitle() = viewModel(
+        history = listOf(
+            ReplayHistoryEntry(url = url, replayId = replayId, title = "A vs B", lastViewedAt = 0L)
+        ),
+    ).also { scheduler.runCurrent() }
 
     private fun loadedViewModel(): ReplayViewerViewModel = viewModel().load()
 
@@ -183,7 +193,9 @@ class ReplayViewerViewModelTest {
 
     @Test
     fun refreshedThenHidden_extractsAgainWhenVisible() {
-        val viewModel = loadedViewModel()
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
         viewModel.onUserInput(UserInput.OnRefresh)
         viewModel.onUserInput(UserInput.OnPageFinishedLoading)
         scheduler.runCurrent()
@@ -194,6 +206,65 @@ class ReplayViewerViewModelTest {
         scheduler.runCurrent()
 
         assertNotSame(lastRequest, viewModel.extractReplayTitle.value)
+    }
+
+    @Test
+    fun savedTitle_skipsExtractionAndUnlocksOnPageLoad() {
+        val viewModel = viewModelWithSavedTitle()
+        assertEquals(ReplayTitleUiState.Found("A vs B"), viewModel.replayTitle.value)
+
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        assertNull(viewModel.extractReplayTitle.value)
+        assertTrue(viewModel.areControlsEnabled)
+    }
+
+    @Test
+    fun savedTitle_refreshStillSkipsExtraction() {
+        val viewModel = viewModelWithSavedTitle()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        viewModel.onUserInput(UserInput.OnRefresh)
+        assertFalse(viewModel.areControlsEnabled)
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        assertNull(viewModel.extractReplayTitle.value)
+        assertTrue(viewModel.areControlsEnabled)
+    }
+
+    @Test
+    fun savedTitleReadAfterPageLoad_stopsPollingAndUnlocks() {
+        val viewModel = viewModel(
+            history = listOf(
+                ReplayHistoryEntry(url = url, replayId = replayId, title = "A vs B", lastViewedAt = 0L)
+            ),
+        )
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+        val lastRequest = viewModel.extractReplayTitle.value
+
+        scheduler.advanceTimeBy(5_000)
+        scheduler.runCurrent()
+
+        assertTrue(viewModel.areControlsEnabled)
+        assertEquals(ReplayTitleUiState.Found("A vs B"), viewModel.replayTitle.value)
+        assertSame(lastRequest, viewModel.extractReplayTitle.value)
+    }
+
+    @Test
+    fun extractedTitle_isNotExtractedAgainAfterRefresh() {
+        val viewModel = loadedViewModel()
+        val lastRequest = viewModel.extractReplayTitle.value
+
+        viewModel.onUserInput(UserInput.OnRefresh)
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        assertSame(lastRequest, viewModel.extractReplayTitle.value)
+        assertTrue(viewModel.areControlsEnabled)
     }
 
     @Test

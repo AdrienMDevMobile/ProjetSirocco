@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.SiroccoApplication
@@ -51,6 +52,7 @@ class ReplayViewerViewModel(
     private var titleExtractionJob: Job? = null
     private var titleExtractionUrl: String? = null
     private val isWaitingForExtraction get() = titleExtractionUrl != null
+    private var knownTitle: String? = null
 
     private var viewPanelScanJob: Job? = null
     private var isViewPanelScanWanted = false
@@ -122,6 +124,28 @@ class ReplayViewerViewModel(
             val url = defaultUrl.normalizedDBReplayUrl()
             currentUrl.value = url
             recordVisit(url)
+            loadSavedTitle(url)
+        }
+    }
+
+    private fun loadSavedTitle(url: String) {
+        viewModelScope.launch {
+            val key = replayHistoryKey(url)
+            historyRepository.history.first().entries
+                .firstOrNull { it.key == key }?.title
+                ?.let { onTitleKnown(it) }
+        }
+    }
+
+    private fun onTitleKnown(title: String) {
+        knownTitle = title
+        replayTitle.value = ReplayTitleUiState.Found(title)
+        // The page finished loading before the history was read.
+        if (isWaitingForExtraction) {
+            titleExtractionJob?.cancel()
+            titleExtractionJob = null
+            titleExtractionUrl = null
+            setReplayLoaded(true)
         }
     }
 
@@ -237,6 +261,11 @@ class ReplayViewerViewModel(
     private fun startTitleExtraction() {
         titleExtractionJob?.cancel()
         val url = currentUrl.value ?: return
+        // No names to wait for: the board unlocks as soon as the page has loaded.
+        if (knownTitle != null) {
+            setReplayLoaded(true)
+            return
+        }
         titleExtractionUrl = url
         // JS timers are paused while hidden: the names would never fill in.
         if (isScreenHidden) return
@@ -258,6 +287,7 @@ class ReplayViewerViewModel(
         val title = ReplayTitleScript.parseResult(rawResult) ?: return
         // The players' names are only filled once duel.js has loaded the replay.
         setReplayLoaded(true)
+        knownTitle = title
         replayTitle.value = ReplayTitleUiState.Found(title)
         titleExtractionJob?.cancel()
         titleExtractionJob = null
