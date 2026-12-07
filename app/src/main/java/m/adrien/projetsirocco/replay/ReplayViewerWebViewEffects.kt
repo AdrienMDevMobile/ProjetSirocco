@@ -11,6 +11,7 @@ import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
 import m.adrien.projetsirocco.replay.script.HandsModeScript
 import m.adrien.projetsirocco.replay.script.HideOpponentFaceDownDefStatsScript
+import m.adrien.projetsirocco.replay.script.ReplayReadyScript
 import m.adrien.projetsirocco.replay.script.ReplayTitleScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.script.injectAction
@@ -77,6 +78,16 @@ internal fun ReplayViewerWebViewEffects(
             event?.getValue()?.let {
                 webView()?.evaluateJavascript(HandsModeScript.GET) { result ->
                     viewModel.onUserInput(UserInput.OnHandsModeRead(result))
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.checkReplayReady.collectLatest { event ->
+            event?.getValue()?.let {
+                webView()?.evaluateJavascript(ReplayReadyScript.GET) { result ->
+                    viewModel.onUserInput(UserInput.OnReplayReadyChecked(result))
                 }
             }
         }

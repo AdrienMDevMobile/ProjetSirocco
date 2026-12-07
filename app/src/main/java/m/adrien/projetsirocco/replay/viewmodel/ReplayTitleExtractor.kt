@@ -15,7 +15,6 @@ class ReplayTitleExtractor(
     private val scope: CoroutineScope,
     private val isScreenHidden: () -> Boolean,
     private val requestExtraction: () -> Unit,
-    private val onLoaded: () -> Unit,
     private val saveTitle: (url: String, title: String) -> Unit,
 ) {
     val title: StateFlow<ReplayTitleUiState>
@@ -30,20 +29,14 @@ class ReplayTitleExtractor(
         knownTitle = title
         this.title.value = ReplayTitleUiState.Found(title)
         // The page finished loading before the history was read.
-        if (waitingUrl != null) {
-            reset()
-            onLoaded()
-        }
+        if (waitingUrl != null) reset()
     }
 
     fun start(url: String?) {
         job?.cancel()
         url ?: return
 
-        if (knownTitle != null) {
-            onLoaded()
-            return
-        }
+        if (knownTitle != null) return
         waitingUrl = url
         // JS timers are paused while hidden: the names would never fill in.
         if (isScreenHidden()) return
@@ -53,7 +46,6 @@ class ReplayTitleExtractor(
                 delay(RETRY_DELAY_MS.milliseconds)
             }
             // No title found
-            onLoaded()
             waitingUrl = null
             title.value = ReplayTitleUiState.NotFound(url.dbReplayId())
         }
@@ -63,8 +55,6 @@ class ReplayTitleExtractor(
         // Drops late answers from a page that was refreshed since.
         val url = waitingUrl ?: return
         val title = ReplayTitleScript.parseResult(rawResult) ?: return
-        // The players' names are only filled once duel.js has loaded the replay.
-        onLoaded()
         knownTitle = title
         this.title.value = ReplayTitleUiState.Found(title)
         reset()

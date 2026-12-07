@@ -67,6 +67,7 @@ class ReplayViewerViewModelTest {
         onUserInput(UserInput.OnPageFinishedLoading)
         scheduler.runCurrent()
         onUserInput(UserInput.OnReplayTitleExtracted("\"A vs B\""))
+        onUserInput(UserInput.OnReplayReadyChecked("true"))
         scheduler.runCurrent()
     }
 
@@ -189,15 +190,80 @@ class ReplayViewerViewModelTest {
     }
 
     @Test
-    fun extractionGivesUp_unlocksBoardWithReplayId() {
+    fun extractionGivesUp_showsReplayIdWithoutUnlocking() {
         val viewModel = viewModel()
         viewModel.onUserInput(UserInput.OnPageFinishedLoading)
 
         scheduler.advanceTimeBy(10_001)
         scheduler.runCurrent()
 
-        assertTrue(viewModel.areControlsEnabled)
+        assertFalse(viewModel.areControlsEnabled)
         assertEquals(ReplayTitleUiState.NotFound(replayId), viewModel.replayTitle.value)
+    }
+
+    @Test
+    fun replayDataNotArrived_keepsBoardLocked() {
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+        assertNotNull(viewModel.checkReplayReady.value)
+
+        viewModel.onUserInput(UserInput.OnReplayTitleExtracted("\"A vs B\""))
+        viewModel.onUserInput(UserInput.OnReplayReadyChecked("false"))
+        viewModel.onUserInput(UserInput.OnReplayAction(ReplayAction.NextPlay))
+
+        assertFalse(viewModel.areControlsEnabled)
+        assertNull(viewModel.injectAction.value)
+    }
+
+    @Test
+    fun replayDataArrived_unlocksBoardAndStopsChecking() {
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        viewModel.onUserInput(UserInput.OnReplayReadyChecked("true"))
+        val lastCheck = viewModel.checkReplayReady.value
+        scheduler.advanceTimeBy(2_000)
+        scheduler.runCurrent()
+
+        assertTrue(viewModel.areControlsEnabled)
+        assertSame(lastCheck, viewModel.checkReplayReady.value)
+    }
+
+    @Test
+    fun readySignalMissingFromPage_unlocksAfterFallback() {
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        repeat(19) { viewModel.onUserInput(UserInput.OnReplayReadyChecked("null")) }
+        assertFalse(viewModel.areControlsEnabled)
+        viewModel.onUserInput(UserInput.OnReplayReadyChecked("null"))
+
+        assertTrue(viewModel.areControlsEnabled)
+    }
+
+    @Test
+    fun refresh_dropsLateReadyFromPreviousPage() {
+        val viewModel = viewModel()
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        scheduler.runCurrent()
+
+        viewModel.onUserInput(UserInput.OnRefresh)
+        viewModel.onUserInput(UserInput.OnReplayReadyChecked("true"))
+
+        assertFalse(viewModel.areControlsEnabled)
+    }
+
+    @Test
+    fun pageFinishedAgainAfterLoad_keepsBoardUnlocked() {
+        val viewModel = loadedViewModel()
+
+        viewModel.onUserInput(UserInput.OnPageFinishedLoading)
+        viewModel.onUserInput(UserInput.OnReplayReadyChecked("false"))
+
+        assertTrue(viewModel.areControlsEnabled)
     }
 
     @Test
@@ -271,7 +337,7 @@ class ReplayViewerViewModelTest {
     }
 
     @Test
-    fun savedTitle_skipsExtractionAndUnlocksOnPageLoad() {
+    fun savedTitle_skipsExtractionButWaitsForReplayData() {
         val viewModel = viewModelWithSavedTitle()
         assertEquals(ReplayTitleUiState.Found("A vs B"), viewModel.replayTitle.value)
 
@@ -279,6 +345,10 @@ class ReplayViewerViewModelTest {
         scheduler.runCurrent()
 
         assertNull(viewModel.extractReplayTitle.value)
+        assertFalse(viewModel.areControlsEnabled)
+
+        viewModel.onUserInput(UserInput.OnReplayReadyChecked("true"))
+
         assertTrue(viewModel.areControlsEnabled)
     }
 
@@ -288,17 +358,19 @@ class ReplayViewerViewModelTest {
         viewModel.onUserInput(UserInput.OnPageFinishedLoading)
         scheduler.runCurrent()
 
+        viewModel.onUserInput(UserInput.OnReplayReadyChecked("true"))
+
         viewModel.onUserInput(UserInput.OnRefresh)
         assertFalse(viewModel.areControlsEnabled)
         viewModel.onUserInput(UserInput.OnPageFinishedLoading)
         scheduler.runCurrent()
 
         assertNull(viewModel.extractReplayTitle.value)
-        assertTrue(viewModel.areControlsEnabled)
+        assertFalse(viewModel.areControlsEnabled)
     }
 
     @Test
-    fun savedTitleReadAfterPageLoad_stopsPollingAndUnlocks() {
+    fun savedTitleReadAfterPageLoad_stopsPolling() {
         val viewModel = viewModel(
             history = listOf(
                 ReplayHistoryEntry(url = url, replayId = replayId, title = "A vs B", lastViewedAt = 0L)
@@ -311,7 +383,6 @@ class ReplayViewerViewModelTest {
         scheduler.advanceTimeBy(5_000)
         scheduler.runCurrent()
 
-        assertTrue(viewModel.areControlsEnabled)
         assertEquals(ReplayTitleUiState.Found("A vs B"), viewModel.replayTitle.value)
         assertSame(lastRequest, viewModel.extractReplayTitle.value)
     }
@@ -326,7 +397,6 @@ class ReplayViewerViewModelTest {
         scheduler.runCurrent()
 
         assertSame(lastRequest, viewModel.extractReplayTitle.value)
-        assertTrue(viewModel.areControlsEnabled)
     }
 
     @Test
@@ -339,11 +409,13 @@ class ReplayViewerViewModelTest {
         scheduler.runCurrent()
 
         assertNull(viewModel.extractReplayTitle.value)
+        assertNull(viewModel.checkReplayReady.value)
         assertFalse(viewModel.areControlsEnabled)
 
         viewModel.onUserInput(UserInput.OnScreenVisible)
         scheduler.runCurrent()
 
         assertNotNull(viewModel.extractReplayTitle.value)
+        assertNotNull(viewModel.checkReplayReady.value)
     }
 }

@@ -26,6 +26,7 @@ import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
 import m.adrien.projetsirocco.replay.script.HandsModeScript
+import m.adrien.projetsirocco.replay.script.ReplayReadyScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
@@ -62,10 +63,14 @@ class ReplayViewerViewModel(
             isFavoriteAddedMessageVisible.value = visible
         }
 
-    private var viewPanelScanJob: Job? = null
-    private var isViewPanelScanWanted = false
+    private var pageScanJob: Job? = null
+    private var isPageScanWanted = false
     private var isScreenHidden = false
     private var isReplayLoaded = false
+
+    // Off between a refresh and the next onPageFinished: a late answer would come from the old page.
+    private var isWaitingForReplay = false
+    private var unknownReadyReads = 0
 
     // A read already sent before the user's click would answer with the previous radio.
     private var ignoreHandsModeReads = false
@@ -91,6 +96,9 @@ class ReplayViewerViewModel(
     val readHandsMode: StateFlow<SingleLiveEvent<Unit>?>
         field = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
 
+    val checkReplayReady: StateFlow<SingleLiveEvent<Unit>?>
+        field = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
+
     // Asks the screen to run ViewPanelScript.CLOSE.
     val closeViewPanel: StateFlow<SingleLiveEvent<Unit>?>
         field = MutableStateFlow<SingleLiveEvent<Unit>?>(null)
@@ -113,7 +121,6 @@ class ReplayViewerViewModel(
         scope = viewModelScope,
         isScreenHidden = { isScreenHidden },
         requestExtraction = { extractReplayTitle.value = SingleLiveEvent(Unit) },
-        onLoaded = { setReplayLoaded(true) },
         saveTitle = { url, title -> writeHistory { updateTitle(url, title) } },
     )
     val replayTitle: StateFlow<ReplayTitleUiState> = titleExtractor.title
@@ -161,6 +168,7 @@ class ReplayViewerViewModel(
             is UserInput.OnReplayTitleExtracted -> titleExtractor.onExtracted(input.rawResult)
             is UserInput.OnViewPanelScanned -> setViewPanelTitle(ViewPanelScript.parseResult(input.rawResult))
             is UserInput.OnHandsModeRead -> onHandsModeRead(input.rawResult)
+            is UserInput.OnReplayReadyChecked -> onReplayReadyChecked(input.rawResult)
             UserInput.OnToggleFavorite -> onToggleFavorite()
         }
     }
@@ -177,8 +185,8 @@ class ReplayViewerViewModel(
     private fun onScreenHidden() {
         isScreenHidden = true
         autoPlay.set(false)
-        viewPanelScanJob?.cancel()
-        viewPanelScanJob = null
+        pageScanJob?.cancel()
+        pageScanJob = null
         titleExtractor.pause()
         pauseWebView.value = SingleLiveEvent(isReplayLoaded)
     }
@@ -186,7 +194,7 @@ class ReplayViewerViewModel(
     private fun onScreenVisible() {
         isScreenHidden = false
         resumeWebView.value = SingleLiveEvent(Unit)
-        if (isViewPanelScanWanted) launchViewPanelScan()
+        if (isPageScanWanted) launchPageScan()
         titleExtractor.resumeIfWaiting()
     }
 
@@ -198,6 +206,7 @@ class ReplayViewerViewModel(
     // The page is about to load again: nothing from the previous load may unlock the board.
     private fun resetLoadState() {
         autoPlay.set(false)
+        isWaitingForReplay = false
         setReplayLoaded(false)
         titleExtractor.reset()
     }
@@ -207,24 +216,27 @@ class ReplayViewerViewModel(
         // WebView's script state always matches what the toggle button shows.
         runHideOpponentStatsScript.value = SingleLiveEvent(hideOpponentStatsOn)
         titleExtractor.start(currentUrl.value)
-        startViewPanelScan()
+        isWaitingForReplay = !isReplayLoaded
+        unknownReadyReads = 0
+        startPageScan()
     }
 
-    private fun startViewPanelScan() {
-        isViewPanelScanWanted = true
-        launchViewPanelScan()
+    private fun startPageScan() {
+        isPageScanWanted = true
+        launchPageScan()
     }
 
     // While hidden, the scan waits for onScreenVisible.
-    private fun launchViewPanelScan() {
-        viewPanelScanJob?.cancel()
+    private fun launchPageScan() {
+        pageScanJob?.cancel()
         if (isScreenHidden) return
-        viewPanelScanJob = viewModelScope.launch {
+        pageScanJob = viewModelScope.launch {
             while (true) {
+                if (isWaitingForReplay) checkReplayReady.value = SingleLiveEvent(Unit)
                 scanViewPanel.value = SingleLiveEvent(Unit)
                 ignoreHandsModeReads = false
                 readHandsMode.value = SingleLiveEvent(Unit)
-                delay(VIEW_PANEL_SCAN_DELAY_MS.milliseconds)
+                delay(PAGE_SCAN_DELAY_MS.milliseconds)
             }
         }
     }
@@ -232,6 +244,20 @@ class ReplayViewerViewModel(
     private fun setViewPanelTitle(title: String?) {
         replayControlBoardUiState.value =
             replayControlBoardUiState.value.copy(openedViewPanelTitle = title)
+    }
+
+    private fun onReplayReadyChecked(rawResult: String?) {
+        if (!isWaitingForReplay) return
+        when (ReplayReadyScript.parseResult(rawResult)) {
+            true -> onReplayReady()
+            false -> Unit
+            null -> if (++unknownReadyReads >= UNKNOWN_READY_READS_BEFORE_UNLOCK) onReplayReady()
+        }
+    }
+
+    private fun onReplayReady() {
+        isWaitingForReplay = false
+        setReplayLoaded(true)
     }
 
     private fun onHandsModeRead(rawResult: String?) {
@@ -315,13 +341,15 @@ class ReplayViewerViewModel(
         data class OnReplayTitleExtracted(val rawResult: String?) : UserInput
         data class OnViewPanelScanned(val rawResult: String?) : UserInput
         data class OnHandsModeRead(val rawResult: String?) : UserInput
+        data class OnReplayReadyChecked(val rawResult: String?) : UserInput
         data object OnToggleFavorite : UserInput
     }
 
     companion object {
         private const val NEXT_GAME_HINT_MS = 2000
         private const val FAVORITE_ADDED_MESSAGE_MS = 2000
-        private const val VIEW_PANEL_SCAN_DELAY_MS = 500
+        private const val PAGE_SCAN_DELAY_MS = 500
+        private const val UNKNOWN_READY_READS_BEFORE_UNLOCK = 20
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
