@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,6 +26,7 @@ import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayAccent
 import m.adrien.projetsirocco.ui.theme.ReplayBorder
+import m.adrien.projetsirocco.ui.theme.ReplayOnAccent
 import m.adrien.projetsirocco.ui.theme.ReplayPanel
 import m.adrien.projetsirocco.ui.theme.ReplaySurface3
 import m.adrien.projetsirocco.ui.theme.ReplayText2
@@ -64,7 +64,7 @@ fun ReplayControlSwitch(
                     .requiredSize(52.dp, 32.dp)
                     .scale(0.7f),
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
+                    checkedThumbColor = ReplayOnAccent,
                     checkedTrackColor = ReplayAccent,
                     checkedBorderColor = ReplayAccent,
                     uncheckedThumbColor = ReplayText2,

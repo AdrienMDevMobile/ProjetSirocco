@@ -27,6 +27,7 @@ import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayAccent
 import m.adrien.projetsirocco.ui.theme.ReplayBorder
+import m.adrien.projetsirocco.ui.theme.ReplayOnAccent
 import m.adrien.projetsirocco.ui.theme.ReplayPanel
 import m.adrien.projetsirocco.ui.theme.ReplayText2
 
@@ -51,7 +52,7 @@ fun HideStatsRailToggle(
                     .requiredSize(52.dp, 32.dp)
                     .scale(0.77f),
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
+                    checkedThumbColor = ReplayOnAccent,
                     checkedTrackColor = ReplayAccent,
                     checkedBorderColor = ReplayAccent,
                     uncheckedThumbColor = Color.White,

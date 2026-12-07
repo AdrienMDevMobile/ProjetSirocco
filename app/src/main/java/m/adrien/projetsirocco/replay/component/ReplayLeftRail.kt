@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -39,6 +38,7 @@ import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
 import m.adrien.projetsirocco.replay.uiState.ReplayFavoriteUiState
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayAccent
+import m.adrien.projetsirocco.ui.theme.ReplayOnAccent
 import m.adrien.projetsirocco.ui.theme.ReplayPanel
 import m.adrien.projetsirocco.ui.theme.ReplaySurface3
 import m.adrien.projetsirocco.ui.theme.ReplayText
@@ -102,7 +102,7 @@ fun ReplayLeftRail(
                         iconSize = 20.dp,
                         contentDescription = stringResource(R.string.refresh_icon_description),
                         background = ReplayAccent,
-                        tint = Color.White,
+                        tint = ReplayOnAccent,
                         onClick = onRefresh,
                     )
                 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayAccent
+import m.adrien.projetsirocco.ui.theme.ReplayOnAccent
 
 internal val TopBarButtonSize = 44.dp
 internal val TopBarShape = RoundedCornerShape(14.dp)
@@ -62,7 +63,7 @@ fun PreviewTopBarButton() {
             iconSize = 20.dp,
             contentDescription = stringResource(R.string.refresh_icon_description),
             background = ReplayAccent,
-            tint = Color.White,
+            tint = ReplayOnAccent,
             onClick = {},
         )
     }

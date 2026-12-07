@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +24,7 @@ import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayAccent
 import m.adrien.projetsirocco.ui.theme.ReplayBackground
+import m.adrien.projetsirocco.ui.theme.ReplayOnAccent
 import m.adrien.projetsirocco.ui.theme.ReplayText2
 
 @Composable
@@ -54,7 +54,7 @@ fun ReplayNoUrlContent(
         ) {
             Text(
                 text = stringResource(R.string.replay_back_home),
-                color = Color.White,
+                color = ReplayOnAccent,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
             )

@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,6 +36,7 @@ import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayAccent
 import m.adrien.projetsirocco.ui.theme.ReplayBorder
+import m.adrien.projetsirocco.ui.theme.ReplayOnAccent
 import m.adrien.projetsirocco.ui.theme.ReplayPanel
 import m.adrien.projetsirocco.ui.theme.ReplaySurface2
 import m.adrien.projetsirocco.ui.theme.ReplayText
@@ -167,13 +167,13 @@ internal fun NextButton(
             text = stringResource(R.string.btn_next),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = ReplayOnAccent,
         )
         Spacer(Modifier.width(8.dp))
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = Color.White,
+            tint = ReplayOnAccent,
             modifier = Modifier.size(20.dp),
         )
     }

@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -59,6 +58,7 @@ import m.adrien.projetsirocco.ui.theme.HistorySurface
 import m.adrien.projetsirocco.ui.theme.HistoryTextPrimary
 import m.adrien.projetsirocco.ui.theme.HistoryTextTertiary
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
+import m.adrien.projetsirocco.ui.theme.ReplayOnAccent
 
 @Composable
 fun HomeSearchBar(
@@ -167,7 +167,7 @@ fun HomeSearchBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = stringResource(R.string.home_open_replay),
-                    tint = Color.White,
+                    tint = ReplayOnAccent,
                     modifier = Modifier.size(22.dp),
                 )
             }

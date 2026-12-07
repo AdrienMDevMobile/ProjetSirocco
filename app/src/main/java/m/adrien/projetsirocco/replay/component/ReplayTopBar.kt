@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -30,6 +29,7 @@ import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
 import m.adrien.projetsirocco.ui.theme.ReplayAccent
 import m.adrien.projetsirocco.ui.theme.ReplayBackground
 import m.adrien.projetsirocco.ui.theme.ReplayMuted
+import m.adrien.projetsirocco.ui.theme.ReplayOnAccent
 import m.adrien.projetsirocco.ui.theme.ReplaySurface3
 import m.adrien.projetsirocco.ui.theme.ReplayText
 
@@ -92,7 +92,7 @@ fun ReplayTopBar(
                 iconSize = 20.dp,
                 contentDescription = stringResource(R.string.refresh_icon_description),
                 background = ReplayAccent,
-                tint = Color.White,
+                tint = ReplayOnAccent,
                 onClick = onRefresh,
             )
         }
