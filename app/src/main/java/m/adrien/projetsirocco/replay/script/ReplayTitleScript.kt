@@ -2,12 +2,14 @@ package m.adrien.projetsirocco.replay.script
 
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import org.intellij.lang.annotations.Language
 
 // Reads both players' usernames from the replay page. duel.js fills
 // `#avatar1 .username_txt` / `#avatar2 .username_txt` asynchronously once the replay data has
 // loaded, so this can still return '' right after onPageFinished: the caller retries.
 object ReplayTitleScript {
 
+    @Language("JavaScript")
     const val GET = """
         (function () {
           function username(n) {
