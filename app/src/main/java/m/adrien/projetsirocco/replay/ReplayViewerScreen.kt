@@ -40,6 +40,7 @@ import m.adrien.projetsirocco.replay.component.DBAndroidWebView
 import m.adrien.projetsirocco.replay.component.FavoriteAddedMessageOverlay
 import m.adrien.projetsirocco.replay.component.ReplayControlBoard
 import m.adrien.projetsirocco.replay.component.ReplayLeftRail
+import m.adrien.projetsirocco.replay.component.ReplayLoadingNoteOverlay
 import m.adrien.projetsirocco.replay.component.ReplayNoUrlContent
 import m.adrien.projetsirocco.replay.component.ReplayRightRail
 import m.adrien.projetsirocco.replay.component.ReplayTopBar
@@ -247,7 +248,10 @@ private fun ReplayViewerPortraitLayout(
                         .padding(bottom = 12.dp),
                 )
             }
-            ReplayControlBoard(replayControlBoardUiState, onReplayActionClick)
+            Box(contentAlignment = Alignment.Center) {
+                ReplayControlBoard(replayControlBoardUiState, onReplayActionClick)
+                ReplayLoadingNoteOverlay(isVisible = !replayControlBoardUiState.areControlsEnabled)
+            }
         }
     }
 }
@@ -308,10 +312,13 @@ private fun ReplayViewerLandscapeLayout(
             }
         }
         if (hasUrl) {
-            ReplayRightRail(
-                uiState = replayControlBoardUiState,
-                onClick = onReplayActionClick,
-            )
+            Box(contentAlignment = Alignment.Center) {
+                ReplayRightRail(
+                    uiState = replayControlBoardUiState,
+                    onClick = onReplayActionClick,
+                )
+                ReplayLoadingNoteOverlay(isVisible = !replayControlBoardUiState.areControlsEnabled)
+            }
         }
     }
 }

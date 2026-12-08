@@ -24,6 +24,7 @@
     <string name="hide_opponent_stats_text">Hide stats</string>
     <string name="hide_opponent_stats_on_description">Opponent face-down stats hidden, turn it off</string>
     <string name="replay_title_loading">Chargement…</string>
+    <string name="replay_loading">Replay en chargement</string>
     <string name="replay_title_fallback">Replay %1$s</string>
     <string name="replay_title_fallback_no_id">Replay</string>
     <string name="replay_no_url">Aucun replay ouvert. Choisis-en un depuis l\'accueil.</string>
