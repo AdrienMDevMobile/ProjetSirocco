@@ -1,82 +1,56 @@
 package m.adrien.projetsirocco.replay.viewmodel
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.history.data.dbReplayId
-import m.adrien.projetsirocco.replay.script.ReplayTitleScript
 import m.adrien.projetsirocco.replay.uiState.ReplayTitleUiState
-import kotlin.time.Duration.Companion.milliseconds
 
+// Fed one page read at a time by the ViewModel's page scan.
 class ReplayTitleExtractor(
-    private val scope: CoroutineScope,
-    private val isScreenHidden: () -> Boolean,
-    private val requestExtraction: () -> Unit,
     private val saveTitle: (url: String, title: String) -> Unit,
 ) {
     val title: StateFlow<ReplayTitleUiState>
         field = MutableStateFlow<ReplayTitleUiState>(ReplayTitleUiState.Loading)
 
-    private var job: Job? = null
     private var waitingUrl: String? = null
     private var knownTitle: String? = null
+    private var missedReads = 0
+
+    val isWaiting: Boolean get() = waitingUrl != null
 
     fun onTitleKnown(title: String) {
         if (title == knownTitle) return
         knownTitle = title
         this.title.value = ReplayTitleUiState.Found(title)
         // The page finished loading before the history was read.
-        if (waitingUrl != null) reset()
+        reset()
     }
 
     fun start(url: String?) {
-        job?.cancel()
-        url ?: return
-
-        if (knownTitle != null) return
-        waitingUrl = url
-        // JS timers are paused while hidden: the names would never fill in.
-        if (isScreenHidden()) return
-        job = scope.launch {
-            repeat(ATTEMPTS) {
-                requestExtraction()
-                delay(RETRY_DELAY_MS.milliseconds)
-            }
-            // No title found
-            waitingUrl = null
-            title.value = ReplayTitleUiState.NotFound(url.dbReplayId())
-        }
+        waitingUrl = url?.takeIf { knownTitle == null }
+        missedReads = 0
     }
 
-    fun onExtracted(rawResult: String?) {
-        // Drops late answers from a page that was refreshed since.
+    fun onRead(title: String?) {
         val url = waitingUrl ?: return
-        val title = ReplayTitleScript.parseResult(rawResult) ?: return
+        if (title == null) {
+            if (++missedReads >= MAX_MISSED_READS) {
+                reset()
+                this.title.value = ReplayTitleUiState.NotFound(url.dbReplayId())
+            }
+            return
+        }
         knownTitle = title
         this.title.value = ReplayTitleUiState.Found(title)
         reset()
         saveTitle(url, title)
     }
 
-    fun pause() {
-        job?.cancel()
-        job = null
-    }
-
-    fun resumeIfWaiting() {
-        waitingUrl?.let(::start)
-    }
-
     fun reset() {
-        pause()
         waitingUrl = null
     }
 
     private companion object {
-        const val ATTEMPTS = 10
-        const val RETRY_DELAY_MS = 1000
+        const val MAX_MISSED_READS = 20
     }
 }

@@ -9,10 +9,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
-import m.adrien.projetsirocco.replay.script.HandsModeScript
 import m.adrien.projetsirocco.replay.script.HideOpponentFaceDownDefStatsScript
-import m.adrien.projetsirocco.replay.script.ReplayReadyScript
-import m.adrien.projetsirocco.replay.script.ReplayTitleScript
+import m.adrien.projetsirocco.replay.script.PageSnapshotScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.script.injectAction
 import m.adrien.projetsirocco.replay.viewmodel.ReplayViewerViewModel
@@ -54,10 +52,10 @@ internal fun ReplayViewerWebViewEffects(
     }
 
     LaunchedEffect(viewModel) {
-        viewModel.extractReplayTitle.collectLatest { event ->
-            event?.getValue()?.let {
-                webView()?.evaluateJavascript(ReplayTitleScript.GET) { result ->
-                    viewModel.onUserInput(UserInput.OnReplayTitleExtracted(result))
+        viewModel.readPageSnapshot.collectLatest { event ->
+            event?.getValue()?.let { generation ->
+                webView()?.evaluateJavascript(PageSnapshotScript.GET) { result ->
+                    viewModel.onUserInput(UserInput.OnPageSnapshot(generation, result))
                 }
             }
         }
@@ -68,26 +66,6 @@ internal fun ReplayViewerWebViewEffects(
             event?.getValue()?.let {
                 webView()?.evaluateJavascript(ViewPanelScript.GET) { result ->
                     viewModel.onUserInput(UserInput.OnViewPanelScanned(result))
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(viewModel) {
-        viewModel.readHandsMode.collectLatest { event ->
-            event?.getValue()?.let {
-                webView()?.evaluateJavascript(HandsModeScript.GET) { result ->
-                    viewModel.onUserInput(UserInput.OnHandsModeRead(result))
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(viewModel) {
-        viewModel.checkReplayReady.collectLatest { event ->
-            event?.getValue()?.let {
-                webView()?.evaluateJavascript(ReplayReadyScript.GET) { result ->
-                    viewModel.onUserInput(UserInput.OnReplayReadyChecked(result))
                 }
             }
         }
