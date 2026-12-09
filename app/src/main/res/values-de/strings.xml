@@ -1,0 +1,67 @@
+<resources>
+    <string name="btn_hide">Verstecken</string>
+    <string name="btn_show">Anzeigen</string>
+    <string name="btn_both_hands">Beide Hände</string>
+    <string name="btn_both_short">Beide</string>
+    <string name="play_description">Abspielen</string>
+    <string name="pause_description">Pause</string>
+    <string name="fast_forward_description">Schneller Fortschritt</string>
+    <string name="auto_play_text">Auto</string>
+    <string name="auto_play_on_description">Automatische Wiedergabe an, ausschalten</string>
+    <string name="auto_play_off_description">Automatische Wiedergabe aus, einschalten</string>
+    <string name="btn_next">Weiter</string>
+    <string name="btn_next_game">Nächstes\nSpiel</string>
+    <string name="next_game_hold_hint">Gedrückt halten, um zum nächsten Spiel zu wechseln</string>
+    <string name="refresh_icon_description">Neu laden</string>
+    <string name="replay_home_description">Startseite</string>
+    <string name="replay_favorite_add">Zu Favoriten hinzufügen</string>
+    <string name="replay_favorite_remove">Aus Favoriten entfernen</string>
+    <string name="replay_favorite_added">Zu Favoriten hinzugefügt</string>
+    <string name="close_view">Schließen</string>
+    <string name="close_view_with_title">%1$s schließen</string>
+    <string name="replay_section_hands">Hände</string>
+    <string name="hide_opponent_stats_text">Versteck ausblenden</string>
+    <string name="hide_opponent_stats_on_description">Statistiken zu den verdeckten Karten des Gegners werden ausgeblendet, anzeigen</string>
+    <string name="replay_title_loading">Wird geladen…</string>
+    <string name="replay_loading">Replay wird geladen</string>
+    <string name="replay_title_fallback">Replay %1$s</string>
+    <string name="replay_title_fallback_no_id">Replay</string>
+    <string name="replay_no_url">Kein Replay geöffnet. Wähle eines auf der Startseite aus.</string>
+    <string name="replay_back_home">Zurück zur Startseite</string>
+
+    <!-- Replay history -->
+    <string name="history_title">Replay-Verlauf</string>
+    <plurals name="history_count">
+        <item quantity="one">%d Replay angesehen</item>
+        <item quantity="other">%d Replays angesehen</item>
+    </plurals>
+    <string name="history_back_description">Zurück</string>
+    <string name="history_search_label">Suchen</string>
+    <string name="history_search_placeholder">Name oder ID suchen…</string>
+    <string name="history_column_name">Name · ID</string>
+    <string name="history_column_date">Angesehen am</string>
+    <string name="history_column_actions">Aktionen</string>
+    <string name="history_untitled">Replay ohne Titel</string>
+    <string name="history_favorite_add">Zu Favoriten hinzufügen</string>
+    <string name="history_favorite_remove">Aus Favoriten entfernen</string>
+    <plurals name="history_favorite_limit">
+        <item quantity="one">Limit von %d Favorit erreicht</item>
+        <item quantity="other">Limit von %d Favoriten erreicht</item>
+    </plurals>
+    <string name="history_delete">Aus dem Verlauf entfernen</string>
+    <string name="history_empty">Keine Replays in deinem Verlauf.</string>
+    <string name="history_no_results">Keine Ergebnisse für „%1$s“.</string>
+
+    <string name="history_open_replay">Replay öffnen</string>
+
+    <!-- Home -->
+    <string name="home_recent">Zuletzt</string>
+    <string name="home_favorites">Favoriten</string>
+    <string name="home_see_all">Alle anzeigen</string>
+    <string name="home_favorites_empty">Keine Favoriten. Tippe auf ★, um welche hinzuzufügen.</string>
+    <string name="home_url_label">Duelingbook-Replay-Link</string>
+    <string name="home_url_placeholder">Duelingbook-Link einfügen…</string>
+    <string name="home_url_error">Dieser Link ist kein Duelingbook-Replay</string>
+    <string name="home_open_replay">Replay öffnen</string>
+
+</resources>

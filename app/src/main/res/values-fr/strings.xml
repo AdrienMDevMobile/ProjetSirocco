@@ -1,0 +1,69 @@
+<resources>
+    <string name="btn_hide">Masquer</string>
+    <string name="btn_show">Afficher</string>
+    <string name="btn_both_hands">Les deux mains</string>
+    <string name="btn_both_short">Les deux</string>
+    <string name="play_description">Lecture</string>
+    <string name="pause_description">Pause</string>
+    <string name="fast_forward_description">Avance rapide</string>
+    <string name="auto_play_text">Auto</string>
+    <string name="auto_play_on_description">Lecture auto activée, la désactiver</string>
+    <string name="auto_play_off_description">Lecture auto désactivée, l\'activer</string>
+    <string name="btn_next">Suivant</string>
+    <string name="btn_next_game">Partie\nsuivante</string>
+    <string name="next_game_hold_hint">Maintenez enfoncé pour passer à la partie suivante</string>
+    <string name="refresh_icon_description">Recharger</string>
+    <string name="replay_home_description">Accueil</string>
+    <string name="replay_favorite_add">Ajouter aux favoris</string>
+    <string name="replay_favorite_remove">Retirer des favoris</string>
+    <string name="replay_favorite_added">Ajouté aux favoris</string>
+    <string name="close_view">Fermer</string>
+    <string name="close_view_with_title">Fermer %1$s</string>
+    <string name="replay_section_hands">Mains</string>
+    <string name="hide_opponent_stats_text">Masquer stats</string>
+    <string name="hide_opponent_stats_on_description">Stats des cartes face cachée de l\'adversaire masquées, les afficher</string>
+    <string name="replay_title_loading">Chargement…</string>
+    <string name="replay_loading">Replay en chargement</string>
+    <string name="replay_title_fallback">Replay %1$s</string>
+    <string name="replay_title_fallback_no_id">Replay</string>
+    <string name="replay_no_url">Aucun replay ouvert. Choisis-en un depuis l\'accueil.</string>
+    <string name="replay_back_home">Retour à l\'accueil</string>
+
+    <!-- Replay history -->
+    <string name="history_title">Historique de replay</string>
+    <plurals name="history_count">
+        <item quantity="one">%d replay visionné</item>
+        <item quantity="many">%d replays visionnés</item>
+        <item quantity="other">%d replays visionnés</item>
+    </plurals>
+    <string name="history_back_description">Retour</string>
+    <string name="history_search_label">Rechercher</string>
+    <string name="history_search_placeholder">Rechercher un nom ou un ID…</string>
+    <string name="history_column_name">Nom · ID</string>
+    <string name="history_column_date">Vu le</string>
+    <string name="history_column_actions">Actions</string>
+    <string name="history_untitled">Replay sans titre</string>
+    <string name="history_favorite_add">Ajouter aux favoris</string>
+    <string name="history_favorite_remove">Retirer des favoris</string>
+    <plurals name="history_favorite_limit">
+        <item quantity="one">Limite de %d favori atteinte</item>
+        <item quantity="many">Limite de %d favoris atteinte</item>
+        <item quantity="other">Limite de %d favoris atteinte</item>
+    </plurals>
+    <string name="history_delete">Supprimer de l\'historique</string>
+    <string name="history_empty">Aucun replay dans votre historique.</string>
+    <string name="history_no_results">Aucun résultat pour « %1$s ».</string>
+
+    <string name="history_open_replay">Ouvrir le replay</string>
+
+    <!-- Home -->
+    <string name="home_recent">Récents</string>
+    <string name="home_favorites">Favoris</string>
+    <string name="home_see_all">Voir tout</string>
+    <string name="home_favorites_empty">Aucun favori. Touchez ★ pour en ajouter.</string>
+    <string name="home_url_label">Lien du replay Duelingbook</string>
+    <string name="home_url_placeholder">Coller un lien Duelingbook…</string>
+    <string name="home_url_error">Ce lien n\'est pas un replay Duelingbook</string>
+    <string name="home_open_replay">Ouvrir le replay</string>
+
+</resources>

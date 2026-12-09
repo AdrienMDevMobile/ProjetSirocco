@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Sirocco App</string>
+    <string name="app_name" translatable="false">Sirocco App</string>
     <string name="btn_hide">Hide</string>
     <string name="btn_show">Show</string>
     <string name="btn_both_hands">Both hands</string>
@@ -8,64 +8,62 @@
     <string name="pause_description">Pause</string>
     <string name="fast_forward_description">Fast forward</string>
     <string name="auto_play_text">Auto</string>
-    <string name="auto_play_on_description">Auto play turn it off</string>
-    <string name="auto_play_off_description">Auto play turn it on</string>
+    <string name="auto_play_on_description">Auto play on, turn it off</string>
+    <string name="auto_play_off_description">Auto play off, turn it on</string>
     <string name="btn_next">Next</string>
     <string name="btn_next_game">Next\ngame</string>
-    <string name="next_game_hold_hint">Maintenez enfoncé pour passer à la partie suivante</string>
+    <string name="next_game_hold_hint">Press and hold to go to the next game</string>
     <string name="refresh_icon_description">Reload</string>
     <string name="replay_home_description">Home</string>
     <string name="replay_favorite_add">Add to favorites</string>
     <string name="replay_favorite_remove">Remove from favorites</string>
     <string name="replay_favorite_added">Added to favorites</string>
-    <string name="close_view">Fermer</string>
-    <string name="close_view_with_title">Fermer %1$s</string>
+    <string name="close_view">Close</string>
+    <string name="close_view_with_title">Close %1$s</string>
     <string name="replay_section_hands">Hands</string>
     <string name="hide_opponent_stats_text">Hide stats</string>
     <string name="hide_opponent_stats_on_description">Opponent face-down stats hidden, turn it off</string>
-    <string name="replay_title_loading">Chargement…</string>
-    <string name="replay_loading">Replay en chargement</string>
+    <string name="replay_title_loading">Loading…</string>
+    <string name="replay_loading">Replay loading</string>
     <string name="replay_title_fallback">Replay %1$s</string>
     <string name="replay_title_fallback_no_id">Replay</string>
-    <string name="replay_no_url">Aucun replay ouvert. Choisis-en un depuis l\'accueil.</string>
-    <string name="replay_back_home">Retour à l\'accueil</string>
+    <string name="replay_no_url">No replay open. Pick one from the home screen.</string>
+    <string name="replay_back_home">Back to home</string>
 
     <!-- Replay history -->
-    <string name="history_title">Historique de replay</string>
+    <string name="history_title">Replay history</string>
     <plurals name="history_count">
-        <item quantity="one">%d replay visionné</item>
-        <item quantity="many">%d replays visionnés</item>
-        <item quantity="other">%d replays visionnés</item>
+        <item quantity="one">%d replay watched</item>
+        <item quantity="other">%d replays watched</item>
     </plurals>
-    <string name="history_back_description">Retour</string>
-    <string name="history_search_label">Rechercher</string>
-    <string name="history_search_placeholder">Rechercher un nom ou un ID…</string>
-    <string name="history_column_name">Nom · ID</string>
-    <string name="history_column_date">Vu le</string>
+    <string name="history_back_description">Back</string>
+    <string name="history_search_label">Search</string>
+    <string name="history_search_placeholder">Search a name or an ID…</string>
+    <string name="history_column_name">Name · ID</string>
+    <string name="history_column_date">Watched on</string>
     <string name="history_column_actions">Actions</string>
-    <string name="history_untitled">Replay sans titre</string>
-    <string name="history_favorite_add">Ajouter aux favoris</string>
-    <string name="history_favorite_remove">Retirer des favoris</string>
+    <string name="history_untitled">Untitled replay</string>
+    <string name="history_favorite_add">Add to favorites</string>
+    <string name="history_favorite_remove">Remove from favorites</string>
     <plurals name="history_favorite_limit">
-        <item quantity="one">Limite de %d favori atteinte</item>
-        <item quantity="many">Limite de %d favoris atteinte</item>
-        <item quantity="other">Limite de %d favoris atteinte</item>
+        <item quantity="one">Limit of %d favorite reached</item>
+        <item quantity="other">Limit of %d favorites reached</item>
     </plurals>
-    <string name="history_delete">Supprimer de l\'historique</string>
-    <string name="history_empty">Aucun replay dans votre historique.</string>
-    <string name="history_no_results">Aucun résultat pour « %1$s ».</string>
+    <string name="history_delete">Remove from history</string>
+    <string name="history_empty">No replays in your history.</string>
+    <string name="history_no_results">No results for “%1$s”.</string>
 
-    <string name="history_open_replay">Ouvrir le replay</string>
+    <string name="history_open_replay">Open replay</string>
 
     <!-- Home -->
-    <string name="home_title">Sirocco</string>
-    <string name="home_recent">Récents</string>
-    <string name="home_favorites">Favoris</string>
-    <string name="home_see_all">Voir tout</string>
-    <string name="home_favorites_empty">Aucun favori. Touchez ★ pour en ajouter.</string>
-    <string name="home_url_label">Lien du replay Duelingbook</string>
-    <string name="home_url_placeholder">Coller un lien Duelingbook…</string>
-    <string name="home_url_error">Ce lien n\'est pas un replay Duelingbook</string>
-    <string name="home_open_replay">Ouvrir le replay</string>
+    <string name="home_title" translatable="false">Sirocco</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_favorites">Favorites</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_favorites_empty">No favorites. Tap ★ to add some.</string>
+    <string name="home_url_label">Duelingbook replay link</string>
+    <string name="home_url_placeholder">Paste a Duelingbook link…</string>
+    <string name="home_url_error">This link is not a Duelingbook replay</string>
+    <string name="home_open_replay">Open replay</string>
 
 </resources>

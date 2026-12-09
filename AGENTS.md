@@ -30,7 +30,7 @@ Android app (`m.adrien.projetsirocco`, single `:app` module) that shows duelingb
 - Every composable takes `modifier: Modifier = Modifier` as its last positional parameter and has an `@Preview` in the same file.
 - Emit every one-shot WebView command as a `SingleLiveEvent` (`shared/SingleLiveEvent.kt`) in a `StateFlow`; a plain value is replayed on recomposition.
 - Use the `Replay*` colors of `ui/theme/Color.kt`, not `MaterialTheme.colorScheme`, which nothing uses and dynamic color would vary per device.
-- User-facing text goes through `stringResource(R.string.…)` in `values/strings.xml`, the only locale; write new strings in French.
+- User-facing text goes through `stringResource(R.string.…)`; add every new string in English (`values/`, the default), French (`values-fr/`) and German (`values-de/`).
 - Comment sparingly: only a non-obvious why, never what the code already says.
 
 ## Known pitfalls

@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -23,7 +24,6 @@ import m.adrien.projetsirocco.R
 import m.adrien.projetsirocco.ui.theme.HistoryTableHeaderBackground
 import m.adrien.projetsirocco.ui.theme.HistoryTableHeaderText
 import m.adrien.projetsirocco.ui.theme.ProjetSiroccoTheme
-import java.util.Locale
 
 @Composable
 fun ReplayTableHeader(modifier: Modifier = Modifier) {
@@ -34,6 +34,7 @@ fun ReplayTableHeader(modifier: Modifier = Modifier) {
         color = HistoryTableHeaderText,
     )
     val actionsLabel = stringResource(R.string.history_column_actions)
+    val locale = LocalLocale.current.platformLocale
 
     Row(
         modifier = modifier
@@ -43,13 +44,13 @@ fun ReplayTableHeader(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.history_column_name).uppercase(Locale.FRANCE),
+            text = stringResource(R.string.history_column_name).uppercase(locale),
             style = style,
             maxLines = 1,
             modifier = nameColumn(),
         )
         Text(
-            text = stringResource(R.string.history_column_date).uppercase(Locale.FRANCE),
+            text = stringResource(R.string.history_column_date).uppercase(locale),
             style = style,
             maxLines = 1,
             textAlign = TextAlign.Center,
