@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import m.adrien.projetsirocco.R
-import m.adrien.projetsirocco.history.data.MAX_REPLAY_HISTORY_FAVORITES
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.MAX_REPLAY_HISTORY_FAVORITES
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState
 import m.adrien.projetsirocco.ui.theme.HistoryScreenBackground
@@ -123,7 +123,7 @@ private fun ReplayHistoryTitleRow(
                             MAX_REPLAY_HISTORY_FAVORITES,
                         ),
                         fontSize = 14.sp,
-                                color = HistoryTextSecondary,
+                        color = HistoryTextSecondary,
                     )
                 }
             }

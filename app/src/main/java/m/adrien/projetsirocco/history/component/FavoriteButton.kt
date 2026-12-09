@@ -14,8 +14,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -25,7 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import m.adrien.projetsirocco.R
-import m.adrien.projetsirocco.history.data.MAX_REPLAY_HISTORY_FAVORITES
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.MAX_REPLAY_HISTORY_FAVORITES
 import m.adrien.projetsirocco.ui.theme.HistoryControlBackground
 import m.adrien.projetsirocco.ui.theme.HistoryControlBorder
 import m.adrien.projetsirocco.ui.theme.HistoryFavoriteAccent
@@ -45,7 +45,9 @@ fun FavoriteButton(
         isFavorite -> stringResource(R.string.history_favorite_remove)
         enabled -> stringResource(R.string.history_favorite_add)
         else -> pluralStringResource(
-            R.plurals.history_favorite_limit, MAX_REPLAY_HISTORY_FAVORITES, MAX_REPLAY_HISTORY_FAVORITES
+            R.plurals.history_favorite_limit,
+            MAX_REPLAY_HISTORY_FAVORITES,
+            MAX_REPLAY_HISTORY_FAVORITES
         )
     }
     val color = if (isFavorite) HistoryFavoriteAccent else HistoryTextPrimary
@@ -70,7 +72,12 @@ fun FavoriteButton(
         if (isFavorite) {
             Icon(Icons.Filled.Star, null, Modifier.size(20.dp), tint = color)
         } else {
-            Icon(painterResource(R.drawable.ic_star_outline), null, Modifier.size(20.dp), tint = color)
+            Icon(
+                painterResource(R.drawable.ic_star_outline),
+                null,
+                Modifier.size(20.dp),
+                tint = color
+            )
         }
     }
 }

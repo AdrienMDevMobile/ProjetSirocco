@@ -1,5 +1,8 @@
 package m.adrien.projetsirocco.history.data
 
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.MAX_REPLAY_HISTORY_ENTRIES
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.MAX_REPLAY_HISTORY_FAVORITES
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.canAddFavorite
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

@@ -16,7 +16,7 @@ class ReplayHistoryRepository(private val dataStore: DataStore<List<ReplayHistor
     val history: Flow<ReplayHistory> = dataStore.data
         .catch { e ->
             if (e !is IOException) throw e
-            Log.w(TAG, "Replay history read failed", e)
+            Log.w(LOG_TAG, "Replay history read failed", e)
             emit(emptyList())
         }
         .map { it.toReplayHistory() }
@@ -45,12 +45,13 @@ class ReplayHistoryRepository(private val dataStore: DataStore<List<ReplayHistor
         try {
             dataStore.updateData { transform(it) }
         } catch (e: IOException) {
-            Log.w(TAG, "Replay history write failed", e)
+            Log.w(LOG_TAG, "Replay history write failed", e)
         }
     }
 
     companion object {
-        private const val TAG = "ReplayHistoryRepository"
+        private const val LOG_TAG = "ReplayHistoryRepository"
+        //The name of the full path already include the name of my app
         private const val FILE_NAME = "datastore/replay_history.json"
 
         // DataStore requires a single instance per file: call this once (see SiroccoApplication).

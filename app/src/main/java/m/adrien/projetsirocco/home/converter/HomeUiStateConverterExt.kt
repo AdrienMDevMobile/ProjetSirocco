@@ -3,7 +3,7 @@ package m.adrien.projetsirocco.home.converter
 import m.adrien.projetsirocco.history.converter.toUiItem
 import m.adrien.projetsirocco.history.converter.withVanishing
 import m.adrien.projetsirocco.history.data.ReplayHistory
-import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.isBelowFavoriteLimit
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.home.uiState.HomeReplaysState
 

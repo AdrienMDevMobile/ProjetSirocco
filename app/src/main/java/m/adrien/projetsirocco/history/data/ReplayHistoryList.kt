@@ -1,11 +1,13 @@
 package m.adrien.projetsirocco.history.data
 
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.MAX_REPLAY_HISTORY_ENTRIES
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.MAX_REPLAY_HISTORY_FAVORITES
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.canAddFavorite
+
 // Pure list operations behind ReplayHistoryRepository, kept free of DataStore so they can be
 // unit-tested on the JVM. Lists are always ordered most recently viewed first.
-
-const val MAX_REPLAY_HISTORY_ENTRIES = 50
-const val MAX_REPLAY_HISTORY_FAVORITES = MAX_REPLAY_HISTORY_ENTRIES - 1
-
+//called withX because they don't change anything
+//withX is the usual name for a function that returns a modified copy:
 fun List<ReplayHistoryEntry>.withVisit(
     url: String,
     now: Long,
@@ -33,12 +35,6 @@ fun List<ReplayHistoryEntry>.withTitle(url: String, title: String): List<ReplayH
     return map { if (it.key == key) it.copy(title = title) else it }
 }
 
-// Single favorites rule, shared by the stored entries and the UI state.
-fun isBelowFavoriteLimit(favoriteCount: Int, maxFavorites: Int = MAX_REPLAY_HISTORY_FAVORITES): Boolean =
-    favoriteCount < maxFavorites
-
-fun List<ReplayHistoryEntry>.canAddFavorite(maxFavorites: Int = MAX_REPLAY_HISTORY_FAVORITES): Boolean =
-    isBelowFavoriteLimit(count { it.isFavorite }, maxFavorites)
 
 fun List<ReplayHistoryEntry>.withFavorite(
     url: String,

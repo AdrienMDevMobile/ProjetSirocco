@@ -19,9 +19,9 @@ import kotlinx.coroutines.launch
 import m.adrien.projetsirocco.SiroccoApplication
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
 import m.adrien.projetsirocco.history.data.dbReplayId
-import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
 import m.adrien.projetsirocco.history.data.normalizedDBReplayUrl
 import m.adrien.projetsirocco.history.data.replayHistoryKey
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.isBelowFavoriteLimit
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
@@ -52,10 +52,11 @@ class ReplayViewerViewModel(
 
     private var hideOpponentStatsOn = true
 
-    private val nextGameHint = TimedFlag(viewModelScope, NEXT_GAME_HINT_MS.milliseconds) { visible ->
-        replayControlBoardUiState.value =
-            replayControlBoardUiState.value.copy(isNextGameHintVisible = visible)
-    }
+    private val nextGameHint =
+        TimedFlag(viewModelScope, NEXT_GAME_HINT_MS.milliseconds) { visible ->
+            replayControlBoardUiState.value =
+                replayControlBoardUiState.value.copy(isNextGameHintVisible = visible)
+        }
     private val isFavoriteAddedMessageVisible = MutableStateFlow(false)
     private val favoriteAddedMessage =
         TimedFlag(viewModelScope, FAVORITE_ADDED_MESSAGE_MS.milliseconds) { visible ->
@@ -263,7 +264,9 @@ class ReplayViewerViewModel(
         when (isReady) {
             true -> setReplayLoaded(true)
             false -> Unit
-            null -> if (++unknownReadyReads >= UNKNOWN_READY_READS_BEFORE_UNLOCK) setReplayLoaded(true)
+            null -> if (++unknownReadyReads >= UNKNOWN_READY_READS_BEFORE_UNLOCK) setReplayLoaded(
+                true
+            )
         }
     }
 

@@ -15,9 +15,9 @@ import m.adrien.projetsirocco.SiroccoApplication
 import m.adrien.projetsirocco.history.data.ReplayHistory
 import m.adrien.projetsirocco.history.data.ReplayHistoryEntry
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
-import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
 import m.adrien.projetsirocco.history.data.withFavorite
 import m.adrien.projetsirocco.history.data.without
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.isBelowFavoriteLimit
 import m.adrien.projetsirocco.history.uiState.ROW_VANISH_DURATION_MS
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.home.converter.toHomeReplaysState
@@ -77,7 +77,11 @@ class HomeViewModel(
 
         if (isFavorite && !isBelowFavoriteLimit(current.favoriteCount)) return
         // Starred again during its fade: the fading copy would hide the real row.
-        if (isFavorite) vanishingFavorites.remove(id) else vanish(id, vanishingFavorites, shownFavorites())
+        if (isFavorite) vanishingFavorites.remove(id) else vanish(
+            id,
+            vanishingFavorites,
+            shownFavorites()
+        )
         setHistory(
             current.copy(
                 entries = current.entries.withFavorite(entry.url, isFavorite),

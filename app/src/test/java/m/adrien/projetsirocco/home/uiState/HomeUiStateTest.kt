@@ -1,10 +1,10 @@
 package m.adrien.projetsirocco.home.uiState
 
 import m.adrien.projetsirocco.history.converter.toUiItem
-import m.adrien.projetsirocco.history.data.MAX_REPLAY_HISTORY_FAVORITES
 import m.adrien.projetsirocco.history.data.ReplayHistory
 import m.adrien.projetsirocco.history.data.ReplayHistoryEntry
 import m.adrien.projetsirocco.history.data.toReplayHistory
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.MAX_REPLAY_HISTORY_FAVORITES
 import m.adrien.projetsirocco.home.converter.toHomeReplaysState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

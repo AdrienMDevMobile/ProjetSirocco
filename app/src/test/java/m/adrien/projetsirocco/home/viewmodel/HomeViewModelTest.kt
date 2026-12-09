@@ -6,9 +6,9 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import m.adrien.projetsirocco.history.data.FakeHistoryDataStore
-import m.adrien.projetsirocco.history.data.MAX_REPLAY_HISTORY_FAVORITES
 import m.adrien.projetsirocco.history.data.ReplayHistoryEntry
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.MAX_REPLAY_HISTORY_FAVORITES
 import m.adrien.projetsirocco.history.uiState.ROW_VANISH_DURATION_MS
 import m.adrien.projetsirocco.home.uiState.HomeReplaysState
 import m.adrien.projetsirocco.home.viewmodel.HomeViewModel.UserInput

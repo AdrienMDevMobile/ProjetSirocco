@@ -14,7 +14,7 @@ import m.adrien.projetsirocco.SiroccoApplication
 import m.adrien.projetsirocco.history.converter.toUiItem
 import m.adrien.projetsirocco.history.converter.withVanishing
 import m.adrien.projetsirocco.history.data.ReplayHistoryRepository
-import m.adrien.projetsirocco.history.data.isBelowFavoriteLimit
+import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.isBelowFavoriteLimit
 import m.adrien.projetsirocco.history.uiState.ROW_VANISH_DURATION_MS
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryItemUiItem
 import m.adrien.projetsirocco.history.uiState.ReplayHistoryUiState
@@ -126,6 +126,6 @@ internal fun List<ReplayHistoryItemUiItem>.filteredBy(query: String): List<Repla
     if (search.isEmpty()) return this
     return filter {
         it.name?.contains(search, ignoreCase = true) == true ||
-            it.id.contains(search, ignoreCase = true)
+                it.id.contains(search, ignoreCase = true)
     }
 }
