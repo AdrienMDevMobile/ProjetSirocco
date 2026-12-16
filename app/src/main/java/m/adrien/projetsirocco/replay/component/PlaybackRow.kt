@@ -58,51 +58,30 @@ internal fun PlaybackRow(
                 iconRes = iconRes,
                 description = stringResource(description),
                 onClick = { onClick(action) },
-                height = buttonHeight,
                 iconSize = iconSize,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(buttonHeight),
             )
         }
     }
 }
 
-// Landscape: same size as Next game / Auto, two per line, fast forward centered on the second.
+
 @Composable
-internal fun PlaybackGrid(
+internal fun PlaybackButtons(
     onClick: (ReplayAction) -> Unit,
     modifier: Modifier = Modifier,
-    spacing: Dp = 4.dp,
-    buttonHeight: Dp = 60.dp,
-    iconSize: Dp = 18.dp,
-    cornerRadius: Dp = 16.dp,
 ) {
-    val [first, second, third] = PlaybackActions
-    val button: @Composable (Triple<ReplayAction, Int, Int>, Modifier) -> Unit = { [action, iconRes, description], buttonModifier ->
+    PlaybackActions.forEach { [action, iconRes, description] ->
         PlaybackButton(
             iconRes = iconRes,
             description = stringResource(description),
             onClick = { onClick(action) },
-            height = buttonHeight,
-            iconSize = iconSize,
-            cornerRadius = cornerRadius,
-            modifier = buttonModifier,
+            iconSize = 18.dp,
+            cornerRadius = 16.dp,
+            modifier = modifier,
         )
-    }
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(spacing),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
-            button(first, Modifier.weight(1f))
-            button(second, Modifier.weight(1f))
-        }
-        // Half a gap on each side: the centered button is exactly as wide as the ones above.
-        Row(modifier = Modifier.padding(horizontal = spacing / 2)) {
-            Spacer(Modifier.weight(1f))
-            button(third, Modifier.weight(2f))
-            Spacer(Modifier.weight(1f))
-        }
     }
 }
 
@@ -117,7 +96,6 @@ private fun PlaybackButton(
     iconRes: Int,
     description: String,
     onClick: () -> Unit,
-    height: Dp,
     iconSize: Dp,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 14.dp,
@@ -126,7 +104,6 @@ private fun PlaybackButton(
 
     Box(
         modifier = modifier
-            .height(height)
             .clip(shape)
             .background(ReplaySurface2)
             .border(1.dp, ReplayBorder, shape)
@@ -194,13 +171,20 @@ fun PreviewPlaybackRow() {
 
 @Preview(widthDp = 200)
 @Composable
-fun PreviewPlaybackGrid() {
+fun PreviewPlaybackButtons() {
     ProjetSiroccoTheme {
-        PlaybackGrid(
-            onClick = {},
+        Column(
             modifier = Modifier
                 .background(ReplayPanel)
                 .padding(10.dp),
-        )
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            PlaybackButtons(
+                onClick = {},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp),
+            )
+        }
     }
 }

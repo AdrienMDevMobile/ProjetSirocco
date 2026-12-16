@@ -328,11 +328,13 @@ private const val LANDSCAPE_BOARD_ASPECT_RATIO = 572f / 368f
 
 private const val PORTRAIT_DEVICE = "spec:width=390dp,height=844dp,orientation=portrait"
 private const val LANDSCAPE_DEVICE = "spec:width=844dp,height=390dp,orientation=landscape"
+private const val TABLET_LANDSCAPE_DEVICE = "spec:width=1280dp,height=800dp,orientation=landscape"
 private const val PREVIEW_URL = "https://www.duelingbook.com/replay?id=1205463-84631138"
 private val PreviewBoardColor = Color(0xFF1F3B2C)
 
 @Preview(device = PORTRAIT_DEVICE)
 @Preview(device = LANDSCAPE_DEVICE)
+@Preview(device = TABLET_LANDSCAPE_DEVICE)
 @Composable
 fun PreviewReplayViewer() {
     ProjetSiroccoTheme {

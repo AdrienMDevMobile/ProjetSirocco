@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Square minus a circle (opposite windings) leaves a gap between the eye and the badge. -->
+    <group>
+        <clip-path android:pathData="M0,0H24V24H0z M12.25,18.5a6.25,6.25 0,1 0,12.5 0a6.25,6.25 0,1 0,-12.5 0z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="1.75"
+            android:strokeLineJoin="round"
+            android:pathData="M2.5,12C5,7.25 8.5,5 12,5s7,2.25 9.5,7c-2.5,4.75 -6,7 -9.5,7s-7,-2.25 -9.5,-7z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M9,12a3,3 0,1 0,6 0a3,3 0,1 0,-6 0z" />
+    </group>
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.25"
+        android:pathData="M13.75,18.5a4.75,4.75 0,1 1,9.5 0a4.75,4.75 0,1 1,-9.5 0z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.25"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17.1,17.4a1.5,1.5 0,1 1,2.6 1L17,20.9H20.1" />
+</vector>

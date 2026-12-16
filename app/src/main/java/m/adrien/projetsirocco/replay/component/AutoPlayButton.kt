@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -35,18 +36,15 @@ fun AutoPlayButton(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 18.dp,
     fontSize: TextUnit = 15.sp,
+    isHorizontal: Boolean = false,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
-
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(ReplayAutoBackground)
-            .border(1.dp, ReplayAccentBorder, shape)
-            .clickable(role = Role.Button, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-    ) {
+    val buttonModifier = modifier
+        .clip(shape)
+        .background(ReplayAutoBackground)
+        .border(1.dp, ReplayAccentBorder, shape)
+        .clickable(role = Role.Button, onClick = onClick)
+    val content = @Composable {
         Text(
             text = stringResource(R.string.auto_play_text),
             fontSize = fontSize,
@@ -62,6 +60,20 @@ fun AutoPlayButton(
             modifier = Modifier.size(14.dp),
         )
     }
+
+    if (isHorizontal) {
+        Row(
+            modifier = buttonModifier,
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) { content() }
+    } else {
+        Column(
+            modifier = buttonModifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) { content() }
+    }
 }
 
 @Preview
@@ -72,6 +84,19 @@ fun PreviewAutoPlayButtonOn() {
             isAutoPlayOn = true,
             onClick = {},
             modifier = Modifier.size(96.dp, 80.dp),
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewAutoPlayButtonHorizontal() {
+    ProjetSiroccoTheme {
+        AutoPlayButton(
+            isAutoPlayOn = true,
+            onClick = {},
+            isHorizontal = true,
+            modifier = Modifier.size(180.dp, 52.dp),
         )
     }
 }

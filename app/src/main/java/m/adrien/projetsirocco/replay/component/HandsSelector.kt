@@ -1,5 +1,6 @@
 package m.adrien.projetsirocco.replay.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +14,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -75,7 +78,11 @@ internal fun HandsSelector(
                     isSelected = action == selected,
                     onClick = { onClick(action) },
                     shape = RoundedCornerShape(9.dp),
-                    fontSize = 11.sp,
+                    icon = when (action) {
+                        ReplayAction.HideHand -> R.drawable.ic_eye_hidden
+                        ReplayAction.ShowHand -> R.drawable.ic_eye_shown
+                        else -> R.drawable.ic_eye_both_badge
+                    },
                     modifier = Modifier.size(44.dp, 36.dp),
                 )
             }
@@ -110,9 +117,11 @@ private fun HandsOption(
     isSelected: Boolean,
     onClick: () -> Unit,
     shape: RoundedCornerShape,
-    fontSize: TextUnit,
     modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    fontSize: TextUnit = 11.sp,
 ) {
+    val color = if (isSelected) Color.White else ReplayText2
     Box(
         modifier = modifier
             .clip(shape)
@@ -128,19 +137,28 @@ private fun HandsOption(
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            fontSize = fontSize,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (isSelected) Color.White else ReplayText2,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = if (label != description) {
-                Modifier.semantics { contentDescription = description }
-            } else {
-                Modifier
-            },
-        )
+        if (icon != null) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = description,
+                tint = color,
+                modifier = Modifier.size(28.dp),
+            )
+        } else {
+            Text(
+                text = label,
+                fontSize = fontSize,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                color = color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (label != description) {
+                    Modifier.semantics { contentDescription = description }
+                } else {
+                    Modifier
+                },
+            )
+        }
     }
 }
 

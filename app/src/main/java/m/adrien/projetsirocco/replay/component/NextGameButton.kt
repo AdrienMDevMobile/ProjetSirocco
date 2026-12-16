@@ -54,6 +54,7 @@ fun NextGameButton(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 18.dp,
     fontSize: TextUnit = 14.sp,
+    isSingleLine: Boolean = false,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     val scope = rememberCoroutineScope()
@@ -105,7 +106,7 @@ fun NextGameButton(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = label,
+            text = if (isSingleLine) label.replace('\n', ' ') else label,
             fontSize = fontSize,
             fontWeight = FontWeight.SemiBold,
             color = ReplayText,
@@ -125,6 +126,20 @@ fun PreviewNextGameButton() {
             onLongTap = {},
             onShortTap = {},
             modifier = Modifier.size(96.dp, 80.dp),
+        )
+    }
+}
+
+@Preview(locale = "fr")
+@Composable
+fun PreviewNextGameButtonSingleLine() {
+    ProjetSiroccoTheme {
+        NextGameButton(
+            isEnabled = true,
+            onLongTap = {},
+            onShortTap = {},
+            isSingleLine = true,
+            modifier = Modifier.size(180.dp, 52.dp),
         )
     }
 }
