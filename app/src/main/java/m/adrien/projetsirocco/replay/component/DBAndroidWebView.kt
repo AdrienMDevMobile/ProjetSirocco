@@ -78,6 +78,28 @@ fun DBAndroidWebView(
                     setLayerType(View.LAYER_TYPE_HARDWARE, null)
                     settings.offscreenPreRaster = true
 
+                    // The WebView survives rotation and keeps its old scale, cropping the board in
+                    // portrait: zoom out to the minimum, the fit-to-width overview scale. The
+                    // renderer learns the new minimum ~500 ms after the resize and ignores zoomBy
+                    // until then, so retry for a while instead of zooming once.
+                    val refitZoom = object : Runnable {
+                        var triesLeft = 0
+
+                        @Suppress("DEPRECATION")
+                        override fun run() {
+                            if (canZoomOut()) zoomBy(MIN_ZOOM_FACTOR)
+                            if (--triesLeft > 0) postDelayed(this, ZOOM_REFIT_RETRY_MS)
+                        }
+                    }
+                    addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+                        val oldWidth = oldRight - oldLeft
+                        if (oldWidth != 0 && oldWidth != right - left) {
+                            removeCallbacks(refitZoom)
+                            refitZoom.triesLeft = ZOOM_REFIT_TRIES
+                            post(refitZoom)
+                        }
+                    }
+
                     loadUrl(loadedUrl)
                     lastLoadedUrl = loadedUrl
                     defineWebView(this)
@@ -97,6 +119,11 @@ fun DBAndroidWebView(
         )
     }
 }
+
+// zoomBy rejects 0.01 itself (strictly greater); the result is clamped to the minimum scale anyway.
+private const val MIN_ZOOM_FACTOR = 0.02f
+private const val ZOOM_REFIT_RETRY_MS = 100L
+private const val ZOOM_REFIT_TRIES = 20
 
 // Links touched in the page are ignored: the app would not know the WebView left its replay.
 // Only redirects of the replay being loaded (http -> https...) go through.
