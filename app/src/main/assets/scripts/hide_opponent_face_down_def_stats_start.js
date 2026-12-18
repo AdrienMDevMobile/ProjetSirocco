@@ -72,23 +72,31 @@
     });
   }
 
-  //Ces trois lignes relancent sweep() dès que quelque chose change sur le plateau de jeu.
-  //MutationObserver execute sweep dés qu'un element qu'il observe change
+  //Ces lignes relancent sweep() quand quelque chose change sur le plateau de jeu.
   //field est le lieu où les cartes sont posés sur le terrain
   //  - childList : un enfant direct est ajouté ou retiré. C'est le cas quand une carte arrive sur le terrain ou le quitte.
   //  - subtree : la surveillance s'étend à tous les descendants, pas seulement aux enfants directs.
   //  - attributes : un attribut change, par exemple style ou class. C'est le cas quand une carte bouge, est retournée ou passe en attaque.
-  var fieldObserver = new MutationObserver(sweep);
+  // Animations mutate #field on every frame: at most one sweep per frame for those.
+  var pendingFrame = 0;
+  function scheduleSweep() {
+    if (!pendingFrame) pendingFrame = requestAnimationFrame(function () {
+      pendingFrame = 0;
+      sweep();
+    });
+  }
+
+  var fieldObserver = new MutationObserver(scheduleSweep);
   var field = document.getElementById('field');
   if (field) fieldObserver.observe(field, { childList: true, subtree: true, attributes: true });
 
-  //Même qu'au dessus : pour la section stats du terrain
+  // Synchronous: a write made inside duel.js's own requestAnimationFrame would otherwise be painted once.
   var statsObserver = new MutationObserver(sweep);
   var stats = document.getElementById('field_stats');
   if (stats) statsObserver.observe(stats, { childList: true, subtree: true, characterData: true });
 
   // Safety net for changes the observers miss.
-  var safetyInterval = setInterval(sweep, 500);
+  var safetyInterval = setInterval(scheduleSweep, 500);
   sweep();
 
     //définie la fonction qui sera appelée dans STOP
@@ -97,6 +105,7 @@
       fieldObserver.disconnect();
       statsObserver.disconnect();
       clearInterval(safetyInterval);
+      cancelAnimationFrame(pendingFrame);
       clearInterval(sweepLog);
       restoreAll();
     }

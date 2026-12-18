@@ -3,7 +3,6 @@ package m.adrien.projetsirocco.replay.component
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.os.Build
-import android.view.View
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.RenderProcessGoneDetail
@@ -95,8 +94,8 @@ fun DBAndroidWebView(
                     settings.useWideViewPort = true
 
                     // Card images flickered between a sharp and a dull version (not in Chrome):
-                    // own GPU layer, isolated from Compose redraws, and full-resolution tiles.
-                    setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                    // full-resolution tiles. No LAYER_TYPE_HARDWARE: drawn through that offscreen
+                    // layer, whole parts of the board blinked out in portrait.
                     settings.offscreenPreRaster = true
 
                     // The WebView survives rotation and keeps its old scale, cropping the board in
