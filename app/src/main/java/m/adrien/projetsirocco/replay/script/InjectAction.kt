@@ -18,6 +18,7 @@ fun injectAction(webView: WebView?, replayAction: String, onDone: (() -> Unit)? 
         })();
         """
     ) { result ->
+        Diag.show("clicked $replayAction -> $result")
         // A missing element means duelingbook renamed the button's id.
         if (result == "false") Log.w(TAG, "No element with id '$replayAction'")
         onDone?.invoke()

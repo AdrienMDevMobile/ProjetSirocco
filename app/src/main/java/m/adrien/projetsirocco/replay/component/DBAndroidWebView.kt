@@ -1,8 +1,11 @@
 package m.adrien.projetsirocco.replay.component
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import android.os.Build
 import android.view.View
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -18,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
+import m.adrien.projetsirocco.replay.script.Diag
+import m.adrien.projetsirocco.replay.script.DiagProbeScript
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -50,8 +55,15 @@ fun DBAndroidWebView(
                             isRedirect = request.isRedirect,
                         )
 
+                        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                            super.onPageStarted(view, url, favicon)
+                            Diag.show("onPageStarted $url")
+                        }
+
                         override fun onPageFinished(view: WebView?, url: String?) {
                             super.onPageFinished(view, url)
+                            Diag.show("onPageFinished $url")
+                            view?.evaluateJavascript(DiagProbeScript.START, null)
                             onPageFinished()
                         }
 
@@ -61,8 +73,17 @@ fun DBAndroidWebView(
                             view: WebView?,
                             detail: RenderProcessGoneDetail?,
                         ): Boolean {
+                            Diag.show("renderer gone, crash=${detail?.didCrash()}")
                             rendererGeneration++
                             onRenderProcessGone()
+                            return true
+                        }
+                    }
+                    webChromeClient = object : WebChromeClient() {
+                        override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                            val text = message.message()
+                            if (!text.startsWith(DiagProbeScript.CONSOLE_PREFIX)) return false
+                            Diag.show(text.removePrefix(DiagProbeScript.CONSOLE_PREFIX))
                             return true
                         }
                     }
@@ -93,6 +114,9 @@ fun DBAndroidWebView(
                     }
                     addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
                         val oldWidth = oldRight - oldLeft
+                        if (oldWidth != right - left) {
+                            Diag.show("layout width $oldWidth -> ${right - left}")
+                        }
                         if (oldWidth != 0 && oldWidth != right - left) {
                             removeCallbacks(refitZoom)
                             refitZoom.triesLeft = ZOOM_REFIT_TRIES
@@ -109,6 +133,7 @@ fun DBAndroidWebView(
                 // factory only runs once; without this, searching a new URL never reaches the
                 // already-created WebView.
                 if (loadedUrl != lastLoadedUrl) {
+                    Diag.show("update loadUrl $lastLoadedUrl -> $loadedUrl")
                     view.loadUrl(loadedUrl)
                     lastLoadedUrl = loadedUrl
                 }

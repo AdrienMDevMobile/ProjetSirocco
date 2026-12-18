@@ -25,6 +25,7 @@ import m.adrien.projetsirocco.history.domain.ReplayHistoryMaxEntryExt.isBelowFav
 import m.adrien.projetsirocco.navigation.DBUrls.hasDBReplayUrl
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
+import m.adrien.projetsirocco.replay.script.Diag
 import m.adrien.projetsirocco.replay.script.PageSnapshotScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
 import m.adrien.projetsirocco.replay.uiState.ReplayControlBoardUiState
@@ -293,6 +294,7 @@ class ReplayViewerViewModel(
     }
 
     private fun onReplayAction(action: ReplayAction) {
+        Diag.show("onReplayAction $action loaded=$isReplayLoaded")
         if (!isReplayLoaded) return
         when (action) {
             ReplayAction.AutoPlay -> autoPlay.toggle()
@@ -342,6 +344,7 @@ class ReplayViewerViewModel(
     }
 
     private fun injectAction(action: ReplayAction) {
+        Diag.show("emit inject ${action.toJsonButtonId()} autoPlay=${autoPlay.isOn}")
         injectAction.value = SingleLiveEvent(action.toJsonButtonId())
     }
 

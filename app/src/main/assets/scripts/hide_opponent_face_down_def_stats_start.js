@@ -41,7 +41,14 @@
 
   //La fonction qui parcours la page pour effacer les stats
   // oufaire reafficher les stats qu'il ne faut plus cacher
+  var sweepCount = 0;
+  var sweepLog = setInterval(function () {
+    if (sweepCount > 4) console.log('[SiroccoDiag] sweeps/s=' + sweepCount);
+    sweepCount = 0;
+  }, 1000);
+
   function sweep() {
+    sweepCount++;
     var stillHidden = new Set();
 
     //part 1 : hide face down monsters
@@ -90,6 +97,7 @@
       fieldObserver.disconnect();
       statsObserver.disconnect();
       clearInterval(safetyInterval);
+      clearInterval(sweepLog);
       restoreAll();
     }
   };

@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.collectLatest
 import m.adrien.projetsirocco.replay.data.ReplayAction
 import m.adrien.projetsirocco.replay.data.toJsonButtonId
+import m.adrien.projetsirocco.replay.script.Diag
 import m.adrien.projetsirocco.replay.script.HideOpponentFaceDownDefStatsScript
 import m.adrien.projetsirocco.replay.script.PageSnapshotScript
 import m.adrien.projetsirocco.replay.script.ViewPanelScript
@@ -114,11 +115,13 @@ internal fun ReplayViewerWebViewEffects(
 
 // onPause doesn't stop JavaScript: pauseTimers does, for every WebView of the app.
 private fun WebView.pauseWhileHidden() {
+    Diag.show("pauseTimers")
     onPause()
     pauseTimers()
 }
 
 private fun WebView.resumeWhenVisible() {
+    Diag.show("resumeTimers")
     resumeTimers()
     onResume()
 }
