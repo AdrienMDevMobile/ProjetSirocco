@@ -59,6 +59,7 @@ class ConventionsTest {
         val PREVIEW_EXEMPT = setOf(
             // A WebView does not render in a preview.
             "m/adrien/projetsirocco/replay/component/DBAndroidWebView.kt",
+            "m/adrien/projetsirocco/replay/component/MvpWebView.kt",
             // Theme wrapper, previewed through every other composable.
             "m/adrien/projetsirocco/ui/theme/Theme.kt",
         )
